@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>音感クルーズ | インフォメーション</title>
+    <script>
+        // Pitch color theme before first paint. Reads only pitchTrainerSettings.theme; anything else is Dark.
+        // Dark keeps the page exactly as before; other themes add a theme-color meta ahead of the Dark one.
+        (function () {
+            var colors = { midnight: '#10151c', charcoal: '#424346', gray: '#c8cbd0', light: '#f5f6f6' };
+            var theme = 'dark';
+            try {
+                var saved = JSON.parse(localStorage.getItem('pitchTrainerSettings') || 'null');
+                var value = saved && saved.theme;
+                if (value === 'midnight' || value === 'charcoal' || value === 'gray' || value === 'light') theme = value;
+            } catch (_) { theme = 'dark'; }
+            document.documentElement.setAttribute('data-theme', theme === 'midnight' ? 'charcoal' : theme);
+    document.documentElement.setAttribute('data-midnight', String(theme === 'midnight'));
+            if (theme !== 'dark') {
+                var meta = document.createElement('meta');
+                meta.setAttribute('name', 'theme-color');
+                meta.setAttribute('data-pitch-theme-color', '');
+                meta.setAttribute('content', colors[theme]);
+                document.head.appendChild(meta);
+            }
+        }());
+    </script>
+    <link rel="stylesheet" href="../shared/style.css?v=100">
+    <link rel="stylesheet" href="../shared/pro-theme.css?v=98">
+    <link rel="stylesheet" href="./theme.css?v=2.32.0">
+    <link rel="stylesheet" href="../shared/legal-links.css?v=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        .info-card h1 {
+            font-size: 1.8rem !important;
+            color: #fff !important;
+            -webkit-text-fill-color: unset !important;
+            background: none !important;
+            animation: none !important;
+            filter: none !important;
+        }
+
+        .info-links-bottom {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .info-pro-access-button {
+            background: linear-gradient(135deg,
+                    #fff2ac 0%,
+                    #bf953f 25%,
+                    #fcf6ba 50%,
+                    #b38728 75%,
+                    #fbf5b7 100%);
+            background-size: 200% auto;
+            border-color: #d4af37 !important;
+            color: #1a1a1a !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+            animation: goldSweep 4s ease-in-out infinite;
+        }
+
+        .info-pro-access-button:hover {
+            border-color: #e8c547 !important;
+        }
+
+        .info-pro-access-button .info-link-title {
+            color: #1a1a1a !important;
+        }
+
+        .info-footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px 14px;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.72rem;
+            line-height: 1.5;
+        }
+
+        .info-footer-links a {
+            color: rgba(255, 255, 255, 0.58);
+            text-decoration: none;
+            text-underline-offset: 3px;
+        }
+
+        .info-footer-links a:hover {
+            color: rgba(255, 255, 255, 0.82);
+            text-decoration: underline;
+        }
+
+        .pitch-youtube-confirm {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(0, 0, 0, 0.58);
+        }
+
+        .pitch-youtube-confirm[hidden] {
+            display: none;
+        }
+
+        .pitch-youtube-confirm__dialog {
+            width: min(360px, 100%);
+            padding: 22px 20px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 18px;
+            background: rgba(30, 30, 30, 0.98);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+            color: var(--text-color);
+            text-align: center;
+        }
+
+        .pitch-youtube-confirm__title {
+            margin: 0 0 10px;
+            font-size: 1.18rem;
+            line-height: 1.25;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .pitch-youtube-confirm__body {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 0.88rem;
+            line-height: 1.65;
+        }
+
+        .pitch-youtube-confirm__actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .pitch-youtube-confirm__btn {
+            min-height: 44px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            line-height: 1.2;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .pitch-youtube-confirm__btn--cancel {
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.84);
+        }
+
+        .pitch-youtube-confirm__btn--open {
+            border-color: rgba(255, 214, 94, 0.42);
+            background: linear-gradient(135deg, rgba(255, 214, 94, 0.92), rgba(255, 242, 186, 0.92));
+            color: #1b1608;
+        }
+
+        @media (max-width: 480px) {
+            .pitch-youtube-confirm {
+                padding: 18px;
+            }
+
+            .pitch-youtube-confirm__actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @keyframes goldSweep {
+            0% {
+                background-position: 0% center;
+            }
+
+            50% {
+                background-position: 100% center;
+            }
+
+            100% {
+                background-position: 0% center;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="./theme-colors-info.css?v=2.26.3">
+    <link rel="stylesheet" href="../shared/information-app-links.css?v=1">
+</head>
+
+<body class="info-page">
+    <div class="app-container">
+        <main class="info-card">
+            <div class="info-nav">
+                <div class="info-nav-group">
+                    <a class="icon-btn info-nav-link" href="./standard/index.html" id="info-back-link">← 戻る</a>
+                </div>
+                <div class="info-nav-group">
+                    <a class="icon-btn info-nav-link" href="./standard/index.html" id="info-home-link" aria-label="ホーム画面"
+                        title="ホーム画面">🏠</a>
+                </div>
+            </div>
+            <h1>インフォメーション</h1>
+            <div class="info-links">
+                <a class="info-link-card info-link-card--primary" id="first-link" href="https://youtu.be/a-gLbJ0_Cvc?t=78" target="_blank" rel="noopener noreferrer" data-youtube-confirm>
+                    <span class="info-link-title">【動画】最短でクリアする3つのコツ</span>
+                    <span class="info-link-note">※感想や要望などもこちらにコメントしてください♪</span>
+                </a>
+                <a class="info-link-card info-link-card--compact" id="pro-usage-link" href="https://youtu.be/6GUBv8i4dq4" target="_blank" rel="noopener noreferrer" style="display: none; width: 100%; max-width: 100%;" data-youtube-confirm>
+                    <span class="info-link-title">【動画】PRO版の使い方</span>
+                </a>
+                <a class="info-link-card recommended-link-with-badge" href="./recommended-videos.html" id="recommended-videos-link">
+                    <span class="info-link-title">おすすめの関連動画リスト</span>
+                </a>
+            </div>
+            <div class="info-links-bottom">
+                <a class="info-link-card info-link-card--compact" href="https://www.youtube.com/channel/UC4ncQuk56I8SK6lJGZcGwJQ"
+                    target="_blank" rel="noopener noreferrer" data-youtube-confirm>
+                    <span class="info-link-title">YouTube Chトップ</span>
+                </a>
+                <a class="info-link-card info-link-card--compact info-pro-access-button" id="standard-pro-access-link" href="./pro-access.html" style="display: none; position: relative;">
+                    <span class="info-link-title">PRO版の入手方法</span>
+                </a>
+            </div>
+            <nav class="cruise-series" id="cruise-series" aria-label="クルーズシリーズ" hidden></nav>
+            <nav class="info-footer-links sound-cruise-info-links" aria-label="法務・お問い合わせ">
+                <a href="./terms.html" id="terms-link">利用規約</a>
+                <a href="./privacy.html" id="privacy-link">プライバシーポリシー</a>
+                <a href="mailto:soundcruise.inc@gmail.com">お問い合わせ</a>
+            </nav>
+        </main>
+    </div>
+    <div class="pitch-youtube-confirm" id="pitch-youtube-confirm" hidden>
+        <div class="pitch-youtube-confirm__dialog" role="dialog" aria-modal="true"
+            aria-labelledby="pitch-youtube-confirm-title">
+            <h2 class="pitch-youtube-confirm__title" id="pitch-youtube-confirm-title">YouTubeを開きます</h2>
+            <p class="pitch-youtube-confirm__body">アプリを離れて、YouTubeページを開きます。<br>よろしいですか？</p>
+            <div class="pitch-youtube-confirm__actions">
+                <button type="button" class="pitch-youtube-confirm__btn pitch-youtube-confirm__btn--cancel"
+                    id="pitch-youtube-confirm-cancel">キャンセル</button>
+                <button type="button" class="pitch-youtube-confirm__btn pitch-youtube-confirm__btn--open"
+                    id="pitch-youtube-confirm-open">YouTubeを開く</button>
+            </div>
+        </div>
+    </div>
+    <script src="../shared/information-app-links.js?v=2"></script>
+    <script>
+        (function () {
+            var backLink = document.getElementById('info-back-link');
+            var homeLink = document.getElementById('info-home-link');
+            var defaultHome = './standard/index.html';
+            var editionHomeStorageKey = 'pitchCruiseEditionHome';
+            var currentUrl = new URL(window.location.href);
+            var fromHome = currentUrl.searchParams.get('from') === 'home';
+            var editionParam = currentUrl.searchParams.get('edition');
+            var youtubeConfirm = document.getElementById('pitch-youtube-confirm');
+            var youtubeCancel = document.getElementById('pitch-youtube-confirm-cancel');
+            var youtubeOpen = document.getElementById('pitch-youtube-confirm-open');
+            var pendingYoutubeUrl = '';
+
+            function normalizeEditionHome(urlLike) {
+                if (!urlLike) return '';
+                try {
+                    var url = new URL(urlLike, window.location.href);
+                    var basePath = new URL('./', window.location.href).pathname;
+                    if (url.origin !== window.location.origin || url.pathname.indexOf(basePath) !== 0) {
+                        return '';
+                    }
+                    var relativePath = url.pathname.slice(basePath.length);
+                    var match = relativePath.match(/^(standard|beta|pro_[a-z0-9]{8})\/(?:index\.html)?$/i);
+                    return match ? new URL('./' + match[1] + '/index.html', window.location.href).href : '';
+                } catch (error) {
+                    return '';
+                }
+            }
+
+            function rememberEditionHome(homePath) {
+                var normalizedHome = normalizeEditionHome(homePath);
+                if (!normalizedHome) return '';
+                try {
+                    sessionStorage.setItem(editionHomeStorageKey, normalizedHome);
+                } catch (error) {
+                    // sessionStorage が使えない場合も、現在の遷移には影響させない
+                }
+                return normalizedHome;
+            }
+
+            function getStoredEditionHome() {
+                try {
+                    return normalizeEditionHome(sessionStorage.getItem(editionHomeStorageKey));
+                } catch (error) {
+                    return '';
+                }
+            }
+
+            function isProHomePath(homePath) {
+                var normalizedHome = normalizeEditionHome(homePath);
+                return normalizedHome ? /\/pro_[a-z0-9]{8}\/index\.html$/i.test(new URL(normalizedHome).pathname) : false;
+            }
+
+            function isBetaHomePath(homePath) {
+                var normalizedHome = normalizeEditionHome(homePath);
+                return normalizedHome ? /\/beta\/index\.html$/i.test(new URL(normalizedHome).pathname) : false;
+            }
+
+            function resolveHomePath() {
+                if (editionParam === 'standard') return rememberEditionHome(defaultHome) || defaultHome;
+                if (editionParam === 'beta') return rememberEditionHome('./beta/index.html') || defaultHome;
+                if (editionParam === 'pro') return rememberEditionHome('./pro_x9v7q2m8/index.html') || './pro_x9v7q2m8/index.html';
+                var referrerHome = normalizeEditionHome(document.referrer);
+                if (referrerHome) return rememberEditionHome(referrerHome);
+                var storedHome = getStoredEditionHome();
+                return storedHome || defaultHome;
+            }
+
+            var homePath = resolveHomePath();
+            var isProEdition = editionParam === 'pro' || isProHomePath(homePath);
+            var resolvedEdition = isProEdition ? 'pro' : (isBetaHomePath(homePath) ? 'beta' : 'standard');
+            homeLink.href = homePath;
+            window.SoundCruiseInformationLinks?.render(document.getElementById('cruise-series'), 'pitch', resolvedEdition);
+            var firstLink = document.getElementById('first-link');
+            if (firstLink && isProEdition) {
+                firstLink.classList.remove('info-link-card--primary');
+                firstLink.classList.add('info-link-card--compact');
+                firstLink.style.width = '100%';
+                firstLink.style.maxWidth = '100%';
+                firstLink.querySelector('.info-link-title').textContent = '【動画】通常版のクリアの仕方';
+                var noteSpan = firstLink.querySelector('.info-link-note');
+                if (noteSpan) {
+                    noteSpan.remove();
+                }
+            }
+            var proUsageLink = document.getElementById('pro-usage-link');
+            if (proUsageLink && isProEdition) {
+                proUsageLink.style.display = '';
+            }
+            var standardProAccessLink = document.getElementById('standard-pro-access-link');
+            if (standardProAccessLink && !isProEdition) {
+                standardProAccessLink.style.display = '';
+            }
+            var recommendedLink = document.getElementById('recommended-videos-link');
+            if (recommendedLink && fromHome) {
+                recommendedLink.href = './recommended-videos.html?from=home&edition=' + encodeURIComponent(resolvedEdition);
+            }
+            document.getElementById('terms-link').href = './terms.html?edition=' + encodeURIComponent(resolvedEdition);
+            document.getElementById('privacy-link').href = './privacy.html?edition=' + encodeURIComponent(resolvedEdition);
+            backLink.addEventListener('click', function (event) {
+                if (fromHome) {
+                    event.preventDefault();
+                    window.location.href = homePath;
+                    return;
+                }
+                if (window.history.length > 1 && document.referrer) {
+                    event.preventDefault();
+                    window.history.back();
+                    return;
+                }
+                backLink.href = homePath;
+            });
+
+            function openYoutubeConfirm(url) {
+                pendingYoutubeUrl = url;
+                youtubeConfirm.hidden = false;
+                youtubeOpen.focus();
+            }
+
+            function closeYoutubeConfirm() {
+                pendingYoutubeUrl = '';
+                youtubeConfirm.hidden = true;
+            }
+
+            function isYoutubeLink(url) {
+                return /(^|\.)youtube\.com$/i.test(url.hostname) || /^youtu\.be$/i.test(url.hostname);
+            }
+
+            document.addEventListener('click', function (event) {
+                var link = event.target.closest ? event.target.closest('a[href]') : null;
+                if (!link) return;
+                try {
+                    var url = new URL(link.href);
+                    if (isYoutubeLink(url)) {
+                        event.preventDefault();
+                        openYoutubeConfirm(link.href);
+                    }
+                } catch (error) {
+                    // URL parsing failed; leave the link behavior unchanged.
+                }
+            });
+
+            /*
+             * On iOS standalone, opening after confirmation via window.location.href keeps
+             * YouTube in a separate Safari process, avoiding audio session leakage.
+             */
+            youtubeOpen.addEventListener('click', function () {
+                if (pendingYoutubeUrl) {
+                    window.location.href = pendingYoutubeUrl;
+                }
+            });
+
+            youtubeCancel.addEventListener('click', closeYoutubeConfirm);
+            youtubeConfirm.addEventListener('click', function (event) {
+                if (event.target === youtubeConfirm) {
+                    closeYoutubeConfirm();
+                }
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && !youtubeConfirm.hidden) {
+                    closeYoutubeConfirm();
+                }
+            });
+        }());
+    </script>
+</body>
+
+</html>

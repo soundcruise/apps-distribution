@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>譜面クルーズ 取扱説明書</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8f2;color:#292722;font:16px/1.85 system-ui,sans-serif}header,main,nav,footer{max-width:940px;margin:auto;padding:24px clamp(18px,5vw,54px)}header{border-bottom:3px solid #bd943c}header p{margin:.3em 0}h1{font-size:clamp(1.8rem,5vw,3rem);margin:.3em 0;line-height:1.2}h2{font-size:1.5rem;border-bottom:1px solid #cfc7b6;padding-bottom:6px}h3{font-size:1.1rem;margin-bottom:0}section{margin-bottom:3rem}a{color:#235668;text-underline-offset:3px}nav ul{columns:2;padding-left:1.4em}img{display:block;max-width:100%;height:auto;border-radius:6px}figure{margin:1.2em 0}figcaption{font-size:.88rem;color:#535048}dt{font-weight:700;margin-top:10px}dd{margin-left:0}li+li{margin-top:4px}@media(max-width:520px){nav ul{columns:1}}@media print{nav,footer a{display:none}html{scroll-behavior:auto}body{background:white;font-size:10pt}header,main,footer{padding:0}figure{break-inside:avoid}img{max-height:105mm}h2,h3{break-after:avoid}section{margin-bottom:1.2em}}
+.opening{max-width:940px;margin:0 auto;padding:0 clamp(18px,5vw,54px)}.capture{position:relative;display:inline-block;max-width:100%;vertical-align:top}.capture img{max-height:none}.capture svg{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}.legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin:.5rem 0 1rem;padding:0;list-style:none;color:#292722}.legend li{margin:0}.legend b{display:inline-grid;place-items:center;border-radius:50%;background:#ab271e;color:white;width:1.5em;height:1.5em;margin-right:.35em}.lesson li{margin-bottom:.75em}
+@media print{.capture{max-width:100%;max-height:none}.capture img{width:auto;max-height:140mm}.legend b{print-color-adjust:exact}.opening{padding:0}}
+.lesson-notes{border-collapse:collapse;margin:1rem 0;width:min(100%,36rem)}.lesson-notes th,.lesson-notes td{text-align:center;border:1px solid #cfc7b6;padding:.25rem}.lesson-notes td span{color:#285b80}.lesson-notes caption{text-align:left}.lesson-notes thead{background:#ede8db}#lesson figure img{max-height:none}#lesson h3{margin-top:2rem}
+#browser-saving{background:#fff;border:1px solid #cfc7b6;border-left:4px solid #977336;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0 2rem;scroll-margin-top:12px}
+#browser-saving h3{margin:0}#browser-saving dl{margin-bottom:0}#browser-saving dt{padding-top:.7rem;border-top:1px solid #e0dbce}#browser-saving dd+dd{margin-top:.4em}
+.save-recommendation{text-decoration:underline;text-decoration-color:#b39050;text-underline-offset:.22em;text-decoration-thickness:2px}
+.section-map-key{margin:.8rem 0;padding-left:1.8rem;font-size:.97rem;color:#292722}.section-map-key li::marker{color:#a42b22;font-weight:700}.section-copy-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}.section-copy-steps figure{margin:0}.section-copy-steps figcaption,.section-result figcaption{margin:0 0 .6rem;color:#292722;font-size:1rem}.section-copy-steps b,.section-result b{display:block}.section-result{margin-top:1.3rem}@media(min-width:651px){.section-copy-steps figure:last-child{grid-column:1/-1;display:flex;align-items:center;gap:1.4rem}.section-copy-steps figure:last-child img{order:-1}}@media(max-width:650px){.section-copy-steps{grid-template-columns:1fr}}@media print{.section-copy-steps{display:block}.section-copy-steps figure{margin:1rem 0}.section-copy-steps img{max-height:55mm}}
+#batch article+article{margin-top:3rem}#batch h4{margin:1.6rem 0 .4rem}#batch h4+p{margin-top:0}#batch figcaption{margin-top:.35rem}
+</style>
+<header id="top"><p>Cruise Studio · Ver. 0.252.0-rc.2</p><h1>譜面クルーズ 取扱説明書</h1><p>曲を作り、小節に演奏を入力し、印刷・配布するまでの操作を説明します。チュートリアルでは「そらまで」、機能別の解説では「海辺の散歩」を使います。</p></header>
+<section id="overview" class="opening"><h2>画面の見かた</h2><p>操作は上、譜面は中央、再生は下にあります。左のスタジオメニューから他のツールにも移動できます。</p>
+<figure><img src="overview.png" width="1440" height="1000" alt="スタジオの中で譜面クルーズを開いた画面全体"><figcaption><ul class="legend"><li><b>1</b>上部カードで曲とツールを選ぶ</li><li><b>2</b>譜面でセクションと小節を確認する</li><li><b>3</b>再生、練習テンポ、鳴らすパートを操作する</li></ul></figcaption></figure>
+<p><a href="#lesson">最初の1曲を作ってみる ↓</a></p></section>
+<nav id="contents" aria-label="目次"><strong>目次</strong><ul>
+<li><a href="#overview">画面の見かた</a></li><li><a href="#lesson">はじめての1曲</a></li><li><a href="#start">曲を作る・開く</a></li><li><a href="#save">保存場所・複製・変更履歴</a></li><li><a href="#history">変更履歴から戻す</a></li><li><a href="#song">曲情報</a></li><li><a href="#key-capo">キー・カポ</a></li><li><a href="#bars">小節を選ぶ・移動する</a></li><li><a href="#edit">小節編集と鍵盤・フォーム入力</a></li><li><a href="#edit-full">全小節を編集する</a></li><li><a href="#edit-values">音価と入力キー</a></li><li><a href="#catalogue-edit">コードとフォームの一括編集</a></li><li><a href="#sections">セクションを組み立てる</a></li><li><a href="#batch">コード・ストローク一括入力</a></li><li><a href="#view">譜面の表示設定</a></li><li><a href="#play">再生と練習</a></li><li><a href="#sound-settings">音設定</a></li><li><a href="#share">書き出し・印刷・ビューワー</a></li><li><a href="#keys">キー操作・困ったとき</a></li><li><a href="#contact">お問い合わせ</a></li></ul></nav>
+<main><section id="lesson"><h2>はじめての1曲「そらまで」</h2>
+<p>4/4拍子、BPM 100の4小節を作ります。コードとストロークは一括入力し、歌詞とメロディは各拍の先頭に入れます。</p>
+<h3>1. 曲を作る</h3><p>「メニュー」→「新しい曲を作成」を開き、曲名に「そらまで」、BPMに100を入力します。拍子は4/4です。右の譜面に曲名とBPMが反映されたことを確認します。この画面を開いたまま、手順2に進みます。</p>
+<figure><img src="lesson/new-menu.png" width="386" height="264" alt="新しい曲を作成するメニュー"><figcaption>①メニュー　②新しい曲を作成</figcaption></figure><figure><img src="lesson/song.png" width="1120" height="810" alt="「新しい曲を作成」の画面全体。左に曲名・BPMと3つの編集ボタン、右に「そらまで」の譜面が表示される"><figcaption>①曲名　②BPM　③セクション編集　④コード一括入力　⑤ストローク一括入力　⑥譜面プレビュー</figcaption></figure>
+<h3>2. 練習用の4小節を用意する</h3><p>「新しい曲を作成」画面の左下で「セクション編集」（手順1の③）を押します。開いた画面の上部で「サビ」を選び、「セクションを削除」を押し、確認画面で曲中のどの部分を削除するか確かめて確定します。同じ操作で「Bメロ」と「Aメロ」を削除し、「イントロ 4小節」を残します。</p>
+<figure><img src="lesson/sections.png" width="1050" height="936" alt="不要なセクションを選択した画面"><figcaption>①サビを選ぶ　②セクションを削除</figcaption></figure>
+<p>残した「イントロ」のセクション名を「うた」に変えます。上部に「うた 4小節」だけが並んだら、右上の「適用」で「新しい曲を作成」画面に戻ります。</p>
+<figure><img src="lesson/section-ready.png" width="1050" height="436" alt="セクション編集で「うた」だけを残した状態。セクション名の入力欄と右上の適用ボタン"><figcaption>①セクション名　②適用</figcaption></figure>
+<h3>3. コードを一括入力する</h3><p>「新しい曲を作成」画面の「コード一括入力」（手順1の④）を押します。「1950s」を選び、「曲全て」にチェックして「適用」を押します。下の譜面に C・Am・F・G が1小節ずつ並んだら、右上の「OK」を押して作成画面に戻ります。</p>
+<figure><img src="lesson/chords.png" width="976" height="928" alt="1950sのコード進行を4小節に適用したプレビュー"><figcaption>①1950s　②曲全て　③適用　④OK</figcaption></figure>
+<h3>4. ストロークを4小節すべてに入れる</h3><p>「新しい曲を作成」画面の「ストローク一括入力」（手順1の⑤）を押します。「4分連続」を選び、ここでも「曲全て」をチェックして「適用」。3・4小節目まで各小節に4つずつ ↓ があることを確認し、「OK」で作成画面に戻ります。</p>
+<figure><img src="lesson/strum.png" width="976" height="928" alt="4分音符のダウンストロークを4小節に適用したプレビュー"><figcaption>①4分連続　②曲全て　③適用　④OK</figcaption></figure>
+<p>作成画面のプレビューで、4小節のコードとストロークを確認します。ここで右上の「適用」を押して、作った譜面を開きます。</p>
+<figure><img src="lesson/apply-song.png" width="776" height="372" alt="新規作成画面に戻ったプレビュー。4小節の伴奏と右上の適用ボタン"><figcaption>①作成画面の「適用」</figcaption></figure>
+<h3>5. 小節編集を開く</h3><p>譜面の1小節目をクリックし、上部カードの「編集」を押します。編集画面の上で「4小節」を選ぶと、4小節分を横に並べて入力できます。</p>
+<figure><img src="lesson/edit.png" width="452" height="506" alt="選んだ小節と上部カードの編集ボタン"><figcaption>①1小節目　②編集</figcaption></figure>
+<h3>6. 歌詞を入れる</h3><p>歌詞行の各拍の先頭に、ひらがなを1文字ずつ入力します。1小節目なら、1拍目「あ」、2拍目「さ」、3拍目「の」、4拍目「ひ」です。8分グリッドでは各拍の左側のマスを使います。右へスクロールしながら、下の表のとおりに4小節分を入力します。</p><table class="lesson-notes"><caption>各列が1拍です。上段が歌詞、下段がメロディです。</caption><thead><tr><th>小節・コード</th><th>1拍目</th><th>2拍目</th><th>3拍目</th><th>4拍目</th></tr></thead><tbody><tr><th>1・C</th><td>あ<br><span>ド</span></td><td>さ<br><span>ミ</span></td><td>の<br><span>ソ</span></td><td>ひ<br><span>ミ</span></td></tr><tr><th>2・Am</th><td>か<br><span>ラ</span></td><td>ぜ<br><span>ソ</span></td><td>の<br><span>ミ</span></td><td>ね<br><span>ド</span></td></tr><tr><th>3・F</th><td>そ<br><span>ファ</span></td><td>ら<br><span>ラ</span></td><td>ま<br><span>ソ</span></td><td>で<br><span>ファ</span></td></tr><tr><th>4・G</th><td>と<br><span>ソ</span></td><td>ど<br><span>レ</span></td><td>け<br><span>シ</span></td><td>て<br><span>ソ</span></td></tr></tbody></table>
+<figure><img src="lesson/lyrics.png" width="515" height="310" alt="編集画面の1小節目。コードCの下の歌詞行に「あ・さ・の・ひ」が並ぶ"><figcaption>①4小節表示　②1拍目「あ」　③4拍目「ひ」</figcaption></figure>
+<h3>7. メロディを入れる</h3><p>メロディ行で、歌詞と同じ位置に音名を入力します。「ファ」は1つのマスにまとめます。4小節分を入力したら編集画面を閉じ、歌詞の真下に各音が並んでいることを確認します。</p>
+<figure><img src="lesson/notes.png" width="515" height="310" alt="1小節目の歌詞の真下に「ド・ミ・ソ・ミ」が並ぶ"><figcaption>①4小節表示　②1拍目「ド」　③4拍目「ミ」</figcaption></figure><figure><img src="lesson/score.png" width="697" height="130" alt="コード、ストローク、歌詞、メロディの4段がそろった完成譜"><figcaption>4小節すべてにコードと4本の矢印があり、その下に歌詞とメロディが並びます。</figcaption></figure>
+<h3>8. 編集用のファイルを保存する</h3><p>Chrome・Edgeでは「メニュー」→「名前をつけて保存」でフォルダとファイル名を選びます。Safari・Firefoxでは同じメニューを開き、説明文中の「JSONを書き出す」を押します。このファイルは「ファイルを開く(JSON)」で再編集できます。</p>
+<figure><img src="lesson/save.png" alt="Safariの「名前をつけて保存」画面。説明文中の「JSONを書き出す」リンク"><figcaption>Safari・Firefoxでは説明文中の「JSONを書き出す」を押します。</figcaption></figure><p><a href="#save">Safariで端末内の保存先を選ぶ方法</a></p>
+<h3>9. ビューワーに書き出して再生する</h3><p>メニュー → 譜面ビューワーに書き出す。ビューワーのライブラリ内のフォルダを選びます。最初は「未分類」のまま「書き出す」を押します。完了画面の「譜面ビューワーに移動」を押し、下の「再生」で演奏を聴きます。同じボタンを押すと止まります。</p>
+<figure><img src="lesson/export.png" width="476" height="408" alt="演奏用譜面の書き出し先を選ぶ画面"><figcaption>①ライブラリ内のフォルダ　②書き出す</figcaption></figure><figure><img src="lesson/open.png" width="476" height="276" alt="書き出し完了画面"><figcaption>①譜面ビューワーに移動</figcaption></figure><figure><img src="lesson/play.png" width="1256" height="908" alt="完成した曲をビューワーで再生している画面"><figcaption>①再生・停止</figcaption></figure>
+</section><section id="start"><h2>曲を作る・開く</h2><dl><dt>新しく作る</dt><dd>「メニュー」または曲名欄の「その他のファイル操作…」で「新しい曲を作成」を選びます。<a href="#lesson">4小節の練習曲を作る手順</a></dd><dt>このブラウザの曲を開く</dt><dd>左上の曲名欄を開き、一覧から曲名を選びます。</dd><dt>端末のJSONファイルを開く</dt><dd>曲名欄の「その他のファイル操作…」→「ファイルを開く(JSON)」を選び、保存しておいた編集用ファイルを開きます。</dd></dl>
+<figure><img src="toolbar.png" width="1161" height="159" alt="上段の曲切り替え・メニュー・表示と、下段の保存・履歴・ツール"><figcaption><ul class="legend"><li><b>1</b>曲の切り替え・保存場所・ファイル一覧</li><li><b>2</b>曲の作成や書き出し</li><li><b>3</b>現在の曲を保存</li><li><b>4</b>ツールの表示項目を選択</li></ul></figcaption></figure>
+<p>上部カードの右下をドラッグすると、文字とボタンの大きさをまとめて調整できます。右下をダブルクリックすると標準に戻ります。左上の曲名欄から保存場所の確認とファイル一覧・削除ができます。新規作成、保存、複製、読み込み、書き出し、印刷は「その他のファイル操作…」を開いて選びます。「メニュー」からも同じ操作ができます。ツールの各アイコンにポインターを置くと操作名が出ます。「…」で表示項目を選び、アイコンのドラッグで順番を変更できます。最初は、上部カードに専用ボタンがある保存・表示・全画面・拡大縮小・ツールエリアのアイコンを省いています。「すべて表示」でメニューの全操作をアイコンにできます。</p></section>
+<section id="save"><h2>保存場所・複製・変更履歴</h2>
+<section id="browser-saving" aria-labelledby="browser-saving-title">
+<h3 id="browser-saving-title">ブラウザによる保存方法の違い</h3>
+<p><strong class="save-recommendation">Google Chromeをおすすめします。「保存」でフォルダを選び、同じファイルに上書きできます。</strong> Safari・Firefoxの「保存」は、このパソコンに記録した曲を更新します。</p>
+<dl><dt>Google Chrome・Microsoft Edge（パソコン）</dt>
+<dd>最初の「保存」でフォルダとファイル名を選びます。次からは「保存」を押すと、そのJSONファイルに上書きします。</dd>
+<dd>保存画面の「警告：このサイトはあなたが行った編集内容を参照できます」は、選んだ譜面ファイルを開き、編集内容を書き込むための確認です。ブラウザが表示する通常の確認です。アプリやブラウザに問題があるわけではありません。<br><a href="https://developer.chrome.com/docs/capabilities/web-apis/file-system-access?hl=ja#security_and_permissions" target="_blank" rel="noopener noreferrer">Chrome公式の説明（日本語）</a><br>アプリの案内は毎回、30日ごと、または非表示にできます。「この曲の保存場所」の「保存時の案内設定」から変更できます。</dd>
+<dt>Safari・Firefox</dt>
+<dd>「保存」を押すと、曲はこのパソコンに保存されます。Safari・Firefoxが、このサイト専用のデータとして管理します。この操作で曲がインターネットに送られることはありません。次は同じブラウザの左上の曲名一覧から開けます。</dd>
+<dd>曲をサイトデータから別のフォルダへ直接移動することはできません。「メニュー」→「JSON書き出し」で編集用ファイルを取り出せます。保存先はブラウザのダウンロード設定で選べます。編集を続けたら、最新版をもう一度書き出してください。</dd></dl>
+</section>
+<dl>
+<dt>保存／名前をつけて保存</dt><dd>ファイル保存に対応したPCブラウザでは、初回の「保存」で場所と名前を選びます。次の「保存」は関連付けたファイルを更新します。「メニュー」→「名前をつけて保存」で別名を選ぶと、それ以降の保存先は新しいファイルになります。左上の曲の選択欄にはファイル名が表示され、譜面のタイトルはそのままです。</dd>
+<dt>保存場所</dt><dd>保存後の案内に出る「保存場所」ボタン、または曲名欄の「この曲の保存場所」で確認できます。Chrome・Edgeでファイルに保存した曲はファイル名が表示されます。保存先のフルパスはブラウザから取得できません。「保存フォルダを開く」でファイル選択画面に保存先を表示し、キャンセルで戻れます。サイトデータに保存した曲を別のフォルダで扱うには「JSON書き出し」を使います。</dd>
+<dt>Safariで端末内のフォルダに保存する</dt><dd>「保存」はこのMacに曲を記録し、Safariがサイトデータとして管理します。サイトデータを消す前や、別の端末に渡すときは「JSON書き出し」で編集用ファイルをダウンロードしてください。
+<ul><li><strong>Mac</strong>　Safari → 設定 → 一般 → ファイルのダウンロード先で、保存時に毎回確認する設定か、Mac内のフォルダを選びます。</li></ul>再編集は曲名欄の「その他のファイル操作…」→「ファイルを開く(JSON)」から。編集を続けたあとは、更新版のJSONをもう一度書き出してください。</dd>
+<dt>不要な曲を削除する</dt><dd>曲名の選択欄で「ファイル一覧・削除…」を選び、対象の曲の「削除」を押します。パソコン版Chrome・Edgeでは、保存先や読み込み元を記憶している曲には「元のフォルダを開く」が表示されます。ファイル選択画面で場所を確認したら「キャンセル」で確認画面に戻れます。確認画面で対象の名前を確かめ、「削除する」を押します。続けて別の下書きも整理できます。ファイル一覧や保存場所は、カードの外側をクリックして閉じられます。新規作成したままの曲は「削除する」で下書きも消えます。ブラウザ内に保存した曲は、保存データと下書きの両方が削除されます。PCに書き出したJSONは手元に残ります。</dd></dl>
+<figure><div class="capture"><img src="files.png" width="512" height="211" alt="ファイル一覧の曲名と削除ボタン"><svg aria-hidden="true" viewBox="0 0 512 210"><rect x="22" y="67" width="405" height="37" rx="5" fill="none" stroke="#c32820" stroke-width="3"/><circle cx="19" cy="64" r="13" fill="#ab271e" stroke="white" stroke-width="2"/><text x="19" y="68.9" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold" fill="white">1</text><rect x="439" y="67" width="51" height="37" rx="5" fill="none" stroke="#c32820" stroke-width="3"/><circle cx="436" cy="64" r="13" fill="#ab271e" stroke="white" stroke-width="2"/><text x="436" y="68.9" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold" fill="white">2</text></svg></div><figcaption><ul class="legend"><li><b>1</b>曲を開く</li><li><b>2</b>一覧から削除</li></ul></figcaption></figure><dl>
+<dt>曲を複製</dt><dd>メニューから「曲を複製」を選び、別の曲として作業を続けます。編曲案を分けたいときに使います。</dd>
+<dt>取り消し・履歴</dt><dd>セクション編集、曲情報、キー・カポ、表示設定、ストロークのパターン、拡大フォームの運指調整では、確定前の変更も Ctrl＋Z（Macは⌘Z）で一手ずつ取り消せます。Shiftを加えるとやり直せます。未保存の編集があるとき、新規作成や「ホーム」「戻る」では保存するか確認します。「保存せず続行」でも下書きは残ります。譜面クルーズに入り直したときや曲を切り替えるときは、編集中の下書きをそのまま開きます。</dd><dd>保存ボタンの横の矢印で編集を一手ずつ取り消し・やり直しできます。「履歴」で過去の状態を選ぶと譜面を確認できます。編集履歴がいっぱいになると、古い操作から順に取り消しの対象外になります。「この時点に戻す」を確定すると、それ以降の履歴が失われます。ファイルへ反映するには保存します。</dd></dl></section>
+<section id="history"><h2>変更履歴から戻す</h2>
+<p>上部カードの「履歴」を開きます。例では「曲情報を変更」した時点の譜面を確認します。</p>
+<figure><img src="history-choose.png" width="350" height="220" alt="変更履歴で「曲情報を変更」を選んだ画面。選んだ行、表示中の時点の説明、決定ボタンに番号を表示"><figcaption><ol class="section-map-key">
+<li><strong>一覧で見たい時点を選びます。</strong> 「現在」の一つ下にある「曲情報を変更」をクリックします。</li>
+<li><strong>一覧の上に表示された時点と、背後の譜面を確認します。</strong> 別の行もクリックして見比べられます。確認だけなら「キャンセル」で元の譜面に戻ります。</li>
+<li><strong>選んだ時点に戻すには「決定」を押します。</strong> 続いて、消える履歴の件数が表示されます。</li>
+</ol></figcaption></figure>
+<figure><img src="history-confirm.png" width="350" height="305" alt="確認画面。以後の履歴が1件失われることを示す説明と、右上の「この時点に戻す」"><figcaption>「この時点に戻す」で復元を確定します。これより後の履歴は消え、やり直しはできません。復元した曲を保存するには、上部カードの「保存」を押します。</figcaption></figure></section>
+<section id="song"><h2>曲情報・キー・カポ</h2>
+<p>上部の「メニュー」→「曲情報」を開きます。譜面のタイトルやBPMからも開けます。</p>
+<figure><img src="song.png" width="1120" height="544" alt="曲情報。曲名とアーティスト名、演奏の設定、譜面の見出し、適用ボタンを赤枠と番号で表示"><figcaption><ol class="section-map-key">
+<li><strong>左上に曲名とアーティスト名を入力します。</strong> 譜面の一番上に表示される名前です。</li>
+<li><strong>左側でテンポと拍子を設定します。</strong> 例では「BPM」に112を入力し、「拍子」で4/4を選んでいます。その下で原曲キーとPlayキーを選べます。</li>
+<li><strong>右の譜面で確認します。</strong> タイトルの下に「BPM: 112」「拍子: 4/4」と表示されます。</li>
+<li><strong>右上の「適用」を押します。</strong> 曲情報が更新され、元の譜面に戻ります。</li>
+</ol></figcaption></figure>
+<figure><img src="song-applied.png" width="681" height="80" alt="適用後の譜面。海辺の散歩の見出しにBPM 112、拍子4/4が表示されている"><figcaption>「適用」した後の譜面の見出し。曲を保存するには、上部カードの「保存」を押します。</figcaption></figure>
+<p>ORGキーは原曲の調、Playキーは演奏に使うキー・カポの組み合わせです。「移調・カポの変更前後を確認」またはメニューの「キー・カポ」を開き、コードの変更前後を見比べて適用します。左下の「譜面の全体編集」からは、入力内容を反映して「セクション編集」「コード一括入力」「ストローク一括入力」へ進めます。</p></section>
+<section id="key-capo"><h2>キー・カポ</h2>
+<p>「メニュー」→「キー・カポ」を開きます。「曲情報」の「移調・カポの変更前後を確認」からも開けます。</p>
+<figure><img src="key-capo.png" width="580" height="552" alt="原曲キーCを保ってカポを5にする例。変更方法、カポ、比較表、適用を赤枠で表示"><figcaption><ol class="section-map-key">
+<li><strong>上で変更方法を選びます。</strong> 今の高さで演奏する例なので「曲の高さを保ってカポを変える」を選びます。</li>
+<li><strong>「カポ」に5を入力します。</strong> カポなしにするときは0です。</li>
+<li><strong>表の「変更後」を確認します。</strong> 原曲キー（実音）はCのまま、PlayキーはGになります。5フレットにカポを付け、Gの押さえ方でCが鳴ります。</li>
+<li><strong>右上の「適用」で確定します。</strong> 確認だけなら「キャンセル」で閉じます。</li>
+</ol></figcaption></figure>
+<h3>歌う高さも変えたいとき</h3>
+<p>①で「曲の高さを変える（移調）」を選び、「原曲キー（実音）」で目標のキーを選びます。</p>
+<figure><img src="key-transpose.png" width="538" height="146" alt="カポなしでCからDへ移調した比較表。原曲キーとPlayキーがともにDになる"><figcaption>カポなしでCからDに移調する例。原曲キーとPlayキーがともにDになることを確認して「適用」を押します。</figcaption></figure></section>
+<section id="bars"><h2>小節を選ぶ・移動する</h2><p>小節をクリックすると上部カードに小節操作が出ます。続けて同じ小節をクリックするか「編集」で入力へ進みます。複数小節は先頭から末尾へドラッグするか、最初をクリックして最後をShift＋クリックします。譜面の余白で選択を解除します。</p><dl><dt>小節追加・複製</dt><dd>選択位置の後ろに空の小節、または選んだ内容のコピーを追加します。</dd><dt>コピー・貼り付け</dt><dd>元の範囲をコピーし、貼り始める位置を選びます。「上書き貼り付け」は既存の位置を置き換え、「挿入して貼り付け」は後ろの小節を送ります。</dd><dt>移動</dt><dd>前へ・後ろへ移動するボタンで並びを変えます。セクション境界では移動後の所属も確認します。</dd><dt>削除</dt><dd>「枠を残して削除」は譜面上の場所を空き枠として残します。「詰めて削除」は後ろの小節を前へ詰めます。空き枠は再生されません。</dd></dl></section>
+<section id="edit"><h2>小節編集と鍵盤・フォーム入力</h2>
+<p>譜面で直したい小節を選び、「編集」を押します。図は「海辺の散歩」の最初の小節です。</p>
+<figure><img src="editor.png" width="960" height="311" alt="①小節の移動と表示数、②入力するマス、③行の音価とフォーム・鍵盤、④横方向の倍率、⑤再生、⑥最大化"><figcaption><ol class="section-map-key">
+<li><strong>編集する小節を表示します。</strong> 「1小節」〜「4小節」で表示数を選びます。「前へ」「次へ」は表示数ずつ移動します。9〜12小節を表示中なら、次は13〜16小節です。</li>
+<li><strong>入力したい拍のマスを選びます。</strong> 上からコード、ストローク、歌詞、メロディです。マス右下の数字をクリックすると、そのマスの音価を変えられます。</li>
+<li><strong>行の音価や入力方法を選びます。</strong> 行名の横の数字で音価をそろえ、▼でコード・フォームやメロディ鍵盤を開きます。</li>
+<li><strong>マスの横幅を調整します。</strong> 「−／＋」で変更し、中央の倍率を押すと100%に戻ります。横にスクロールするときも、行名は左端に残ります。</li>
+<li><strong>上の「再生」で試聴します。</strong> 通常時は表示中の小節を再生します。作業を終えるには右上の「×」を押します。</li>
+<li><strong>全小節を編集するときは右上で最大化します。</strong> もう一度押すと元の大きさと位置に戻ります。</li>
+</ol></figcaption></figure>
+<p>カードの右端をドラッグすると、マスの横幅を保ったまま見える範囲を変えられます。右下の斜線をドラッグすると、カードと一緒にマスや文字も拡大・縮小できます。「右窓へ」でカードを右側に移せます。最大化したいときは「カードに戻す」で浮かぶカードに戻します。</p>
+<h3 id="edit-full">最大化して全小節を編集する</h3>
+<p>選んだ小節が青く強調され、その小節を含む譜面の行が最上段に来ます。全小節が譜面と同じ改行・セクション区切りで並び、上下にスクロールして編集できます。</p>
+<figure><img src="editor-full.png" width="1673" height="992" alt="小節編集を最大化した例。①前へ・次へ、②選択中の2小節目、③行の音価、④最大化を戻す"><figcaption>① 行単位で移動　② 選択中の小節　③ この行の音価を一括変更　④ 元のカードに戻す</figcaption></figure>
+<p>「前へ」「次へ」は譜面の行単位で移動し、上の「再生」は選んでいる行を試聴します。行名の横で音価をそろえると、その行に並ぶ小節だけに適用されます。</p>
+<h3 id="edit-values">音価を変える</h3>
+<p>マス右下の数字は「1」が全音符、「8」が8分音符、「8·」が付点8分音符です。数字をクリックし、全音符から32分音符まで選びます。付点は「付点」にチェックし、「適用」を押します。</p>
+<figure><img src="editor-values.png" width="480" height="248" alt="マスの音価。①音価の選択肢、②付点、③適用"><figcaption>① 音価　② 付点をつける　③ 適用</figcaption></figure>
+<p>前後の入力と重なる長さや、小節に収まらない長さは選べません。全音符と32分音符は付点を付けられません。ショートカットは <kbd>Shift</kbd>＋<kbd>+</kbd> で短く、<kbd>Shift</kbd>＋<kbd>−</kbd> で長く、<kbd>.</kbd> で付点を付け外しします。</p>
+<p>後半の8分マスを16分にすると、1拍を8分＋16分＋16分に分けられます。音価の違うマスがあると、行名の横に「混在」と表示されます。行名の横で音価を選ぶと、通常時は表示中の小節、最大化時は操作した譜面の行だけが対象です。変更は取り消し・やり直しできます。</p>
+<dl><dt>ストローク</dt><dd>マスを選んでDでダウン（↓）、Uでアップ（↑）、Xでミュート、<kbd>~</kbd>で直前のストロークを伸ばします（〜）。選択したマスの再クリックや上下キーでも切り替えられます。R／Spaceで休符、Delete／Backspaceで空欄です。</dd>
+<dt>歌詞・メロディ</dt><dd>歌い始めのマスに入力します。メロディは指定した音価で鳴り、選んだ長さを鳴らすための「〜」の追加入力は不要です。既存譜面などの「〜」は直前の音を伸ばす記号です。歌詞は歌い始めだけに入れます。▼で鍵盤を開くと、音を選んで試聴できます。</dd>
+<dt>マスの移動・コピー</dt><dd>Enter／Tabで次のマス、Shift＋Tabで前のマスへ進み、小節の端を越えると隣の小節へ移ります。同じ行をドラッグまたはShift＋クリックで選び、⌘／Ctrl＋Cでコピーします。貼り始めのマスで⌘／Ctrl＋Vを押します。伸ばしは先頭の音と一緒に選びます。入力済みマスの左下の点をドラッグすると移動先を上書きします。</dd></dl>
+<h3 id="form-fingering">コードフォームの運指・押さえ方を変える</h3>
+<p>譜面や下のコードフォーム一覧で図をクリックします。拡大図の押さえている位置をクリックするたびに運指が変わります。フォーム一覧では、先に「編集する位置」で小節・拍、または「全て」を選びます。</p>
+<figure><img src="form-fingering.png" width="400" height="502" alt="拡大図で運指を変更中。①指をクリック、②詳しく編集、③譜面に反映"><figcaption>① 運指を変える　② コード編集へ進む　③ 運指の変更を反映</figcaption></figure>
+<p>運指だけ直したら「譜面に反映」を押します。「詳しく編集」は変更した運指を引き継いでコード編集を開きます。「全て」を選んだ場合は一括編集が開き、「○箇所に反映」で確定します。運指の変更を取り消して拡大図を閉じるには「キャンセル」を押します。</p>
+<dl><dt>小節編集でコード・フォームを選ぶ</dt><dd>コード行にEmやG/Bなどを入力します。▼でフォームの候補が開きます。拡大図の左上の「編集」からも該当のコードへ移れます。「詳細設定」は「運指」で開きます。表示するフレットを指定するには「表示範囲」の両端をドラッグするか、開始・終了の番号を入力します。「自動」にチェックすると、押さえ方に合う範囲に戻ります。</dd>
+<dt>コード本棚から取り込む</dt><dd>「コード本棚を開く」→「本棚からフォームを書き出す」を押し、別タブでフォームを選びます。戻って「JSONファイルを読み込む」を押し、一覧のコード図をクリックするとマスに入ります。ベース音やテンションに指定した運指も引き継がれます。</dd>
+<dt>作ったフォームを本棚に残す</dt><dd>「詳細設定」の右下の「コード本棚に保存」を押します。開いたコードクルーズのタブで保存先のフォルダを選び、「保存する」を押します。</dd></dl></section>
+<section id="catalogue-edit"><h2>コードとフォームの一括編集</h2>
+<p>譜面下の「コードフォーム一覧」で、複数の箇所に使っているフォームをクリックします。拡大画面で「編集する位置」を「全て」にして、左上の「編集」を押します。</p>
+<figure><img src="catalogue-all.png" width="400" height="448" alt="フォーム一覧でCを拡大した画面。「編集する位置」は「全て」、左上に「編集」ボタン"><figcaption>特定の1箇所だけを変えたい場合は、「全て」の代わりに小節と拍を選びます。</figcaption></figure>
+<h3>同じフォームを使う5箇所を、CからDmに変える例</h3>
+<figure><img src="catalogue-edit.png" width="920" height="530" alt="一括編集画面。対象の5箇所を表示し、コード名とコード図をDmに変更した状態"><figcaption><ol class="section-map-key">
+<li><strong>上の「対象の5箇所を確認」を開きます。</strong> 第1小節・1拍目など、変更される位置が並びます。対象は一覧で選んだフォームを使う箇所です。</li>
+<li><strong>コード名を変えます。</strong> 「コード名」にDmと入力してEnterを押すか、候補の「Dm」をクリックします。左の図がDmに変わります。</li>
+<li><strong>押さえ方を調整します。</strong> 「詳細設定」で指板を開きます。左のコード図では運指を変えられます。表示されたフォームでよければ、そのまま進みます。</li>
+<li><strong>右下の「5箇所に反映」を押します。</strong> 対象のコード名とフォームがまとめて譜面に反映されます。</li>
+</ol></figcaption></figure></section>
+<section id="sections"><h2>セクションを組み立てる</h2>
+<p>上部カードの「メニュー」→「セクション編集」を開きます。譜面の「イントロ」「Aメロ」などの見出しからも開けます。</p>
+<figure><img src="sections.png" width="1050" height="430" alt="セクション編集。画面上部のセクションの列、左の操作欄、譜面の小節数ボタン、右上の適用を番号で表示"><figcaption><ol class="section-map-key">
+<li><strong>上の列で選ぶ。</strong> 選んだセクションには色が付きます。並べ替えたいときは、ここでドラッグします。</li>
+<li><strong>左で編集する。</strong> セクション名を入力したり、「前へ移動」「後ろへ移動」で順番を変えたりできます。「セクションを追加」は曲の末尾に追加し、「セクションを削除」は選んだ部分を小節ごと取り除きます。</li>
+<li><strong>譜面の＋／−で小節数を変える。</strong> 変更したいセクションの見出しの右端を使います。＋で末尾に1小節追加し、−で最後の1小節を削除します。</li>
+<li><strong>右上の「適用」で確定する。</strong> 編集をやめるときは「キャンセル」を押します。</li>
+</ol></figcaption></figure>
+<h3>Aメロをサビの後ろにもう一度入れる</h3>
+<p>例として、Aメロのコードとストロークだけをコピーし、歌詞とメロディは空けておきます。</p>
+<div class="section-copy-steps">
+<figure><figcaption><b>1. コピー元を選ぶ</b>上の「Aメロ」をクリックし、左の「コピー」を押します。</figcaption><img src="section-copy.png" alt="上のAメロと左のコピーボタンを赤枠で表示" width="480" height="260"></figure>
+<figure><figcaption><b>2. 入れたい場所を選ぶ</b>上の「サビ」をクリックし、左の「後ろに貼り付け」を押します。</figcaption><img src="section-destination.png" alt="上のサビと左の後ろに貼り付けボタンを赤枠で表示" width="480" height="260"></figure>
+<figure><figcaption><b>3. パートを選んで挿入する</b>「コード」「ストローク」にだけチェックを付けて「実行」を押すと、サビの次に「Aメロ コピー」が入ります。</figcaption><img src="section-parts.png" width="262" height="175" alt="貼り付ける内容でコードとストロークにチェックを付け、実行を選ぶ画面"></figure>
+</div>
+<figure class="section-result"><figcaption><b>4. 名前と順番を確認して確定する</b>左の「セクション名」で「Aメロ コピー」を「2番Aメロ」に変更します。上の列でサビの次にあることを確認し、右上の「適用」を押します。</figcaption><img src="section-result.png" width="1050" height="140" alt="サビの直後に2番Aメロが入り、右上の適用で確定できる画面"></figure>
+<p>キーで操作する場合は、上の列でコピー元を選んで Ctrl＋C、挿入先を選んで Ctrl＋V を押し、貼り付ける内容を選んで「実行」します。適用前は Ctrl＋Z で一手戻り、Shiftを加えるとやり直せます。MacではCtrlの代わりに⌘を使います。</p>
+<p>左下の「譜面の全体編集」からコードやストロークの一括入力へ進むと、編集中のセクション変更も曲に反映されます。</p></section>
+<section id="batch"><h2>コード・ストローク一括入力</h2>
+<article id="batch-chords"><h3>コード一括入力</h3>
+<p>「メニュー」から「コード一括」を開きます。ここではAメロの4〜7小節に「王道進行」を入れます。</p>
+<figure><img src="chords.png" width="960" height="589" alt="コード一括入力。①プリセット、②下の譜面の入力先、③中央の適用、④右上のOK"><figcaption>① 進行を選ぶ　② 入力先を選ぶ　③ 適用して確認　④ 曲に反映</figcaption></figure>
+<h4>① 進行を選ぶ → ② 入力先を選ぶ</h4>
+<p>上の「プリセット」で「王道進行」を選び、下の「曲の譜面」で4小節目をクリックします。4小節分の進行なので、4〜7小節に色が付きます。他の長さで繰り返すときは最初から最後の小節までドラッグします。セクション全体に入れるときは見出しをクリックします。</p>
+<figure><img src="chords-range.png" width="720" height="204" alt="選択したAメロの4〜7小節。まだ元のコードが表示されている"><figcaption>「適用」を押す前。色が付いた小節のコードが入力対象です。</figcaption></figure>
+<h4>③「適用」で確認 → ④「OK」で曲に反映</h4>
+<p>中央に「4〜7小節目に入力」と出たら「適用」を押します。下の譜面でコードが F・G・Em・Am の順に入ったことを確認し、右上の「OK」を押します。</p>
+<figure><img src="chords-preview.png" width="720" height="204" alt="適用後の4〜7小節。各小節の先頭にF、G、Em、Amが並ぶ"><figcaption>「適用」を押した後。下の譜面には新しい進行が表示されます。</figcaption></figure>
+<p>選んだ小節のコードをまとめて消すには、範囲を選んでDeleteキーを押します。</p></article>
+<article id="batch-strokes"><h3>ストローク一括入力</h3>
+<p>「メニュー」から「ストローク一括」を開きます。ここではイントロの2〜3小節を「基本の8分」に変えます。</p>
+<figure><img src="strokes.png" width="960" height="653" alt="ストローク一括入力。①プリセット、②下の譜面の入力先、③中央の適用、④右上のOK"><figcaption>① パターンを選ぶ　② 範囲を選ぶ　③ 適用して確認　④ 曲に反映</figcaption></figure>
+<h4>① パターンを選ぶ → ② 入力先を選ぶ</h4>
+<p>上の「プリセット」で「基本の8分」を選びます。パターンを調整したいときは、上のマスをクリックし、Dでダウン、Uでアップを入力できます。</p>
+<p>下の「曲の譜面」で2小節目から3小節目までドラッグし、両方の小節に色が付いたところで離します。セクション全体なら見出しをクリックし、全曲なら「曲全て」にチェックを入れます。</p>
+<figure><img src="strokes-range.png" width="543" height="204" alt="2〜3小節に選択色が付き、1小節目は範囲の外にある"><figcaption>「適用」を押す前。2小節目には元のストロークがあり、3小節目のストロークは空欄です。</figcaption></figure>
+<h4>③「適用」で確認 → ④「OK」で曲に反映</h4>
+<p>中央に「2〜3小節目に入力」と出たら「適用」を押します。下の譜面にダウン（↓）とアップ（↑）が交互に並びます。「曲の譜面」の左にある「再生」で試聴し、右上の「OK」で確定します。</p>
+<figure><img src="strokes-preview.png" width="543" height="203" alt="適用後の2〜3小節にダウンとアップが交互に並び、1小節目は元のストロークのまま"><figcaption>「適用」を押した後。選んだ2小節のストロークが置き換わります。</figcaption></figure></article>
+<h3>自分のプリセットを保存する</h3>
+<p>手持ちの進行やリズムは「譜面からプリセット追加」で元の範囲を選び、内容を整えて名前を付けます。「プリセットを編集」ではパターンを変更できます。ストロークは対応するリズムクルーズのプリセットJSONも読み込めます。再利用する素材は「プリセットに保存」してください。</p></section>
+<section id="view"><h2>譜面の表示設定</h2>
+<p>上部カードの「表示」→「詳細設定」を開きます。ここでは全体を1行2小節にし、イントロだけを1行3小節に変えます。</p>
+<figure><img src="display.png" width="1080" height="546" alt="譜面の表示設定。左の全体設定、セクション別の表示、曲名の設定、右の譜面例、保存ボタンを赤枠と番号で表示"><figcaption><ol class="section-map-key">
+<li><strong>左上で全体の小節数を選びます。</strong> 「自動」を外して「2小節」を選ぶと、右の譜面例が1行2小節になります。</li>
+<li><strong>一部だけ変えるときは「セクション別の表示」を開きます。</strong> 下の画像のように「イントロ」を選び、「1行の小節数」を「3小節」にします。</li>
+<li><strong>左の項目ごとに文字を整えます。</strong> たとえば「曲名」のチェックで表示を切り替え、スライダーで大きさを調整します。</li>
+<li><strong>右の譜面例で結果を確認します。</strong> 特定の行の配置を変えるときは、その行をクリックします。</li>
+<li><strong>右上の「保存」で確定します。</strong> 編集前の見え方に戻って閉じるには「キャンセル」を押します。</li>
+</ol></figcaption></figure>
+<figure><img src="display-section-bars.png" width="264" height="156" alt="セクション別の表示を開き、対象にイントロ、小節数に3小節を指定した設定欄"><figcaption>②の設定例。他のセクションは全体の設定に従い、イントロだけが1行3小節になります。</figcaption></figure>
+<dl><dt>1行の小節数</dt><dd>自動では譜面の幅に応じて1・2・4小節になります。小節編集を最大化したときも、この段組みに従います。手動では最大8小節を指定できます。譜面例で行を選ぶと、その行の枠数と置く小節数を個別に変えられます。</dd><dt>セクションごとの変更</dt><dd>「セクション別の表示」で対象を選び、段組み、各行の表示、書体・色・サイズを調整します。未変更の項目は全体設定に従います。各行の「全体に戻す」でその行だけ戻せます。段組みも含めて戻すときは「このセクションを全体設定に戻す」を押します。譜面のセクション名の⚙はこの設定への近道です。</dd><dt>譜面の各要素</dt><dd>チェックで表示、Aaで書体、色見本で色、スライダーで文字やフォームの大きさを指定します。歌詞・メロディの字間、縦の罫線、ハイライトの透過率や再生棒の色も見本で確認できます。よく使う組み合わせは表示プリセットとして保存します。</dd><dt>ズーム・全画面</dt><dd>−／＋、トラックパッドのピンチ、Ctrl／⌘＋ホイールで読みやすい倍率にします。倍率表示を押すと標準に戻ります。全画面でも表示設定に進めます。</dd></dl></section>
+<section id="play"><h2>再生と練習</h2><figure><img src="transport.png" width="1161" height="62" alt="再生ボタン、繰り返し、練習BPM、音の切り替えと音設定"><figcaption><ul class="legend"><li><b>1</b>再生・停止</li><li><b>2</b>繰り返し</li><li><b>3</b>練習テンポ</li><li><b>4</b>鳴らすパート</li><li><b>5</b>音設定</li></ul></figcaption></figure>
+<p>下の「再生」で始め、再生中のボタンで止めます。演奏中は小節がハイライトされ、棒が拍の位置を示します。セクション横の「ここから」でその位置から再生できます。複数小節を選ぶと選んだ範囲を練習できます。繰り返しボタンで反復を切り替えます。</p>
+<p>下のBPMは練習用です。曲自体のテンポを変更する場合は「曲情報」を開きます。「コード」「メロディ」「メトロノーム」にチェックを入れたパートだけが鳴ります。画面幅が狭いときは「パート」を押して選びます。「音設定」でパート音量やカウントインを調整します。小節編集の上部にある「再生」では、通常時は表示中の小節、最大化時は選択した譜面の行を試聴できます。</p></section>
+<section id="sound-settings"><h2>音設定</h2>
+<p>譜面下の再生バーで「音設定」を開きます。たとえば伴奏に合わせて歌う練習なら、メロディだけ小さくして聴けます。</p>
+<figure><img src="sound-settings.png" width="420" height="726" alt="音設定でメロディを60%にした例。①音量、②拍のガイドと音色、③音と棒の同期、④再生と完了"><figcaption><ol class="section-map-key">
+<li><strong>鳴らすパートを選び、音量を合わせます。</strong> チェックは下の再生カードと連動します。 図ではメロディを60%にしています。0%でそのパートだけ消音し、「音量を戻す」で3つとも100%に戻せます。</li>
+<li><strong>拍のガイドを選びます。</strong> 「カウントイン」は初期設定でオフです。オンにすると再生前の1小節だけ鳴ります（ループでは初回のみ）。「メトロノーム」は再生中の各拍で鳴ります。カウントインを使うときは「再生する音」の「メトロノーム」もオンにします。「メトロノームの音」で音色を選べます。外部モニターで拍が欠ける場合は「カウントインの音切れ対策（HDMIなど）」をオンにして、もう一度再生します。最初の拍の0.8秒前から演奏開始まで、小さな準備音が流れます。</li>
+<li><strong>音と再生棒のずれが気になるときに調整します。</strong> 「音と棒の位置調整」で棒を早めたり遅らせたりできます。「自動に戻す」で補正をリセットできます。</li>
+<li><strong>「再生」で聴き、「完了」で戻ります。</strong> 音量は再生中にも変えられます。拍のガイドを切り替えたら、次の再生で確かめてください。</li>
+</ol></figcaption></figure>
+<p>音設定はこのブラウザに記憶されます。曲のJSONやクラウド同期の対象には含まれません。</p></section>
+<section id="share"><h2>書き出し・印刷・ビューワー</h2><dl><dt>後から編集する</dt><dd>メニューのJSON書き出しで編集用のファイルを保管します。再び編集するときは譜面クルーズの「ファイルを開く(JSON)」を選びます。</dd><dt>ライブラリを別の端末と同期する（Pro版）</dt><dd>両方のPro端末を同じCruise Syncアカウントに接続すると、譜面ライブラリは自動で同期します。保存済みの譜面・PDFと、これから追加するファイルがフォルダごと同期されます。オフライン中の変更は再接続後に反映されます。編集用の曲は引き続きJSONで保存してください。</dd><dt>ビューワーで演奏する</dt><dd>「譜面ビューワーに書き出す」で名前とフォルダを指定し、ビューワーのライブラリに追加します。完了画面で「譜面ビューワーに移動」を押して開きます。譜面ビューワーの「ビューワー用JSON書き出し」で、別の端末にも渡せるファイルを作れます。受け取ったファイルは、譜面ビューワーの「ビューワー用JSONを開く」で開きます。</dd><dt>演奏中のスクロールを調整する</dt><dd>譜面クルーズ・譜面ビューワーとも「メニュー」または「音設定」の下にある「自動スクロール設定」から、演奏中の行の表示位置を選べます。「今の画面から流す」は、画面を読みやすい位置に合わせてから再生します。「BPM」で演奏とスクロールのテンポを、「カスタム」で画面だけの速さを調整できます。画面を固定して演奏を聴くには、自動スクロールをオフにします。</dd><dt>ビューワーにPDFを取り込む</dt><dd>譜面ビューワーの「PDFファイルを取り込む」でPDFを選びます。ライブラリに追加する場合は、名前とフォルダを選びます。あとで追加するには「ライブラリに追加」を押します。</dd><dt>紙・PDF</dt><dd>紙面の段組み、フォーム、歌詞などを表示設定で整え、「印刷」でプリンターや用紙を選びます。PDFで共有する場合は「PDFとして保存」を使います。配布前にページの区切りと文字の読みやすさを確認してください。</dd></dl></section>
+<section id="keys"><h2>キー操作・困ったとき</h2><dl><dt>隣のマスに進む</dt><dd>Enter／Tabで次へ、Shift＋Tabで前へ。左右キーはマスの移動、文字編集中はカーソル移動です。行の移動は上下キー、ストローク行ではShift＋上下キーです。</dd><dt>保存・取り消し</dt><dd>⌘／Ctrl＋Sで保存、⌘／Ctrl＋Zで取り消し、Shiftを加えてやり直し。日本語入力中は変換を確定します。</dd><dt>Spaceで休符になった</dt><dd>ストローク入力中はSpaceが休符です。試聴には編集画面の再生ボタンを使います。</dd><dt>操作ボタンが見当たらない</dt><dd>小節操作は小節を選ぶと表示されます。ツールを以前減らした場合は「…」→「すべて表示」で復元できます。画面幅が狭いときはツール列を横にスクロールします。</dd><dt>同じ曲でも一部だけ表示が違う</dt><dd>セクション名の⚙から個別設定を確認します。段組みだけが違う場合は詳細設定の見本でその行を選び、行の個別指定も確認します。</dd></dl></section><section id="contact"><h2>解決しないとき</h2><p>Sound Cruise サポート　<a href="mailto:soundcruise.inc@gmail.com">soundcruise.inc@gmail.com</a></p><p>このページ上部のバージョン、OS・ブラウザ名、どの操作で何が起きたかをお知らせください。画面写真があると状況を確認しやすくなります。</p></section></main>
+<footer><a href="#contents">目次に戻る</a><p>この説明書はブラウザの印刷機能でPDFにも保存できます。</p></footer></html>

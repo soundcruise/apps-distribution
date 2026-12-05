@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja" data-app-edition="Pro" data-sync-app-id="fretboard">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>指板クルーズ</title>
+    <script>
+        // Fretboard color theme before first paint. Reads only fretboard_cruise_state.settings.theme;
+        // anything else is Dark. Dark keeps the page as before (no theme-color meta).
+        (function () {
+            var colors = { midnight: '#10151c', charcoal: '#424346', gray: '#c8cbd0', light: '#f4f6f9' };
+            var theme = 'dark';
+            try {
+                var saved = JSON.parse(localStorage.getItem('fretboard_cruise_state') || 'null');
+                var value = saved && saved.settings && saved.settings.theme;
+                if (value === 'midnight' || value === 'charcoal' || value === 'gray' || value === 'light') theme = value;
+            } catch (_) { theme = 'dark'; }
+            document.documentElement.setAttribute('data-theme', theme === 'midnight' ? 'charcoal' : theme);
+    document.documentElement.setAttribute('data-midnight', String(theme === 'midnight'));
+            if (theme !== 'dark') {
+                var meta = document.createElement('meta');
+                meta.setAttribute('name', 'theme-color');
+                meta.setAttribute('data-fb-theme-color', '');
+                meta.setAttribute('content', colors[theme]);
+                document.head.appendChild(meta);
+            }
+        }());
+    </script>
+    
+    <link rel="manifest" href="manifest.json?v=pro-orientation-any-20260516">
+    <link rel="apple-touch-icon" href="../generated-home-icons/final-selected-icon/fretboard-cruise-final-selection-180.png?v=proicon-20260514">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="../../shared/style.css?v=100">
+    <link rel="stylesheet" href="../../shared/pro-theme.css?v=98">
+    <link rel="stylesheet" href="../theme.css?v=2.27.5">
+    <!-- Pro版のみ追加 -->
+    <link rel="stylesheet" href="../../shared/pro-gate.css?v=10">
+    <link rel="preconnect" href="https://sound-cruise-sync.cruise-port-requests.workers.dev" crossorigin>
+    <link rel="stylesheet" href="../../shared/sync-account/multi-app-sync.css?v=23">
+    <link rel="stylesheet" href="../theme-colors.css?v=2.27.5">
+    <script src="../../shared/sync-account/production-config.js?v=2"></script>
+    <script defer src="../../shared/sync-account/sync-ui-components.js?v=16"></script>
+    <script defer src="../../shared/pro-backend-entitlement.js?v=3"></script>
+    <script defer src="../../shared/sync-account/sync-account-core.js?v=7"></script>
+    <script defer src="../../shared/sync-account/sync-account-db.js?v=9"></script>
+    <script defer src="../../shared/sync-account/sync-account-client.js?v=17"></script>
+    <script defer src="../../shared/sync-account/sync-app-backup.js?v=3"></script>
+    <script defer src="../sync/fretboard-sync-adapter.js?v=10"></script>
+    <script defer src="../../shared/sync-account/multi-app-sync-db.js?v=6"></script>
+    <script defer src="../../shared/sync-account/settings-field-merge.js?v=1"></script>
+    <script defer src="../../shared/sync-account/multi-app-sync-runtime.js?v=38"></script>
+    <script defer src="../../shared/sync-account/multi-app-conflict-ui.js?v=10"></script>
+    <script defer src="../../shared/sync-account/multi-app-sync-bootstrap.js?v=26"></script>
+
+    <style>
+        .app-loading-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(circle at 50% 30%, rgba(54, 211, 191, 0.18), transparent 38%),
+                linear-gradient(160deg, #071522 0%, #0b2430 52%, #031018 100%);
+            color: #fff;
+            transition: opacity 240ms ease, visibility 240ms ease;
+        }
+
+        .app-loading-screen.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .app-loading-screen__inner {
+            text-align: center;
+            padding: 24px;
+        }
+
+        .app-loading-screen__brand {
+            font-size: clamp(1.8rem, 6vw, 2.8rem);
+            font-weight: 800;
+            letter-spacing: 0.08em;
+        }
+
+        .app-loading-screen__sub {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            letter-spacing: 0.18em;
+            color: rgba(245, 215, 140, 0.9);
+        }
+
+        .app-loading-screen__text {
+            margin-top: 22px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.78);
+        }
+    </style>
+</head>
+<body>
+    <script>
+        window.__SOUNDCRUISE_PRO_GATE__ = { gateVersion: 8, appName: '指板クルーズ' };
+    </script>
+        <script>window.__SOUND_CRUISE_ACCOUNT_TURNSTILE_SITE_KEY__ = '0x4AAAAAAEyUW3_hNe2DPgWr';</script>
+    <script src="../../shared/sync-account/sync-account-turnstile.js?v=8"></script>
+    <script src="../../shared/pro-device-session.js?v=7"></script>
+    <script src="../../shared/pro-gate-help.js?v=4"></script>
+    <script src="../../shared/pro-gate.js?v=33"></script>
+    <script>
+    (function () {
+        function insertTroubleshootLink() {
+            var section = document.querySelector('.pro-gate-password-section');
+            if (!section) return false;
+            if (section.querySelector('.pro-gate-troubleshoot-link')) return true;
+
+            var linkWrap = document.createElement('div');
+            linkWrap.className = 'pro-gate-troubleshoot-link';
+            linkWrap.innerHTML = '<a href="./troubleshoot.html">メンバーなのに見られない方</a>';
+
+            var updated = section.querySelector('.pro-gate-password-updated');
+            if (updated && updated.parentNode === section) {
+                updated.insertAdjacentElement('afterend', linkWrap);
+            } else {
+                section.appendChild(linkWrap);
+            }
+            return true;
+        }
+
+        function watchGate() {
+            if (insertTroubleshootLink()) return;
+            var observer = null;
+            var attempts = 0;
+
+            if (window.MutationObserver) {
+                observer = new MutationObserver(function () {
+                    if (insertTroubleshootLink() && observer) {
+                        observer.disconnect();
+                    }
+                });
+                observer.observe(document.body || document.documentElement, { childList: true, subtree: true });
+            }
+
+            var timer = window.setInterval(function () {
+                attempts += 1;
+                if (insertTroubleshootLink() || attempts >= 20) {
+                    window.clearInterval(timer);
+                    if (observer) observer.disconnect();
+                }
+            }, 100);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () {
+                window.requestAnimationFrame(watchGate);
+            });
+        } else {
+            window.requestAnimationFrame(watchGate);
+        }
+    })();
+    </script>
+
+    <!-- App Loading Screen -->
+    <div id="app-loading-screen" class="app-loading-screen">
+        <div class="app-loading-screen__inner">
+            <div class="app-loading-screen__brand">指板クルーズ</div>
+            <div class="app-loading-screen__sub">Fretboard Cruise</div>
+            <div class="app-loading-screen__text">クルージングの準備中…</div>
+        </div>
+    </div>
+
+    <!-- App Container -->
+    <div id="app" class="app-container">
+        <!-- Dynamic content will be rendered here by script.js -->
+    </div>
+
+    <!-- Update Bar -->
+    <div id="in-game-refresh-bar" class="in-game-refresh-bar hidden">
+        <span id="app-version-display" class="app-version-display"></span>
+        <button type="button" class="btn-secondary btn-in-game-refresh js-reload-app">ページを更新</button>
+    </div>
+    <script src="../script.js?v=2.27.8"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js').catch(err => {
+                    console.error('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

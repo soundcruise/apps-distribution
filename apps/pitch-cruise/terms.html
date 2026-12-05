@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>音感クルーズ | 利用規約</title>
+    <script>
+        // Pitch color theme before first paint. Reads only pitchTrainerSettings.theme; anything else is Dark.
+        // Dark keeps the page exactly as before; other themes add a theme-color meta ahead of the Dark one.
+        (function () {
+            var colors = { midnight: '#10151c', charcoal: '#424346', gray: '#c8cbd0', light: '#f5f6f6' };
+            var theme = 'dark';
+            try {
+                var saved = JSON.parse(localStorage.getItem('pitchTrainerSettings') || 'null');
+                var value = saved && saved.theme;
+                if (value === 'midnight' || value === 'charcoal' || value === 'gray' || value === 'light') theme = value;
+            } catch (_) { theme = 'dark'; }
+            document.documentElement.setAttribute('data-theme', theme === 'midnight' ? 'charcoal' : theme);
+    document.documentElement.setAttribute('data-midnight', String(theme === 'midnight'));
+            if (theme !== 'dark') {
+                var meta = document.createElement('meta');
+                meta.setAttribute('name', 'theme-color');
+                meta.setAttribute('data-pitch-theme-color', '');
+                meta.setAttribute('content', colors[theme]);
+                document.head.appendChild(meta);
+            }
+        }());
+    </script>
+    <link rel="stylesheet" href="../shared/style.css?v=100">
+    <link rel="stylesheet" href="../shared/pro-theme.css?v=98">
+    <link rel="stylesheet" href="./theme.css?v=2.32.0">
+    <style>
+        .legal-page {
+            min-height: 100vh;
+            overflow: auto;
+        }
+
+        .legal-page .app-container {
+            max-width: 760px;
+            min-height: 100vh;
+            justify-content: flex-start;
+            padding-top: max(32px, calc(env(safe-area-inset-top) + 24px));
+            padding-bottom: max(40px, calc(env(safe-area-inset-bottom) + 32px));
+        }
+
+        .legal-card {
+            width: 100%;
+            padding: 32px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+            color: var(--text-color);
+        }
+
+        .legal-back {
+            display: inline-flex;
+            align-items: center;
+            min-height: 38px;
+            padding: 0 12px;
+            margin-bottom: 22px;
+            font-size: 0.86rem;
+            line-height: 1;
+            text-decoration: none;
+        }
+
+        .legal-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .legal-nav .legal-back {
+            margin-bottom: 0;
+        }
+
+        .legal-card h1 {
+            margin: 0 0 8px;
+            color: #fff;
+            font-size: 1.8rem;
+            line-height: 1.18;
+            letter-spacing: 0;
+        }
+
+        .legal-updated {
+            margin: 0 0 26px;
+            color: rgba(255, 255, 255, 0.62);
+            font-size: 0.82rem;
+        }
+
+        .legal-card section {
+            margin-top: 24px;
+        }
+
+        .legal-card h2 {
+            margin: 0 0 10px;
+            color: #fff;
+            font-size: 1.08rem;
+            line-height: 1.4;
+            letter-spacing: 0;
+        }
+
+        .legal-card p,
+        .legal-card li {
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 0.92rem;
+            line-height: 1.85;
+        }
+
+        .legal-card p {
+            margin: 0;
+        }
+
+        .legal-card ul {
+            margin: 0;
+            padding-left: 1.2em;
+        }
+
+        .legal-card a {
+            color: rgba(255, 229, 130, 0.92);
+            text-underline-offset: 3px;
+        }
+
+        @media (max-width: 480px) {
+            .legal-card {
+                padding: 28px 18px;
+                border-radius: 20px;
+            }
+
+            .legal-card h1 {
+                font-size: 1.55rem;
+            }
+
+            .legal-card p,
+            .legal-card li {
+                font-size: 0.88rem;
+                line-height: 1.8;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="./theme-colors-legal.css?v=2.26.3">
+</head>
+
+<body class="legal-page">
+    <div class="app-container">
+        <main class="legal-card">
+            <div class="legal-nav">
+                <a class="icon-btn legal-back" href="./info.html" id="legal-info-link">← インフォメーションへ戻る</a>
+                <a class="icon-btn legal-back" href="./standard/index.html" id="legal-home-link">🏠 ホームへ戻る</a>
+            </div>
+            <h1>利用規約</h1>
+            <p class="legal-updated">最終更新日: 2026年10月5日</p>
+
+            <section>
+                <h2>1. 本規約について</h2>
+                <p>本規約は、SOUND CRUISE が提供する音楽学習用Webアプリ「音感クルーズ」の利用条件を定めるものです。本アプリを利用する方は、本規約に同意したものとみなします。</p>
+            </section>
+
+            <section>
+                <h2>2. アプリの内容</h2>
+                <p>音感クルーズは、音感トレーニング、耳コピ練習、音程/コード感覚の学習などを補助するための音楽学習アプリです。Standard版とPro版があり、提供される機能や内容は版によって異なる場合があります。</p>
+            </section>
+
+            <section>
+                <h2>3. Pro版の利用</h2>
+                <p>Pro版は、YouTubeメンバーシップの対象プラン会員向け特典として提供される場合があります。メンバーシップ退会、対象プラン変更、特典内容変更、パスワード変更等により、Pro版にアクセスできなくなる場合があります。</p>
+            </section>
+
+            <section>
+                <h2>4. Pro版情報の取り扱い</h2>
+                <p>Pro版のスクリーンショットや画面録画を、個人利用、学習記録、感想共有、紹介、レビュー・批評等の目的で行うこと自体は許容します。公開されているURLが一般的な紹介・レビュー・画面共有に表示されること自体は禁止しません。ただし、非公開アクセスURL、パスワード、トークン・認証情報、会員限定のアクセス方法などを、第三者が無断でPro版を利用できる形で共有・公開することは禁止します。また、Pro版の教材や主要機能の内容を、第三者が実質的に利用・再現できる形で転載・再配布することは禁止します。不正共有や規約違反が確認された場合、アクセス方法やパスワードを変更する場合があります。</p>
+            </section>
+
+            <section>
+                <h2>5. 知的財産権</h2>
+                <p>本アプリの自社制作コード、教材文、画面デザインの創作的表現、画像、音声、ブランド等の権利は、SOUND CRUISEの運営者または正当な権利者に帰属します。ソースが公開されていても、自由な複製・再配布・商用流用の許諾を与えるものではありません。第三者のコード・フォント・素材には各権利者のライセンスが優先し、利用者自身のデータの権利はその権利者に帰属します。</p>
+                <p>正当な引用、感想・紹介、レビュー・批評、個人の学習記録、許可されたスクリーンショット・画面録画、法令上認められる利用は妨げません。レビュー・批評は、好意的な内容に限りません。運営者本人、および運営者の明示的な承認のもとで作業する人やAIシステムは、承認範囲で開発・保守・修正・テスト・セキュリティ確認等を行えます。</p>
+                <p>自社ソースの利用条件: <a href="../../legal.html#license">ライセンス</a>・<a href="../../legal.html#ai-policy">セキュリティ・AI利用方針</a>・<a href="../../legal.html#notice">第三者ライセンス等の通知</a></p>
+            </section>
+
+            <section>
+                <h2>6. 禁止事項</h2>
+                <ul>
+                    <li>保護されるコード・UI表現・教材・素材の無許可の複製、転載、改変、再配布、商用流用、またはその実質的コピーを主とする競合サービスの作成</li>
+                    <li>上記の無許可のコピーを目的とする自動抽出・リバースエンジニアリング</li>
+                    <li>Proの有料機能制限の解除、認証・アクセス制御の回避、不正アクセス、またはその目的でAI等を利用する行為</li>
+                    <li>パスワード、token、credential、復旧コード等を第三者へ不正に共有し、利用資格のない人にアクセスさせる行為</li>
+                    <li>公式と誤認させるブランド・名称・ロゴの使用や運営者へのなりすまし</li>
+                    <li>本アプリや関連システムに過度な負荷をかける行為、破壊的な本番操作、第三者の権利または運営を妨げる行為</li>
+                </ul>
+                <p>これらの禁止事項は、法令上認められる利用、第三者ライセンスによる許諾、運営者が明示的に承認した作業、前項等で許容する利用を制限するものではありません。</p>
+            </section>
+
+            <section>
+                <h2>7. 免責事項</h2>
+                <p>本アプリは現状有姿で提供されます。運営者は、常時利用、完全動作、学習成果、特定目的への適合を保証しません。また、すべての端末、OS、ブラウザ、PWA環境での完全動作を保証するものではありません。</p>
+            </section>
+
+            <section>
+                <h2>8. クラウド同期</h2>
+                <p>Pro版のクラウド同期は任意の補助機能です。通信環境や外部サービスの影響を受けるため、完全な無停止やすべてのデータの完全保存を保証するものではありません。重要なデータと復旧コードは利用者側でも管理し、credential・接続コード等を第三者と不正に共有または濫用しないでください。</p>
+                <p>環境の同期解除は、その環境の接続を止める操作です。クラウドデータ削除とは異なります。削除要求後は7日間の猶予期間を経て完全削除の対象となり、端末内のデータは別に管理され自動では削除されません。クラウド同期の機能は必要に応じて変更または停止する場合があります。</p>
+            </section>
+
+            <section>
+                <h2>9. 変更・停止・終了</h2>
+                <p>運営者は、必要に応じて本アプリの機能、仕様、URL、提供内容を変更、停止、終了する場合があります。</p>
+            </section>
+
+            <section>
+                <h2>10. 準拠法・管轄</h2>
+                <p>本規約は日本法に準拠します。本アプリに関して紛争が生じた場合は、運営者所在地を管轄する日本の裁判所を第一審の専属的合意管轄裁判所とします。</p>
+            </section>
+
+            <section>
+                <h2>11. お問い合わせ</h2>
+                <p>本規約に関するお問い合わせは、<a href="mailto:soundcruise.inc@gmail.com">soundcruise.inc@gmail.com</a> までご連絡ください。</p>
+            </section>
+        </main>
+    </div>
+    <script>
+        (function () {
+            var defaultHome = './standard/index.html';
+            var editionHomeStorageKey = 'pitchCruiseEditionHome';
+            var editionParam = new URL(window.location.href).searchParams.get('edition');
+
+            function normalizeEditionHome(urlLike) {
+                if (!urlLike) return '';
+                try {
+                    var url = new URL(urlLike, window.location.href);
+                    var basePath = new URL('./', window.location.href).pathname;
+                    if (url.origin !== window.location.origin || url.pathname.indexOf(basePath) !== 0) return '';
+                    var relativePath = url.pathname.slice(basePath.length);
+                    var match = relativePath.match(/^(standard|beta|pro_[a-z0-9]{8})\/(?:index\.html)?$/i);
+                    return match ? new URL('./' + match[1] + '/index.html', window.location.href).href : '';
+                } catch (error) {
+                    return '';
+                }
+            }
+
+            function rememberEditionHome(homePath) {
+                var normalizedHome = normalizeEditionHome(homePath);
+                if (!normalizedHome) return '';
+                try { sessionStorage.setItem(editionHomeStorageKey, normalizedHome); } catch (error) {}
+                return normalizedHome;
+            }
+
+            function getStoredEditionHome() {
+                try { return normalizeEditionHome(sessionStorage.getItem(editionHomeStorageKey)); } catch (error) { return ''; }
+            }
+
+            function isProHomePath(homePath) {
+                var normalizedHome = normalizeEditionHome(homePath);
+                return normalizedHome ? /\/pro_[a-z0-9]{8}\/index\.html$/i.test(new URL(normalizedHome).pathname) : false;
+            }
+
+            function resolveHomePath() {
+                if (editionParam === 'standard') return rememberEditionHome(defaultHome) || defaultHome;
+                if (editionParam === 'beta') return rememberEditionHome('./beta/index.html') || defaultHome;
+                var referrerHome = normalizeEditionHome(document.referrer);
+                if (referrerHome) return rememberEditionHome(referrerHome);
+                var storedHome = getStoredEditionHome();
+                if (editionParam === 'pro') return isProHomePath(storedHome) ? storedHome : defaultHome;
+                return storedHome || defaultHome;
+            }
+
+            var homePath = resolveHomePath();
+            var resolvedEdition = isProHomePath(homePath) ? 'pro' : (/\/beta\/index\.html$/i.test(new URL(homePath, window.location.href).pathname) ? 'beta' : 'standard');
+            document.getElementById('legal-home-link').href = homePath;
+            document.getElementById('legal-info-link').href = './info.html?from=home&edition=' + encodeURIComponent(resolvedEdition);
+        }());
+    </script>
+</body>
+
+</html>

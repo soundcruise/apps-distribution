@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>指板クルーズ | プライバシーポリシー</title>
+    <script>
+        // Fretboard color theme before first paint. Reads only fretboard_cruise_state.settings.theme;
+        // anything else is Dark. Dark keeps the page as before (no theme-color meta).
+        (function () {
+            var colors = { midnight: '#10151c', charcoal: '#424346', gray: '#c8cbd0', light: '#f4f6f9' };
+            var theme = 'dark';
+            try {
+                var saved = JSON.parse(localStorage.getItem('fretboard_cruise_state') || 'null');
+                var value = saved && saved.settings && saved.settings.theme;
+                if (value === 'midnight' || value === 'charcoal' || value === 'gray' || value === 'light') theme = value;
+            } catch (_) { theme = 'dark'; }
+            document.documentElement.setAttribute('data-theme', theme === 'midnight' ? 'charcoal' : theme);
+    document.documentElement.setAttribute('data-midnight', String(theme === 'midnight'));
+            if (theme !== 'dark') {
+                var meta = document.createElement('meta');
+                meta.setAttribute('name', 'theme-color');
+                meta.setAttribute('data-fb-theme-color', '');
+                meta.setAttribute('content', colors[theme]);
+                document.head.appendChild(meta);
+            }
+        }());
+    </script>
+    <link rel="stylesheet" href="../shared/style.css?v=100">
+    <link rel="stylesheet" href="../shared/pro-theme.css?v=98">
+    <link rel="stylesheet" href="./theme.css?v=2.27.1">
+    <style>
+        .legal-page {
+            min-height: 100vh;
+            overflow: auto;
+        }
+
+        .legal-page .app-container {
+            max-width: 760px;
+            min-height: 100vh;
+            justify-content: flex-start;
+            padding-top: max(32px, calc(env(safe-area-inset-top) + 24px));
+            padding-bottom: max(40px, calc(env(safe-area-inset-bottom) + 32px));
+        }
+
+        .legal-card {
+            width: 100%;
+            padding: 32px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+            color: var(--text-color);
+        }
+
+        .legal-back {
+            display: inline-flex;
+            align-items: center;
+            min-height: 38px;
+            padding: 0 12px;
+            margin-bottom: 22px;
+            font-size: 0.86rem;
+            line-height: 1;
+            text-decoration: none;
+        }
+
+        .legal-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .legal-nav .legal-back {
+            margin-bottom: 0;
+        }
+
+        .legal-card h1 {
+            margin: 0 0 8px;
+            color: #fff;
+            font-size: 1.8rem;
+            line-height: 1.18;
+            letter-spacing: 0;
+        }
+
+        .legal-updated {
+            margin: 0 0 26px;
+            color: rgba(255, 255, 255, 0.62);
+            font-size: 0.82rem;
+        }
+
+        .legal-card section {
+            margin-top: 24px;
+        }
+
+        .legal-card h2 {
+            margin: 0 0 10px;
+            color: #fff;
+            font-size: 1.08rem;
+            line-height: 1.4;
+            letter-spacing: 0;
+        }
+
+        .legal-card p,
+        .legal-card li {
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 0.92rem;
+            line-height: 1.85;
+        }
+
+        .legal-card p {
+            margin: 0;
+        }
+
+        .legal-card ul {
+            margin: 0;
+            padding-left: 1.2em;
+        }
+
+        .legal-card a {
+            color: rgba(255, 229, 130, 0.92);
+            text-underline-offset: 3px;
+        }
+
+        @media (max-width: 480px) {
+            .legal-card {
+                padding: 28px 18px;
+                border-radius: 20px;
+            }
+
+            .legal-card h1 {
+                font-size: 1.55rem;
+            }
+
+            .legal-card p,
+            .legal-card li {
+                font-size: 0.88rem;
+                line-height: 1.8;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="./theme-colors-legal.css?v=2.21.3">
+</head>
+
+<body class="legal-page">
+    <div class="app-container">
+        <main class="legal-card">
+            <div class="legal-nav">
+                <a class="icon-btn legal-back" href="./info.html" id="legal-info-link">← インフォメーションへ戻る</a>
+                <a class="icon-btn legal-back" href="./standard/index.html" id="legal-home-link">🏠 ホームへ戻る</a>
+            </div>
+            <h1>プライバシーポリシー</h1>
+            <p class="legal-updated">最終更新日: 2026年9月24日</p>
+
+            <section>
+                <h2>1. 基本方針</h2>
+                <p>SOUND CRUISE は、音楽学習用Webアプリ「指板クルーズ」の提供にあたり、利用者の情報を適切に取り扱うよう努めます。</p>
+            </section>
+
+            <section>
+                <h2>2. アプリ内で取得する情報</h2>
+                <p>氏名・メールアドレスなど、個人を直接特定する情報の登録は必要ありません。ただし、お問い合わせ時には、メールアドレス、氏名または表示名、問い合わせ内容等を取得する場合があります。</p>
+            </section>
+
+            <section>
+                <h2>3. 利用目的</h2>
+                <p>取得した情報は、問い合わせ対応、本人確認、必要な連絡、サービス改善、不正利用防止のために利用します。</p>
+            </section>
+
+            <section>
+                <h2>4. ブラウザ保存領域の利用</h2>
+                <p>本アプリでは、進捗、設定、カスタム内容、表示状態などが localStorage 等のブラウザ保存領域に保存されます。Pro版の任意機能であるクラウド同期を利用しない限り、通常のアプリ利用でこれらを同期サービスへ送信しません。</p>
+            </section>
+
+            <section>
+                <h2>5. Sound Cruise Sync（任意のクラウド同期）</h2>
+                <p>クラウド同期を利用すると、アプリ内で保存した同期対象データ（利用者が入力・作成した内容を含みます）と、同期に必要な識別子・更新日時・版・変更履歴・環境状態などの技術情報が Cloudflare Workers を通じて Cloudflare D1 に保存されます。復旧用credentialと接続コードは本文ではなく検証用verifierを保存します。Cloudflare Turnstileを用いる操作や、不正利用防止・rate limit等のため技術情報が処理される場合があります。</p>
+                <p>環境とは、接続したブラウザ、ブラウザプロファイル、またはホーム画面版/PWAです。環境の同期解除と、アプリまたはアカウントのクラウドデータ削除は別の操作です。削除要求後は7日間の猶予期間を経て完全削除の対象となり、変更履歴は原則90日、削除済みデータの同期用記録（tombstone）は原則365日保持します。クラウド側を削除しても端末内データは自動では削除されません。</p>
+            </section>
+
+            <section>
+                <h2>6. 保存データの消失</h2>
+                <p>キャッシュ削除、サイトデータ削除、ブラウザ変更、端末変更、プライベートブラウズ、OSやブラウザの仕様変更等により、保存データが消える場合があります。運営者は、保存データの永続性、復元、端末間同期を保証しません。</p>
+            </section>
+
+            <section>
+                <h2>7. 外部サービス・外部環境</h2>
+                <p>GitHub Pages、YouTube、Google、ブラウザ、OS等の外部サービス・外部環境では、各提供者の規約やプライバシーポリシーが適用される場合があります。</p>
+            </section>
+
+            <section>
+                <h2>8. 第三者提供</h2>
+                <p>法令に基づく場合を除き、取得した個人情報を本人の同意なく第三者に提供しません。</p>
+            </section>
+
+            <section>
+                <h2>9. お問い合わせ</h2>
+                <p>本ポリシーに関するお問い合わせは、<a href="mailto:soundcruise.inc@gmail.com">soundcruise.inc@gmail.com</a> までご連絡ください。</p>
+            </section>
+            <section><h2>Pro版の入室認証</h2><p>Pro版の入室認証では、入力された4桁の番号とTurnstileの確認結果をCloudflare Workerへ送信します。不正利用防止のためCloudflare TurnstileとIP単位の試行回数制限を使用します。接続元IPアドレスから復元困難な識別値を生成して認証試行の制限に用い、最後の誤入力から24時間後に削除対象とします。日次の削除処理により、保存期間はおおむね最長48時間となる場合があります。元のIPアドレスそのものは、この目的でD1に保存しません。発行された認証用資格情報はブラウザ保存領域に保存し、サーバーには検証用の値と失効状態を保存します。この認証のために練習データや新しい個人識別情報は送信しません。</p></section>
+</main>
+    </div>
+    <script>
+        (function () {
+            var defaultHome = './standard/index.html';
+            var editionHomeStorageKey = 'fretboardCruiseEditionHome';
+            var editionParam = new URL(window.location.href).searchParams.get('edition');
+
+            function normalizeEditionHome(urlLike) {
+                if (!urlLike) return '';
+                try {
+                    var url = new URL(urlLike, window.location.href);
+                    var basePath = new URL('./', window.location.href).pathname;
+                    if (url.origin !== window.location.origin || url.pathname.indexOf(basePath) !== 0) return '';
+                    var relativePath = url.pathname.slice(basePath.length);
+                    var match = relativePath.match(/^(standard|pro_[a-z0-9]{11})\/(?:index\.html)?$/i);
+                    return match ? new URL('./' + match[1] + '/index.html', window.location.href).href : '';
+                } catch (error) {
+                    return '';
+                }
+            }
+
+            function rememberEditionHome(homePath) {
+                var normalizedHome = normalizeEditionHome(homePath);
+                if (!normalizedHome) return '';
+                try { sessionStorage.setItem(editionHomeStorageKey, normalizedHome); } catch (error) {}
+                return normalizedHome;
+            }
+
+            function getStoredEditionHome() {
+                try { return normalizeEditionHome(sessionStorage.getItem(editionHomeStorageKey)); } catch (error) { return ''; }
+            }
+
+            function isProHomePath(homePath) {
+                var normalizedHome = normalizeEditionHome(homePath);
+                return normalizedHome ? /\/pro_[a-z0-9]{11}\/index\.html$/i.test(new URL(normalizedHome).pathname) : false;
+            }
+
+            function resolveHomePath() {
+                if (editionParam === 'standard') return rememberEditionHome(defaultHome) || defaultHome;
+                var referrerHome = normalizeEditionHome(document.referrer);
+                if (referrerHome) return rememberEditionHome(referrerHome);
+                var storedHome = getStoredEditionHome();
+                if (editionParam === 'pro') return isProHomePath(storedHome) ? storedHome : defaultHome;
+                return storedHome || defaultHome;
+            }
+
+            var homePath = resolveHomePath();
+            var resolvedEdition = isProHomePath(homePath) ? 'pro' : 'standard';
+            document.getElementById('legal-home-link').href = homePath;
+            document.getElementById('legal-info-link').href = './info.html?from=home&edition=' + encodeURIComponent(resolvedEdition);
+        }());
+    </script>
+</body>
+
+</html>
