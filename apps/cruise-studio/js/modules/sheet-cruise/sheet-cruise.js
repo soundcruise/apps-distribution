@@ -174,14 +174,14 @@
             else if (box.bottom>visible.bottom) fullEditor.scroller.scrollTop+=box.bottom-visible.bottom+4;
         }
     }
-    function canReadDraft(allowPlaybackSettings){
+    function canReadDraft(allowPlaybackSettings, settledTab){
         var owner=state.session;
-        return !!owner && operationEligible(allowPlaybackSettings) && !owner.inputPending &&
+        return !!owner && operationEligible(allowPlaybackSettings, settledTab) && !owner.inputPending &&
             !owner.commitInFlight && !textDiagnostic(owner) && !els.slotOverlay.querySelector('.is-composing');
     }
-    function editorCanMove(){return canReadDraft()&&!state.session.conflict&&!state.session.externalUpdatePending;}
-    function activateEditorMeasure(number){
-        if(number===state.selectedBarNumber)return true;if(!editorCanMove())return false;finishTextInputs();stopPianoAudition();
+    function editorCanMove(settledTab){return canReadDraft(false, settledTab)&&!state.session.conflict&&!state.session.externalUpdatePending;}
+    function activateEditorMeasure(number, settledTab){
+        if(number===state.selectedBarNumber)return true;if(!editorCanMove(settledTab))return false;finishTextInputs();stopPianoAudition();
         state.selectedBarNumber=number;selectedBarIds=[];state.overlayBulkMessage=null;refreshEditorHeader();syncSheetSelection(true);
         if (fullEditor) refreshChordPicker();
         refreshPiano();return true;
@@ -244,11 +244,11 @@
         return !!(frame && CS().structureOperations.isCurrent(frame.content, state.session) &&
             CS().documents.isSelected(frame.ticket) && frame.barNumber === state.selectedBarNumber);
     }
-    function operationEligible(allowPlaybackSettings) {
+    function operationEligible(allowPlaybackSettings, settledTab) {
         return state.active && !scoreSettings?.isOpen && !editorHelp?.isOpen && (allowPlaybackSettings===true||!playbackSettings?.isOpen) && !sheetActions?.isOpen && !duplicateFlight && !formDialog?.open && !CS().localPaperLayout?.isOpen && !(CS().shellHost && CS().shellHost.getCommandContext().activeModal) &&
-            !(CS().shellHost && CS().shellHost.keyboard.isIMEBlocked({})) &&
+            (settledTab === true || !(CS().shellHost && CS().shellHost.keyboard.isIMEBlocked({}))) &&
             state.overlayComposingRowId === null && !state.overlayBulkComposing &&
-            state.lyricComposingTick === null && !state.lyricJustComposed;
+            state.lyricComposingTick === null && (settledTab === true || !state.lyricJustComposed);
     }
     function runStructureOperation(kind, args, expected) {
         finishTextInputs();
@@ -4067,6 +4067,66 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         return project.bars[index-1].melody.find(e=>e.kind==='note'&&e.onsetTick+e.durationTicks===length);
     }
 
+    // Microsoft IME reports the physical Escape and Tab as key="Process" while
+    // a reading is still marked. Only Escape followed by Tab discards that reading.
+    function wireCancelledCompositionTab(input, navigate) {
+        let before, escaped = false, discarding = false, pendingDirection = 0;
+        input.addEventListener('compositionstart', () => {
+            before = input.value;
+            escaped = false;
+        }, true);
+        input.addEventListener('compositionend', event => {
+            // A second Escape can erase the selected original along with the
+            // replacement reading. Cancellation must leave that cell unchanged.
+            if (before !== undefined && (discarding || (escaped && event.data === ''))) input.value = before;
+            if (event.data) escaped = false;
+            before = undefined;
+        }, true);
+        input.addEventListener('blur', () => { escaped = false; pendingDirection = 0; });
+        input.addEventListener('keydown', event => {
+            const key = event.code || event.key;
+            if (key === 'Escape' && before !== undefined) {
+                escaped = true;
+                return;
+            }
+            if (key === 'ShiftLeft' || key === 'ShiftRight') return;
+            const cancelledTab = escaped && key === 'Tab' && !event.ctrlKey && !event.altKey && !event.metaKey;
+            escaped = false;
+            if (!cancelledTab) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            const direction = event.shiftKey ? -1 : 1;
+            if (before !== undefined && event.key === 'Process') {
+                // Windows can deliver a candidate update AFTER this keydown even
+                // when prevented. Keep it on the source until the physical Tab is up.
+                pendingDirection = direction;
+            } else advance(direction);
+        }, true);
+        input.addEventListener('keyup', event => {
+            if (!pendingDirection || event.code !== 'Tab') return;
+            const direction = pendingDirection;
+            pendingDirection = 0;
+            advance(direction);
+        }, true);
+        function advance(direction) {
+            const frame = contentFrame();
+            if (before !== undefined) {
+                // Blur ends the native composition. Restore the original field in
+                // the capture phase, before the editor's compositionend commits it.
+                discarding = true;
+                input.blur();
+                discarding = false;
+            }
+            // Blur synchronously ends the marked text in Chromium. Only the
+            // post-composition shortcut guard may remain; never move a live buffer.
+            if (!input.isConnected || !currentFrame(frame) || activeComposition ||
+                (document.activeElement !== input && document.activeElement !== document.body)) return;
+            if (editorCanMove(true)) navigate(direction);
+            if (input.isConnected && document.activeElement === document.body) input.focus({preventScroll:true});
+        }
+        return () => discarding;
+    }
+
     function buildBeatTextRow(kind,bar,res) {
         var canonical=state.session.draft, source=canonical.bars[bar.barNumber-1];
         if(canonical.schemaVersion!==2)return buildOverlayInput({id:kind,label:kind==='chord'?'コード':'メロディ'},bar);
@@ -4201,8 +4261,16 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
                 if(result.ok){initial=input.value;replacingAll=false;if(kind==='doremi')wrap.querySelectorAll('input').forEach(field=>field._refreshColors?.());renderPreview(true);}else{setSaveStatus(input.title,true);refreshPiano();if(kind==='doremi'){input.setCustomValidity(input.title+'　Escで選択前に戻ります。余白を押すと無効な入力を取り消します。');input.reportValidity();}}
                 return result;
             }
+            const discardingReading = wireCancelledCompositionTab(input, direction => navigateBeat('Tab', direction < 0, true));
             input.addEventListener('compositionstart',function(){composing=true;input.classList.add('is-composing');owner.finishTextGroup();});
-            input.addEventListener('compositionend',function(){composing=false;input.classList.remove('is-composing');justComposed=true;apply(true);setTimeout(function(){justComposed=false;},0);});
+            input.addEventListener('compositionend', function (event) {
+                composing = false;
+                input.classList.remove('is-composing');
+                justComposed = true;
+                if (discardingReading() || event.data === '') replacingAll = false;
+                apply(true);
+                setTimeout(function () { justComposed = false; }, 0);
+            });
             input.addEventListener('beforeinput',function(e){if(kind==='doremi'&&e.inputType?.startsWith('insert')&&input.value.length&&input.selectionStart===0&&input.selectionEnd===input.value.length)replacingAll=true;nativeHistory=e.inputType==='historyUndo'||e.inputType==='historyRedo';if(nativeHistory)owner.finishTextGroup();});
             input.addEventListener('input',function(e){if(!e.isComposing&&!composing&&!justComposed)apply(false);if(nativeHistory){owner.finishTextGroup();nativeHistory=false;}});
             {
@@ -4237,17 +4305,20 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
                 if(e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();if(apply(false).ok)moveSelectedBar(e.key==='ArrowLeft'?-1:1,{focusRowId:kind});return;}
                 if(!['Enter','ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Tab'].includes(e.key))return;e.preventDefault();
                 if(e.isComposing||e.keyCode===229||composing||justComposed||owner.inputPending)return;
+                navigateBeat(e.key, e.shiftKey);
+            });
+            function navigateBeat(key, shiftKey, settledTab) {
                 var result=input.readOnly?{ok:true}:apply(false);if(!result.ok||input.getAttribute('aria-invalid')==='true')return;
                 owner.finishTextGroup();
-                if(kind==='doremi'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){host.classList.add('piano-color-mode');movePianoCell(e.key==='ArrowLeft'?-1:1);return;}
-                if(e.key==='ArrowUp'||e.key==='ArrowDown'){focusAdjacentRow(kind,tick,e.key==='ArrowUp'?-1:1);return;}
-                if((e.key==='Enter'||e.key==='ArrowRight'||(e.key==='Tab'&&!e.shiftKey))&&index===ranges.length-1){moveSelectedBar(1,{focusRowId:kind});return;}
-                if((e.key==='ArrowLeft'||(e.key==='Tab'&&e.shiftKey))&&index===0){moveSelectedBar(-1,{focusRowId:kind,focusLast:true});return;}
-                var direction=e.key==='ArrowLeft'||(e.key==='Tab'&&e.shiftKey)?-1:1;
+                if(kind==='doremi'&&(key==='ArrowLeft'||key==='ArrowRight')){host.classList.add('piano-color-mode');movePianoCell(key==='ArrowLeft'?-1:1);return;}
+                if(key==='ArrowUp'||key==='ArrowDown'){focusAdjacentRow(kind,tick,key==='ArrowUp'?-1:1);return;}
+                if((key==='Enter'||key==='ArrowRight'||(key==='Tab'&&!shiftKey))&&index===ranges.length-1){moveSelectedBar(1,{focusRowId:kind,settledTab});return;}
+                if((key==='ArrowLeft'||(key==='Tab'&&shiftKey))&&index===0){moveSelectedBar(-1,{focusRowId:kind,focusLast:true,settledTab});return;}
+                var direction=key==='ArrowLeft'||(key==='Tab'&&shiftKey)?-1:1;
                 var nextTick=ranges[Math.max(0,Math.min(ranges.length-1,index+direction))].tick;
                 if(kind==='doremi'&&CS().theory.parseDoremiString(input.value).notes.length>1){renderSlotOverlayContent();queueEditorFrame(function(){var next=editorRoot().querySelector('[data-overlay-field="'+kind+'"][data-slot-tick="'+nextTick+'"]');if(next)next.focus();});}
                 else{var next=wrap.querySelector('[data-slot-tick="'+nextTick+'"]');if(next)next.focus();}
-            });
+            }
             if(kind==='doremi'){
                 var host=document.createElement('div');host.className='solfege-cell';var colors=document.createElement('span');colors.className='solfege-colors';colors.setAttribute('aria-hidden','true');
                 function refreshColors(){colors.replaceChildren();var events=owner.draft.bars.find(function(b){return b.id===source.id;})?.melody.filter(function(e){return e.onsetTick>=tick&&e.onsetTick<tick+span;})||[];
@@ -4337,11 +4408,9 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
 
     function focusOverlayField(rowId,last) {
         if (!rowId || !els.slotOverlay||collapsedEditorRows.has(rowId)) return;
-        queueEditorFrame(function () {
-            var selector=rowId==='strum'?'.dock-strum-cell':rowId==='lyrics'?'.dock-lyrics-cell':'[data-overlay-field="'+rowId+'"]';
-            var cells=editorRoot().querySelectorAll(selector),cell=cells[last?cells.length-1:0];
-            if(cell)cell.focus({preventScroll:true});
-        });
+        var selector=rowId==='strum'?'.dock-strum-cell':rowId==='lyrics'?'.dock-lyrics-cell':'[data-overlay-field="'+rowId+'"]';
+        var cells=editorRoot().querySelectorAll(selector),cell=cells[last?cells.length-1:0];
+        if(cell)cell.focus({preventScroll:true});
     }
 
     function moveSelectedBar(delta, options) {
@@ -4354,11 +4423,18 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         if (fullEditor) {
             const previous = fullEditor.byBar.get(state.selectedBarNumber);
             const line = fullEditor.byBar.get(target.barNumber);
-            if (!line || !editorCanMove()) return;
+            if (!line || !editorCanMove(options?.settledTab)) return;
             line.mount();
-            activateEditorMeasure(target.barNumber);
+            activateEditorMeasure(target.barNumber, options?.settledTab);
             if (line !== previous || options?.page) positionFullEditorLine(fullEditor,line,0);
             if (options?.focusRowId) focusOverlayField(options.focusRowId,options.focusLast);
+            return;
+        }
+        // The next keystroke can arrive before the next animation frame. Reuse a
+        // visible measure and give its input focus in this navigation operation.
+        if (options?.focusRowId && !options.page && index >= start && index < start + editorBars &&
+            els.slotOverlay.querySelector('.editor-measure[data-bar-number="' + target.barNumber + '"]')) {
+            if (activateEditorMeasure(target.barNumber, options?.settledTab)) focusOverlayField(options.focusRowId, options.focusLast);
             return;
         }
         if (options?.page || index < start || index >= start + editorBars) {
@@ -5091,7 +5167,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         moveSelectedBar(1, { focusRowId: 'lyrics' });
     }
 
-    function tabFromLyricCell(bar, input, direction) {
+    function tabFromLyricCell(bar, input, direction, settledTab) {
         var cells = getOrderedLyricCells();
         var tick = Number(input.dataset.slotTick);
         if (input !== (direction === 1 ? cells[cells.length - 1] : cells[0])) {
@@ -5100,10 +5176,10 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         }
         function advanceBar() {
             if (commitLyricCell(bar, input, tick, { skipRender: true })) {
-                moveSelectedBar(direction, { focusRowId: 'lyrics', focusLast: direction === -1 });
+                moveSelectedBar(direction, { focusRowId: 'lyrics', focusLast: direction === -1, settledTab });
             }
         }
-        if (state.lyricJustComposed) {
+        if (state.lyricJustComposed && !settledTab) {
             // Measure switches also check the shared IME guard until the next task.
             var frame = contentFrame();
             window.setTimeout(function () {
@@ -5229,6 +5305,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
             input.title = cellInfo.text;
         }
 
+        wireCancelledCompositionTab(input, direction => tabFromLyricCell(bar, input, direction, true));
         wireTextControl(input, { kind: 'lyrics', barNumber: bar.barNumber, tick: slotTick, ticks: slotTicks }, function (event) {
             commitLyricCell(bar, input, slotTick, { event: event });
         });
