@@ -405,7 +405,9 @@
         selectionSignature = signature;
         selectionListeners.forEach(function (fn) { try { fn(snapshot); } catch (_) { /* readers cannot corrupt Structure */ } });
     }
-    var compositionOwners = new WeakMap();
+    // A browser composition belongs to the session where it started. Focus may move
+    // from a selected cell handle to its input before compositionend.
+    var activeComposition = null;
     var els = {};
     var resizeObserver = null;
     var loupeSafeAreaProvider = null;
@@ -5019,14 +5021,13 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         if(!inputEl.isConnected||!info||info.session!==state.session||bar.barNumber!==state.selectedBarNumber||info.composing)return false;
         var model = CS().model;
         var slotTick = Number(inputEl.dataset.slotTick);
-        var slotTicks = Number(inputEl.dataset.slotTicks);
+        var previousKey = state.session.target.projectId + ':' + state.session.snapshotVersion;
         var changed = inputEl.value !== inputEl._initialValue;
 
         if (changed) {
             var result = applyTextInput(inputEl, opts.event);
             if (!result.ok || result.deferred) return false;
             inputEl._initialValue = inputEl.value;
-            markDirty();
             syncBarGridInput('lyrics', bar.barNumber, model.getBarLyricsText(getSelectedBar()), []);
         }
 
@@ -5042,13 +5043,23 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
 
         var snapshot = captureLyricCellFocus(slotTick, inputEl);
         var expectedBarNumber = bar.barNumber;
+        var nextKey = state.session.target.projectId + ':' + state.session.snapshotVersion;
+        if (staffStyle === 'code' && !historyPreview &&
+            CS().sheetRenderer.updateBarLyrics(els.scaleBox, getSelectedBar(), previousKey, nextKey)) {
+            // The focused editor and the paper's layout stayed in place.
+            refreshSavedCatalogue(state.session);
+            if (chordPicker.open) refreshChordPicker();
+            if (piano.open) refreshPiano();
+            if (typeof focusTick === 'number' && focusTick !== slotTick) focusLyricCellByTick(focusTick);
+            return true;
+        }
         renderPreview(true);
         if (typeof focusTick === 'number' && focusTick !== slotTick) {
             queueEditorFrame(function () {
                 if (state.selectedBarNumber !== expectedBarNumber) return;
                 focusLyricCellByTick(focusTick);
             });
-        } else if (snapshot) {
+        } else if (snapshot && !inputEl.isConnected) {
             restoreLyricCellFocusAfterRender(snapshot, expectedBarNumber);
         }
         return true;
@@ -5080,6 +5091,27 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         moveSelectedBar(1, { focusRowId: 'lyrics' });
     }
 
+    function tabFromLyricCell(bar, input, direction) {
+        var cells = getOrderedLyricCells();
+        var tick = Number(input.dataset.slotTick);
+        if (input !== (direction === 1 ? cells[cells.length - 1] : cells[0])) {
+            commitLyricCell(bar, input, getAdjacentLyricCellTick(cells, tick, direction));
+            return;
+        }
+        function advanceBar() {
+            if (commitLyricCell(bar, input, tick, { skipRender: true })) {
+                moveSelectedBar(direction, { focusRowId: 'lyrics', focusLast: direction === -1 });
+            }
+        }
+        if (state.lyricJustComposed) {
+            // Measure switches also check the shared IME guard until the next task.
+            var frame = contentFrame();
+            window.setTimeout(function () {
+                if (document.activeElement === input && currentFrame(frame) && editorCanMove()) advanceBar();
+            }, 0);
+        } else advanceBar();
+    }
+
     /**
      * 歌詞セルのkeydown。IME 3層ガードの1つ目（isComposing / keyCode 229 /
      * このセルが変換中フラグ中）と、compositionend直後のjustComposedガード（Safari対策で
@@ -5094,17 +5126,19 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         var input = event.currentTarget;
         var slotTick = Number(input.dataset.slotTick);
 
-        if (event.isComposing || event.keyCode === 229 || state.lyricComposingTick === slotTick || CS().shellHost.keyboard.isIMEBlocked({})) return;
+        if (event.isComposing || event.keyCode === 229 || state.lyricComposingTick !== null) return;
 
         var key = event.key;
-
-        if (state.lyricJustComposed && ['Enter','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key)) {
+        if (state.lyricJustComposed && ['Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key)) {
             // Safari等でIME確定のEnterがisComposing=falseとして届く場合の保険。
             // compositionendで既に確定保存済みのため、ここではセル移動させず消費するだけ。
             event.preventDefault();
             state.lyricJustComposed = false;
             return;
         }
+
+        var tabAfterComposition = state.lyricJustComposed && key === 'Tab';
+        if (!tabAfterComposition && CS().shellHost.keyboard.isIMEBlocked(event)) return;
 
         if (event.altKey && (key === 'ArrowLeft' || key === 'ArrowRight')) {
             event.preventDefault();
@@ -5131,10 +5165,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         }
         if (key === 'Tab') {
             event.preventDefault();
-            var dir = event.shiftKey ? -1 : 1;
-            if((dir===1&&cells[cells.length-1]===input)||(dir===-1&&cells[0]===input)){
-                if(commitLyricCell(bar,input,slotTick,{skipRender:true}))moveSelectedBar(dir,{focusRowId:'lyrics',focusLast:dir===-1});
-            }else commitLyricCell(bar, input, getAdjacentLyricCellTick(cells, slotTick, dir));
+            tabFromLyricCell(bar, input, event.shiftKey ? -1 : 1);
             return;
         }
         if (key === 'ArrowRight') {
@@ -5898,6 +5929,21 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         measure.appendChild(caption);
         function activate(event) {
             if (event.target.closest('.editor-row-tools,[data-chord-cell-toggle]') || (!expanded && event.target.closest('.editor-cell-value'))) return;
+            const target = event.target;
+            const active = document.activeElement;
+            if (event.type === 'pointerdown' && event.button === 0 && bar.barNumber !== state.selectedBarNumber &&
+                target.matches('.dock-lyrics-cell') && active?.matches('.dock-lyrics-cell.is-composing')) {
+                // Native blur commits the old cell before changing the measure that owns it.
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                active.blur();
+                const frame = contentFrame();
+                window.setTimeout(function () {
+                    if (document.activeElement === document.body && target.isConnected && currentFrame(frame) &&
+                        activateEditorMeasure(bar.barNumber)) target.focus({preventScroll:true});
+                }, 0);
+                return;
+            }
             if (!activateEditorMeasure(bar.barNumber)) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
@@ -7521,13 +7567,24 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         },true);
         document.addEventListener('focusin', function () { focusEpoch++; finishTextInputs(); }, true);
         // An IME buffer is not a semantic draft edit yet. Hold external adoption until it settles.
-        els.root.addEventListener('compositionstart', function (event) {
-            if (state.session) { compositionOwners.set(event.target, state.session); state.session.setInputPending(true); }
+        document.addEventListener('compositionstart', function (event) {
+            // The same editor is reparented outside the workspace when docked on the right.
+            if (!els.root.contains(event.target) && !els.slotOverlay.contains(event.target)) return;
+            if (activeComposition && activeComposition.owner !== state.session) activeComposition.owner.setInputPending(false);
+            activeComposition = state.session && { owner: state.session, target: event.target };
+            if (activeComposition) activeComposition.owner.setInputPending(true);
         }, true);
-        els.root.addEventListener('compositionend', function (event) {
-            var owner = compositionOwners.get(event.target);
-            if (owner) {
-                compositionOwners.delete(event.target); owner.setInputPending(false);
+        // Bubble after the input has committed its composition to the owning session.
+        document.addEventListener('compositionend', function (event) {
+            if (activeComposition) {
+                var { owner, target } = activeComposition;
+                activeComposition = null;
+                if (target !== event.target && target.matches('.dock-lyrics-cell')) {
+                    textControls.get(target).composing = false;
+                    target.classList.remove('is-composing');
+                    if (owner === state.session) state.lyricComposingTick = null;
+                }
+                owner.setInputPending(false);
                 var ticket = CS().documents.ticket();
                 window.setTimeout(function () {
                     if (state.session === owner && CS().documents.isSelected(ticket)) refreshHistoryControls();

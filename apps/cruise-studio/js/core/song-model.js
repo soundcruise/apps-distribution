@@ -8,7 +8,7 @@
 
     var theory = window.CruiseStudio && window.CruiseStudio.theory;
 
-    var APP_VERSION = '1.9.3';
+    var APP_VERSION = '1.9.4';
     var SCHEMA_VERSION = 2;
     var LEGACY_SCHEMA_VERSION = 1;
     var TICKS_PER_BEAT = 480;
@@ -266,7 +266,7 @@
 
     /**
      * 小節の歌詞を、指定tick範囲（1セル分）単位で書き換える（F2a / ADR-028）。
-     * bar.lyrics は引き続き [{tick, text}] のフラットな配列のまま（durationTicksは持たない）。
+     * schema 1 は tick、schema 2 は onsetTick を使い、編集範囲外のイベントを保持する。
      * この関数はモデルの変更のみを行い、renderPreview・markDirty・保存は行わない
      * （呼び出し側のUI層が担当する）。
      * @param {number} slotTick セル開始tick（整数・0以上・小節長未満）
@@ -276,7 +276,9 @@
      */
     function setBarLyricSlot(project, barNumber, slotTick, slotTicks, text) {
         var warnings = [];
-        var bar = findBar(project, barNumber);
+        if (project.schemaVersion !== 1 && project.schemaVersion !== 2) throw Error('unsupported-schema');
+        var canonical = project.schemaVersion === 2;
+        var bar = canonical ? project.bars[barNumber - 1] : findBar(project, barNumber);
         if (!bar) {
             warnings.push('小節が見つかりません: ' + barNumber);
             return { ok: false, warnings: warnings };
@@ -293,17 +295,30 @@
         }
 
         if (!Array.isArray(bar.lyrics)) bar.lyrics = [];
-        var rangeStart = slotTick;
+        var tickField = canonical ? 'onsetTick' : 'tick';
         var rangeEnd = slotTick + slotTicks;
-        bar.lyrics = bar.lyrics.filter(function (ev) {
-            return !(ev && typeof ev.tick === 'number' && ev.tick >= rangeStart && ev.tick < rangeEnd);
-        });
-
         var normalized = normalizeLyricSlotText(text);
-        if (normalized) {
-            bar.lyrics.push({ tick: slotTick, text: normalized });
+        function inRange(event) {
+            return event && typeof event[tickField] === 'number' &&
+                event[tickField] >= slotTick && event[tickField] < rangeEnd;
         }
-        bar.lyrics.sort(function (a, b) { return a.tick - b.tick; });
+        var inSlot = bar.lyrics.filter(inRange);
+        var unchanged = normalized
+            ? inSlot.length === 1 && inSlot[0][tickField] === slotTick && inSlot[0].text === normalized
+            : inSlot.length === 0;
+        if (unchanged) return { ok: true, warnings: warnings };
+
+        var lyrics = bar.lyrics.filter(function (event) { return !inRange(event); });
+        if (normalized) {
+            if (canonical) {
+                var existing = inSlot.find(function (ev) { return ev.onsetTick === slotTick; });
+                lyrics.push({ id: existing ? existing.id : window.CruiseStudio.model.schema2.newId(),
+                    onsetTick: slotTick, text: normalized, provenance: { origin: 'user-set' } });
+            } else {
+                lyrics.push({ tick: slotTick, text: normalized });
+            }
+        }
+        bar.lyrics = lyrics.sort(function (a, b) { return a[tickField] - b[tickField]; });
 
         return { ok: true, warnings: warnings };
     }
@@ -1188,7 +1203,7 @@
             var rhythm=args[0].purpose==='structure-read'?(name.startsWith('getBasicStrum')?args[0].basicRhythm:args[0].rhythmByBar&&args[0].rhythmByBar[args[1]-1]?.rhythm):null;
             if(rhythm&&rhythm.encoding==='rhythm-owner-cells-v1'&&['getBasicStrumText','getBasicStrumSlots','getBarStrumOverrideText','getBarEffectiveStrumSlots'].includes(name))return Object.freeze({ok:false,code:'unsupported-legacy-rhythm',name:rhythm.name,materialId:rhythm.materialId});
             return old[name].apply(null,args);};});
-        ['normalizeBarOrder','setSectionBarCount','addSection','removeSection','renameSection','setBarChord','setBarLyricsText','setBarLyricSlot','setBarDoremiText','setBasicStrumText','setBarStrumSlots','setBarStrumText'].forEach(function(name){
+        ['normalizeBarOrder','setSectionBarCount','addSection','removeSection','renameSection','setBarChord','setBarLyricsText','setBarDoremiText','setBasicStrumText','setBarStrumSlots','setBarStrumText'].forEach(function(name){
             m[name]=function(project){var args=Array.prototype.slice.call(arguments);var bar=project.schemaVersion===2&&project.bars[args[1]-1];var intent={kind:name,barIds:bar?[bar.id]:[]};if(['renameSection','removeSection','setSectionBarCount'].includes(name))intent.sectionId=args[1];
                 return m.editLegacy(project,function(view){args[0]=view;return old[name].apply(null,args);},intent);};
         });

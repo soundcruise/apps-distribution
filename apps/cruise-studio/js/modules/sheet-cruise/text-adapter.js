@@ -17,6 +17,12 @@
                 var key = JSON.stringify([target.kind, target.field, target.sectionId, target.barNumber, target.tick, target.ticks]);
                 var run = mode === 'composition' ? s.runCompositionTextOperation : s.runTextOperation;
                 var result = run(key, '文字入力: ' + (target.field || target.kind), function (canonical) {
+                    if (target.kind === 'lyrics') {
+                        var lyric = model.setBarLyricSlot(canonical, target.barNumber, target.tick, target.ticks, value);
+                        if (!lyric.ok) throw Error(lyric.warnings.join(' / '));
+                        warnings = lyric.warnings;
+                        return;
+                    }
                 var before=options.afterEdit?JSON.parse(JSON.stringify(canonical)):null;
                 var applied=(model.editLegacy || function(p,fn){return fn(p);})(canonical,function(draft){
                     if (target.kind === 'song') {
@@ -35,11 +41,7 @@
                         if (!draft.bars.some(function (b) { return b.barNumber === target.barNumber; })) throw Error('小節が見つかりません');
                         if (target.kind === 'chord') model.setBarChord(draft, target.barNumber, value, {symbolOnly: true});
                         else if (target.kind === 'doremi') { var bar=draft.bars.find(function(b){return b.barNumber===target.barNumber;}); if(value!==model.getBarDoremiText(bar)) { warnings=model.setBarDoremiText(draft,target.barNumber,value).warnings; if(canonical.schemaVersion===2 && warnings.length) throw Error(warnings.join(' / ')); } }
-                        else if (target.kind === 'lyrics') {
-                            var applied = model.setBarLyricSlot(draft, target.barNumber, target.tick, target.ticks, value);
-                            if (!applied.ok) throw Error(applied.warnings.join(' / '));
-                            warnings = applied.warnings;
-                        } else throw Error('Unknown text field');
+                        else throw Error('Unknown text field');
                     }
                     },{kind:target.kind,...(target.field?{field:target.field}:{}),barIds:canonical.schemaVersion===2&&canonical.bars[target.barNumber-1]?[canonical.bars[target.barNumber-1].id]:[]});
                 if(options.afterEdit)options.afterEdit(canonical,before);return applied;

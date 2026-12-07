@@ -288,6 +288,31 @@
         return buildTimedTextRow('sheet-bar-lyrics sheet-bar-lyrics--timed',(bar.lyrics||[]).map(function(e){return {tick:e.tick,text:e.text||''};}),starts,barTicksLen,anchors);
     }
 
+    // Reuse the paper's actual timing grid and note anchors for text-only edits.
+    // If a lyric changes that grid, the full renderer also realigns the melody.
+    const lyricLayouts = new WeakMap();
+    function updateBarLyrics(container, bar, previousKey, nextKey) {
+        const page = container.firstElementChild;
+        if (!page || page._readOnly || page._sourceKey !== previousKey) return false;
+        const cell = page.querySelector('.sheet-bar[data-bar-number="' + bar.barNumber + '"]');
+        if (!cell) return false;
+        const row = cell.querySelector('.sheet-bar-lyrics');
+        if (row) {
+            const layout = lyricLayouts.get(row);
+            if (!layout) return false;
+            if (layout.saved) {
+                const starts = new Set([...layout.saved, ...bar.lyrics.map(event => event.tick)]);
+                if (starts.size !== layout.starts.length || !layout.starts.every(tick => starts.has(tick))) return false;
+            } else if (defaultRowUnit(bar, 'lyrics', layout.resolution) !== layout.defaultUnit) {
+                return false;
+            }
+            const next = buildLyricsRow(bar, layout.starts, layout.length, layout.anchors);
+            row.replaceChildren(...next.childNodes);
+        }
+        page._sourceKey = nextKey;
+        return true;
+    }
+
     /* ══════════ 小節セル ══════════ */
 
     function buildBarCell(bar, show, hasVocal, beats, strum,inputGridForRow,octaveForNote,songInfo,rests,heldForNote,formRow,melodyStarts,savedLyrics,savedStrum,incomingTie) {
@@ -359,7 +384,11 @@
             });
         }
         if (hasVocal && show.lyrics) {
-            appendRow(buildLyricsRow(bar,lyricStarts,length,anchors),lyricStarts);
+            const row = buildLyricsRow(bar,lyricStarts,length,anchors);
+            lyricLayouts.set(row, {starts:lyricStarts, length, anchors,
+                saved:validStarts(savedLyrics,length) ? savedLyrics : null,
+                resolution:show.gridResolution, defaultUnit:defaultRowUnit(bar,'lyrics',show.gridResolution)});
+            appendRow(row,lyricStarts);
         }
 
         if (hasVocal && show.doremi) {
@@ -505,7 +534,7 @@
 
     window.CruiseStudio = window.CruiseStudio || {};
     window.CruiseStudio.sheetRenderer = {
-        render: render, planPaperSections,
+        render: render, planPaperSections, updateBarLyrics,
         defaultRowUnit, writtenMelodyStarts,
         resolveShowSettings: resolveShowSettings,
         // D3a: 下部ドックのタイムグリッド解像度判定（8分/16分）が紙面と同じ基準を使うための公開。
