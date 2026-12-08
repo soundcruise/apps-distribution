@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>不具合を報告｜クルーズポート</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #10151c;
+  --surface: #1d2631;
+  --text: #f3f0e8;
+  --secondary: #b6b7b7;
+  --accent: #e6d29b;
+  font: 16px/1.65 system-ui, "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
+header {
+  display: flex; align-items: center; gap: .65rem;
+  padding: 14px max(20px, calc((100% - 680px) / 2));
+  background: #151d26; border-bottom: 1px solid #39434f; font-weight: 650;
+}
+header .mark { color: var(--accent); font-size: 1.25rem; }
+header small { margin-left: auto; color: var(--secondary); font-size: .8rem; font-weight: 400; }
+main { max-width: 720px; margin: clamp(24px, 6vh, 64px) auto; padding: 0 20px; }
+h1 { margin: 0 0 18px; font-size: clamp(1.45rem, 4vw, 1.85rem); line-height: 1.4; }
+form {
+  padding: clamp(18px, 4vw, 32px); background: var(--surface);
+  border: 1px solid #39434f; border-radius: 16px; box-shadow: 0 10px 24px #0003;
+}
+label { display: block; font-size: .94rem; font-weight: 650; }
+label small, details { color: var(--secondary); font-size: .8rem; font-weight: 400; }
+textarea, input {
+  display: block; width: 100%; margin: 7px 0 0; padding: 11px 13px;
+  background: var(--bg); color: var(--text); font: inherit;
+  border: 1px solid #677280; border-radius: 8px;
+}
+textarea { resize: vertical; min-height: 9rem; margin-bottom: 22px; }
+textarea::placeholder { color: #a5adb7; }
+:where(input, textarea, button, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#purpose { margin: 6px 0 18px; font-size: .78rem; color: var(--secondary); }
+details { border-top: 1px solid #39434f; padding-top: 12px; }
+summary { width: fit-content; cursor: pointer; }
+details p { margin: 8px 0 0; }
+button {
+  margin-top: 18px; padding: 10px 22px; min-height: 44px; border: 0; border-radius: 8px;
+  color: #171208; background: linear-gradient(#e8d49d, #bfa25a); font: inherit; font-weight: 650; cursor: pointer;
+}
+button:hover { background: #e6d29b; }
+button:disabled { opacity: .65; cursor: wait; }
+#status { margin: 0; overflow-wrap: anywhere; }
+#status:not(:empty) { margin-top: 12px; }
+</style></head>
+<body><header><span class="mark" aria-hidden="true">♫</span>クルーズポート <small>通常版</small></header>
+<main><h1>不具合を報告</h1>
+<form>
+<label for="description">不具合の内容</label>
+<textarea id="description" rows="5" required maxlength="8000" placeholder="不具合の内容をできるだけ具体的に書いてください。&#10;例：トップページで「ページを更新」を押すと、画面が読み込み中のままになりました。"></textarea>
+<label for="email">メールアドレス <small>（任意）</small></label>
+<input id="email" type="email" maxlength="254" autocomplete="email" aria-describedby="purpose">
+<p id="purpose">報告の控えを自動送信します。状況や解決の確認にも使用します。</p>
+<details><summary>送信する情報について</summary><p>報告内容にOS・ブラウザ・日時を添え、不具合対応とAIによる調査に使用します。メールアドレスは運営専用の台帳に保存します。報告本文とアドレスは受付から90日を過ぎたものを毎日削除します。本文に個人情報やパスワードを含めないでください。</p></details>
+<button type="submit">報告する</button><p id="status" role="status"></p>
+</form></main>
+<script>
+const form = document.querySelector('form');
+const button = form.querySelector('button');
+const description = document.getElementById('description');
+const email = document.getElementById('email');
+const statusText = document.getElementById('status');
+let draft;
+form.addEventListener('input', () => { draft = null; statusText.textContent = ''; description.setCustomValidity(''); });
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!description.value.trim()) {
+    description.setCustomValidity('不具合の内容を入力してください。');
+    description.reportValidity();
+    return;
+  }
+  const ua = navigator.userAgent;
+  draft ??= {id:crypto.randomUUID(), description:description.value, email:email.value.trim(),
+    occurred:new Date().toISOString(), os:/iPhone|iPad/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Mac/.test(ua)?'macOS':/Windows/.test(ua)?'Windows':'Other',
+    browser:/Edg/.test(ua)?'Edge':/Firefox|FxiOS/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Other'};
+  button.disabled = description.readOnly = email.readOnly = true;
+  statusText.textContent = '受付中…';
+  try {
+    const response = await fetch('https://script.google.com/macros/s/AKfycbwZxCdmPD0eyf_mfIj_rw5zusXvC-YsUdqB_8lgeFjGmaa2Sgt6rY2o6eY4sY9GPgM2RA/exec', {
+      method:'POST', credentials:'omit', referrerPolicy:'no-referrer', body:JSON.stringify(draft)
+    });
+    const receipt = await response.json();
+    if (!response.ok || !receipt.ok || receipt.id !== draft.id) throw new Error();
+    statusText.textContent = '受付番号：' + receipt.id + '。' + receipt.message;
+    if (receipt.message.includes('再送')) return;
+    form.reset();
+    draft = null;
+  } catch {
+    statusText.textContent = '受付結果を確認できませんでした。入力内容を残しています。同じ内容で再度お試しください。';
+  } finally {
+    button.disabled = description.readOnly = email.readOnly = false;
+  }
+});
+</script></body></html>
