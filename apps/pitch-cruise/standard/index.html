@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-app-version="2.34.0">
 
 <head>
     <meta charset="UTF-8">
@@ -46,6 +46,8 @@
         }
     </script>
     <style>
+        .report-footer { display:flex; gap:1em; align-items:center; justify-content:center; margin-top:1rem; font-size:.85rem; }
+        .report-footer a { color:inherit; text-underline-offset:.2em; padding:.4em; }
         @media (max-width: 768px) {
             #screen-pro-settings,
             #pro-settings-modal-chord,
@@ -210,6 +212,7 @@
                         <span class="category-card-sub">コード進行の聴き取り</span>
                     </button>
                 </div>
+                <footer class="report-footer"><a href="./report.html">不具合を報告</a></footer>
             </div>
 
             <!-- Screen 2: メロディ ステージ選択 -->
@@ -831,7 +834,7 @@
             <button type="button" id="app-update-dismiss-btn" class="btn-banner-dismiss" aria-label="閉じる">×</button>
         </div>
     </div>
-    <script src="../script.js?v=2.33.1"></script>
+    <script src="../script.js?v=2.34.0"></script>
 </body>
 
 </html>
