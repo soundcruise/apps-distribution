@@ -1,4 +1,7 @@
-export const CRUISE_PORT_APP_VERSION = '2.1.0';
+export const PORT_STANDARD_VERSION = '2.1.1';
+export const PORT_PRO_VERSION = '2.1.0';
+export const CRUISE_PORT_APP_VERSION = globalThis.document?.documentElement?.dataset?.portEdition === 'standard'
+    ? PORT_STANDARD_VERSION : PORT_PRO_VERSION;
 
 let reloadInProgress = false;
 

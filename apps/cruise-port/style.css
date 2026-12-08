@@ -122,6 +122,20 @@ body {
     opacity: 0.8;
 }
 
+[data-port-edition="standard"] .port-global-refresh-bar {
+    flex-wrap: wrap;
+}
+
+.port-report-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 4px;
+    color: var(--port-muted);
+    font-size: calc(0.8rem * var(--font-scale));
+    text-underline-offset: 3px;
+}
+
 .port-refresh-btn {
     min-height: 38px;
     padding: 7px 14px;
