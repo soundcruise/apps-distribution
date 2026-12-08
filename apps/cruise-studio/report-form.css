@@ -34,3 +34,24 @@
 .studio-footer .studio-footer-links :is(button, a):focus-visible {
     outline: 2px solid var(--studio-focus);
 }
+
+.studio-nav-safety #studio-sidebar-report {
+    display: flex;
+    align-items: center;
+    gap: .35em;
+    padding: 6px 8px;
+    min-height: 36px;
+    border: 1px solid var(--studio-border-default);
+    border-radius: 8px;
+    background: var(--studio-control);
+    color: var(--studio-text-primary);
+    font: inherit;
+    font-size: 14px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.studio-nav-safety #studio-sidebar-report:hover { background: var(--studio-control-hover); }
+.studio-nav-safety #studio-sidebar-report:focus-visible { outline: 2px solid var(--studio-focus); }
+@media (max-width: 600px) {
+    .studio-nav-safety #studio-sidebar-report { padding: 4px; min-height: 30px; font-size: 12px; }
+}
