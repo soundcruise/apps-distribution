@@ -7,7 +7,7 @@
     <title>Cruise Studio</title>
     <meta name="application-name" content="Cruise Studio">
     <meta name="apple-mobile-web-app-title" content="Cruise Studio">
-    <link rel="manifest" href="/apps/cruise-studio/pro_969e958c31433f99c30b/manifest.webmanifest?v=1.9.5">
+    <link rel="manifest" href="/apps/cruise-studio/pro_969e958c31433f99c30b/manifest.webmanifest?v=1.10.0">
     <link rel="icon" type="image/png" sizes="32x32" href="/apps/cruise-studio/assets/app-icons/pro/favicon-32.png?v=0.88.1">
     <link rel="apple-touch-icon" sizes="180x180" href="/apps/cruise-studio/assets/app-icons/pro/apple-touch-icon-180.png?v=0.88.1">
     <meta name="theme-color" content="#090806">
@@ -43,7 +43,7 @@
     
     <!-- Install metadata only. No Service Worker or offline cache is registered. -->
     <link rel="stylesheet" href="/apps/cruise-studio/port-pc.css?v=0.88.1">
-<link rel="stylesheet" href="/apps/cruise-studio/report-form.css?v=0.88.1">
+<link rel="stylesheet" href="/apps/cruise-studio/report-form.css?v=1.10.0">
 <link rel="stylesheet" href="/apps/cruise-studio/assets/chord-owner/fonts.css"><link rel="stylesheet" href="/apps/score-viewer/ui/viewer.css?v=1.9.4"></head>
 <body>
 <div inert id="studio-shell" data-right-open="false" data-pane-mode="persistent">
@@ -85,7 +85,7 @@
 
             <header class="studio-header">
                 <div class="studio-header-title"><div><span class="studio-header-eyebrow">CRUISE STUDIO <span aria-hidden="true">／</span> MUSIC WORKSPACE<button type="button" class="studio-header-sync" id="home-cruise-sync" aria-label="Cruise Syncを開く" title="Cruise Sync"><img class="nav-icon home-port-icon cruise-sync-image" data-studio-icon="sync" src="/apps/cruise-studio/assets/tool-sync.svg?v=0.88.1" alt=""></button></span><h1><button type="button" class="studio-logo-refresh" data-studio-refresh aria-label="Cruise Studio Proのページを更新" title="ページを更新">クルーズスタジオ<span class="studio-pro-badge">Pro</span></button></h1></div></div><p>弾き語りストの総合ワークスペース</p>
-                <span class="studio-version" id="studio-version">v1.9.5</span> <button type="button" id="studio-refresh" aria-label="アプリを更新" title="配信中のアプリを再読み込み">ページを更新</button>
+                <span class="studio-version" id="studio-version">v1.10.0</span> <button type="button" id="studio-refresh" aria-label="アプリを更新" title="配信中のアプリを再読み込み">ページを更新</button>
             </header>
 
             <section class="module-section home-primary" aria-labelledby="home-primary-title">
@@ -520,7 +520,7 @@
 
 
 <div id="studio-refresh-status" class="studio-refresh-feedback" role="status" aria-live="polite"></div>
-<footer class="studio-footer" aria-label="Studio共通フッター"><span>SOUND CRUISE SERIES</span><span data-studio-footer-version></span><button type="button" id="studio-footer-refresh">ページを更新</button><button type="button" id="studio-info-open" aria-haspopup="dialog">インフォメーション</button><span data-footer-refresh-status role="status"></span></footer></div></main>
+<footer class="studio-footer" aria-label="Studio共通フッター"><span>SOUND CRUISE SERIES</span><span data-studio-footer-version></span><button type="button" id="studio-footer-refresh">ページを更新</button><span class="studio-footer-links"><button type="button" id="studio-info-open" aria-haspopup="dialog">インフォメーション</button><a id="studio-report-open" href="https://script.google.com/macros/s/AKfycbwZxCdmPD0eyf_mfIj_rw5zusXvC-YsUdqB_8lgeFjGmaa2Sgt6rY2o6eY4sY9GPgM2RA/exec" target="_blank" rel="noopener noreferrer">不具合を報告</a></span><span data-footer-refresh-status role="status"></span></footer></div></main>
         <aside id="studio-right-pane" class="studio-right-pane" aria-labelledby="shell-pane-title" hidden inert>
             <div class="studio-pane-heading"><h2 id="shell-pane-title">Inspector</h2><button type="button" id="shell-pane-close" aria-label="右パネルを閉じる">×</button></div>
             <div id="shell-inspector-content" class="studio-empty-state"><section id="studio-chord-inspector" aria-labelledby="studio-chord-title">
@@ -540,7 +540,7 @@
     <script src="/apps/cruise-studio/js/core/rhythm-snapshot.js?v=0.88.1"></script>
     <script src="/apps/cruise-studio/js/core/schema2.js?v=0.252.0-rc.2"></script>
     <script src="/apps/cruise-studio/js/core/melody-commands.js?v=0.252.0-rc.2"></script>
-    <script src="/apps/cruise-studio/js/core/song-model.js?v=1.9.5"></script>
+    <script src="/apps/cruise-studio/js/core/song-model.js?v=1.10.0"></script>
     <script src="/apps/cruise-studio/js/core/storage.js?v=0.252.0-rc.2"></script>
     <script src="/apps/cruise-studio/js/core/editing-session.js?v=0.252.0-rc.2"></script>
     <script src="/apps/cruise-studio/js/core/project-repository.js?v=0.88.1"></script>
@@ -549,7 +549,7 @@
     <script src="/apps/cruise-studio/js/modules/sheet-cruise/history-commands.js?v=0.88.1"></script>
     <script src="/apps/cruise-studio/js/modules/sheet-cruise/text-adapter.js?v=1.9.4"></script>
     <script src="/apps/cruise-studio/js/modules/sheet-cruise/operation-adapter.js?v=1.9.4"></script>
-    <script src="/apps/cruise-studio/js/modules/sheet-cruise/sheet-cruise.js?v=1.9.5"></script>
+    <script src="/apps/cruise-studio/js/modules/sheet-cruise/sheet-cruise.js?v=1.10.0"></script>
     <script src="/apps/cruise-studio/js/modules/pre-dtm-cruise/arrangement-engine.js?v=0.88.1"></script>
     <script src="/apps/cruise-studio/js/modules/pre-dtm-cruise/midi-export.js?v=0.88.1"></script>
     <script src="/apps/cruise-studio/js/modules/pre-dtm-cruise/pre-dtm.js?v=0.88.1"></script>
@@ -587,7 +587,7 @@
     <script type="module" src="/apps/cruise-studio/js/modules/rhythm/panel.mjs?v=0.88.1"></script>
     <script type="module" src="/apps/cruise-studio/js/modules/chord/form-panel.mjs?v=1.0.0"></script>
 <script type="module" src="/apps/cruise-studio/js/cloud/canary-entry.mjs?v=0.253.2"></script>
-<dialog id="studio-information" aria-labelledby="studio-information-title"><h2 id="studio-information-title">インフォメーション</h2><nav aria-label="法務・お問い合わせ"><a href="https://www.youtube.com/channel/UC4ncQuk56I8SK6lJGZcGwJQ" target="_blank" rel="noopener noreferrer">YouTubeチャンネルトップ</a><a href="/apps/chord-cruise/terms.html?edition=standard" target="_blank" rel="noopener noreferrer">利用規約</a><a href="/apps/chord-cruise/privacy.html?edition=standard" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a><a href="mailto:soundcruise.inc@gmail.com">お問い合わせ</a><a href="#report" id="studio-info-report">不具合を報告</a></nav><form method="dialog"><button>閉じる</button></form></dialog><script src="/apps/cruise-studio/js/core/studio-icon-theme.js?v=0.88.1"></script>
-<script defer src="/apps/cruise-studio/js/report-form.js?v=0.88.1"></script>
+<dialog id="studio-information" aria-labelledby="studio-information-title"><h2 id="studio-information-title">インフォメーション</h2><nav aria-label="法務・お問い合わせ"><a href="https://www.youtube.com/channel/UC4ncQuk56I8SK6lJGZcGwJQ" target="_blank" rel="noopener noreferrer">YouTubeチャンネルトップ</a><a href="/apps/chord-cruise/terms.html?edition=standard" target="_blank" rel="noopener noreferrer">利用規約</a><a href="/apps/chord-cruise/privacy.html?edition=standard" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a><a href="mailto:soundcruise.inc@gmail.com">お問い合わせ</a></nav><form method="dialog"><button>閉じる</button></form></dialog><script src="/apps/cruise-studio/js/core/studio-icon-theme.js?v=0.88.1"></script>
+
 <script type="module">const start=async()=>{if(!navigator.onLine||!await (true))return;if(!window.__SOUND_CRUISE_SYNC_CENTER__)await import('/apps/shared/sync-account/production-config.js');if(window.__SOUND_CRUISE_SYNC_CENTER__?.enabled){const cloud=await import('/apps/score-viewer/sync/library-host.mjs?v=0.252.0-rc.2');cloud.mountLibraryCloud();}};window.addEventListener('online',()=>start().catch(()=>{}));start().catch(()=>{});</script></body>
 </html>
