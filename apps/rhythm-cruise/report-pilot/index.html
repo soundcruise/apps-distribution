@@ -91,6 +91,7 @@
 .report-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .8rem; color: inherit; }
 body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
 </style>
+<link rel="stylesheet" href="../../shared/report-link.css?v=1">
 </head>
 
 <body data-rc-theme="clean-pro">
@@ -1425,7 +1426,7 @@ body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
         <!-- バージョン表示＋ページ更新（クルーズアプリシリーズ共通UI） -->
         <div id="in-game-refresh-bar" class="in-game-refresh-bar" aria-label="バージョンとページの再読み込み">
             <span id="app-version-display" class="app-version-display"></span>
-            <a class="report-link" href="./report.html" target="_blank" rel="noopener">不具合を報告</a>
+            <a class="cruise-report-link report-link" href="./report.html" target="_blank" rel="noopener">不具合を報告</a>
             <button type="button" class="btn-refresh js-reload-app">ページを更新</button>
         </div>
 

@@ -1,0 +1,10 @@
+/* Keep report links secondary while preserving each app's layout and focus outline. */
+:root {
+    --cruise-report-link-color: #acacac;
+}
+:root:is([data-theme="gray"], [data-theme="light"]) {
+    --cruise-report-link-color: #505050;
+}
+a.cruise-report-link:any-link {
+    color: var(--cruise-report-link-color) !important;
+}
