@@ -44,7 +44,8 @@
     <!-- Install metadata only. No Service Worker or offline cache is registered. -->
     <link rel="stylesheet" href="/apps/cruise-studio/port-pc.css?v=0.88.1">
 <link rel="stylesheet" href="/apps/cruise-studio/report-form.css?v=1.11.1">
-<link rel="stylesheet" href="/apps/cruise-studio/assets/chord-owner/fonts.css"><link rel="stylesheet" href="/apps/score-viewer/ui/viewer.css?v=1.9.4"></head>
+<link rel="stylesheet" href="/apps/cruise-studio/assets/chord-owner/fonts.css"><link rel="stylesheet" href="/apps/score-viewer/ui/viewer.css?v=1.9.4"><link rel="stylesheet" href="../../shared/report-link.css?v=2">
+</head>
 <body>
 <div inert id="studio-shell" data-right-open="false" data-pane-mode="persistent">
 <nav class="studio-nav" aria-label="ワークスペース">
@@ -76,7 +77,7 @@
             </div>
             <div class="studio-nav-safety">
                 <button type="button" id="studio-sidebar-info" aria-haspopup="dialog">ⓘ インフォメーション</button>
-                <a id="studio-sidebar-report" href="/apps/cruise-studio/report.html" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">✎</span> 不具合を報告</a>
+                <a class="cruise-report-link" id="studio-sidebar-report" href="/apps/cruise-studio/report.html" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">✎</span> 不具合を報告</a>
                 <div id="shell-metronome-running" hidden><span>Metronome 再生中</span><button type="button" id="shell-metronome-stop" aria-label="Metronomeを停止">Stop</button></div>
                 <button type="button" id="shell-audio-stop" aria-label="Studioの音声をすべて停止" title="音声・タイマーを停止">■ すべて停止</button>
             </div>
@@ -521,7 +522,15 @@
 
 
 <div id="studio-refresh-status" class="studio-refresh-feedback" role="status" aria-live="polite"></div>
-<footer class="studio-footer" aria-label="Studio共通フッター"><span>SOUND CRUISE SERIES</span><span data-studio-footer-version></span><button type="button" id="studio-footer-refresh">ページを更新</button><span class="studio-footer-links"><button type="button" id="studio-info-open" aria-haspopup="dialog">インフォメーション</button><a id="studio-report-open" href="/apps/cruise-studio/report.html" target="_blank" rel="noopener noreferrer">不具合を報告</a></span><span data-footer-refresh-status role="status"></span></footer></div></main>
+<footer class="studio-footer" aria-label="Studio共通フッター"><span>SOUND CRUISE SERIES</span><span class="studio-footer-links"><button type="button" id="studio-info-open" aria-haspopup="dialog">インフォメーション</button></span>
+    <span class="cruise-footer-actions">
+        <a class="cruise-report-link" id="studio-report-open" href="/apps/cruise-studio/report.html" target="_blank" rel="noopener noreferrer">不具合を報告</a>
+        <span class="cruise-version-refresh">
+            <span data-studio-footer-version></span>
+            <button type="button" id="studio-footer-refresh">ページを更新</button>
+        </span>
+    </span>
+<span data-footer-refresh-status role="status"></span></footer></div></main>
         <aside id="studio-right-pane" class="studio-right-pane" aria-labelledby="shell-pane-title" hidden inert>
             <div class="studio-pane-heading"><h2 id="shell-pane-title">Inspector</h2><button type="button" id="shell-pane-close" aria-label="右パネルを閉じる">×</button></div>
             <div id="shell-inspector-content" class="studio-empty-state"><section id="studio-chord-inspector" aria-labelledby="studio-chord-title">

@@ -33,6 +33,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../theme.css?v=1.25.0">
+<style>
+.cc-global-refresh-bar, .cc-settings-refresh-bar {
+    position: fixed;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: auto;
+    max-width: calc(100% - 20px);
+    margin: 0;
+    padding: 0 6px;
+    gap: 8px;
+    border: 0;
+    z-index: 10;
+    border-radius: 8px;
+    background: var(--cc-surface, var(--bg-color, #171920));
+}
+.report-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .8rem; color: inherit; }
+body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
+</style>
+<link rel="stylesheet" href="../../shared/report-link.css?v=2">
 </head>
 <body>
 <div id="cc-app" class="cc-app">
@@ -99,8 +118,13 @@
         </section>
     </main>
     <div class="cc-global-refresh-bar" aria-label="バージョンとページの再読み込み">
-        <span class="cc-app-version-display"></span>
-        <button type="button" class="cc-refresh-btn cc-refresh-app">ページを更新</button>
+        <span class="cruise-footer-actions">
+            <a class="cruise-report-link report-link" href="./report.html" target="_blank" rel="noopener">不具合を報告</a>
+            <span class="cruise-version-refresh">
+                <span class="cc-app-version-display"></span>
+                <button type="button" class="cc-refresh-btn cc-refresh-app">ページを更新</button>
+            </span>
+        </span>
     </div>
     <footer class="cc-footer">Sound Cruise Series</footer>
 </div>
@@ -236,8 +260,13 @@
             </section>
         </section>
         <div class="cc-settings-refresh-bar" aria-label="バージョンとページの再読み込み">
-            <span class="cc-app-version-display"></span>
-            <button type="button" class="cc-refresh-btn cc-refresh-app">ページを更新</button>
+            <span class="cruise-footer-actions">
+                <a class="cruise-report-link report-link" href="./report.html" target="_blank" rel="noopener">不具合を報告</a>
+                <span class="cruise-version-refresh">
+                    <span class="cc-app-version-display"></span>
+                    <button type="button" class="cc-refresh-btn cc-refresh-app">ページを更新</button>
+                </span>
+            </span>
         </div>
     </div>
 </div>
@@ -256,6 +285,6 @@
 <script src="../js/ui/library.js?v=1.25.0"></script>
 <script src="../js/ui/explore.js?v=1.25.0"></script>
 <script src="../js/ui/settings.js?v=1.25.0"></script>
-<script src="../js/app.js?v=1.25.0"></script>
+<script src="../js/app.js?v=1.26.0"></script>
 </body>
 </html>
