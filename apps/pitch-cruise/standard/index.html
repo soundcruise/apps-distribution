@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-app-version="2.34.0">
+<html lang="ja" data-app-version="2.34.1">
 
 <head>
     <meta charset="UTF-8">
@@ -46,8 +46,21 @@
         }
     </script>
     <style>
-        .report-footer { display:flex; gap:1em; align-items:center; justify-content:center; margin-top:1rem; font-size:.85rem; }
-        .report-footer a { color:inherit; text-underline-offset:.2em; padding:.4em; }
+        .home-footer-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .home-report-link {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding-inline: 4px;
+            font-size: .8rem;
+            color: inherit;
+            text-underline-offset: .2em;
+            pointer-events: auto;
+        }
         @media (max-width: 768px) {
             #screen-pro-settings,
             #pro-settings-modal-chord,
@@ -189,10 +202,6 @@
                 <div class="home-settings-btn-wrap" style="top: max(20px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); z-index: 100;">
                     <button id="home-settings-btn" class="icon-btn" title="設定">⚙️</button>
                 </div>
-                <div class="home-info-options" aria-label="インフォメーション候補位置">
-                    <a href="../info.html?from=home&edition=standard" class="home-info-link icon-btn home-info-link--final" aria-label="インフォメーション"
-                        title="インフォメーション">i</a>
-                </div>
                 <h2 class="home-title">音感クルーズ</h2>
                 <div class="category-cards">
                     <button class="category-card" id="btn-category-melody">
@@ -212,7 +221,13 @@
                         <span class="category-card-sub">コード進行の聴き取り</span>
                     </button>
                 </div>
-                <footer class="report-footer"><a href="./report.html">不具合を報告</a></footer>
+                <footer class="home-info-options" aria-label="ご案内">
+                    <div class="home-footer-links home-info-link--final">
+                        <a href="../info.html?from=home&edition=standard" class="home-info-link icon-btn" aria-label="インフォメーション"
+                            title="インフォメーション">i</a>
+                        <a class="home-report-link" href="./report.html">不具合を報告</a>
+                    </div>
+                </footer>
             </div>
 
             <!-- Screen 2: メロディ ステージ選択 -->
