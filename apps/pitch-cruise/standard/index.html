@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-app-version="2.34.1">
+<html lang="ja" data-app-version="2.34.2">
 
 <head>
     <meta charset="UTF-8">
@@ -46,12 +46,16 @@
         }
     </script>
     <style>
-        .home-footer-links {
+        #in-game-refresh-bar {
+            max-width: calc(100% - 20px);
+            z-index: 9200;
+        }
+        .refresh-actions {
             display: flex;
             align-items: center;
             gap: 8px;
         }
-        .home-report-link {
+        .refresh-report-link {
             display: inline-flex;
             align-items: center;
             min-height: 44px;
@@ -59,7 +63,9 @@
             font-size: .8rem;
             color: inherit;
             text-underline-offset: .2em;
-            pointer-events: auto;
+        }
+        body:has(#settings-modal:not(.hidden)) #settings-modal {
+            padding-bottom: calc(var(--in-game-refresh-stack-height) + env(safe-area-inset-bottom));
         }
         @media (max-width: 768px) {
             #screen-pro-settings,
@@ -189,11 +195,6 @@
                 <a href="../pro-access.html" style="display: inline-block; padding: 10px 16px; background: linear-gradient(90deg, #ffd25a 0%, #ffb900 100%); color: #000; text-decoration: none; border-radius: 8px; font-size: 0.88rem; font-weight: 600; transition: all 0.3s ease;">Pro版はこちら</a>
             </div>
 
-            <div id="in-game-refresh-bar" class="in-game-refresh-bar" aria-label="バージョンとページの再読み込み">
-                <span id="app-version-display" class="app-version-display"></span>
-                <button type="button" class="btn-secondary btn-in-game-refresh js-reload-app">ページを更新</button>
-            </div>
-
         </main>
 
         <div id="overlay" class="overlay">
@@ -221,13 +222,10 @@
                         <span class="category-card-sub">コード進行の聴き取り</span>
                     </button>
                 </div>
-                <footer class="home-info-options" aria-label="ご案内">
-                    <div class="home-footer-links home-info-link--final">
-                        <a href="../info.html?from=home&edition=standard" class="home-info-link icon-btn" aria-label="インフォメーション"
-                            title="インフォメーション">i</a>
-                        <a class="home-report-link" href="./report.html">不具合を報告</a>
-                    </div>
-                </footer>
+                <div class="home-info-options">
+                    <a href="../info.html?from=home&edition=standard" class="home-info-link icon-btn home-info-link--final" aria-label="インフォメーション"
+                        title="インフォメーション">i</a>
+                </div>
             </div>
 
             <!-- Screen 2: メロディ ステージ選択 -->
@@ -849,6 +847,13 @@
             <button type="button" id="app-update-dismiss-btn" class="btn-banner-dismiss" aria-label="閉じる">×</button>
         </div>
     </div>
+    <footer id="in-game-refresh-bar" class="in-game-refresh-bar" aria-label="ページ操作">
+        <span id="app-version-display" class="app-version-display"></span>
+        <div class="refresh-actions">
+            <a class="refresh-report-link" href="./report.html" target="_blank" rel="noopener">不具合を報告</a>
+            <button type="button" class="btn-secondary btn-in-game-refresh js-reload-app">ページを更新</button>
+        </div>
+    </footer>
     <script src="../script.js?v=2.34.0"></script>
 </body>
 
