@@ -65,7 +65,7 @@
     <link rel="stylesheet" href="../news-members-video.css?v=1.36.0">
     <link rel="stylesheet" href="../pro-access.css?v=1.19.2">
     <link rel="stylesheet" href="../sync-pro-lock.css?v=1.19.2">
-<link rel="stylesheet" href="../../shared/report-link.css?v=1">
+<link rel="stylesheet" href="../../shared/report-link.css?v=2">
 </head>
 <body>
     <div class="port-shell">
@@ -1473,9 +1473,13 @@
             </section>
         </div>
         <div class="port-global-refresh-bar" aria-label="バージョン・ページの更新・不具合報告">
-            <span class="port-app-version-display"></span>
-            <button type="button" class="port-refresh-btn port-refresh-app">ページを更新</button>
-            <a class="cruise-report-link port-report-link" href="./report-form-pilot.html" target="_blank" rel="noopener noreferrer">不具合を報告</a>
+            <span class="cruise-footer-actions">
+                <a class="cruise-report-link port-report-link" href="./report-form-pilot.html" target="_blank" rel="noopener noreferrer">不具合を報告</a>
+                <span class="cruise-version-refresh">
+                    <span class="port-app-version-display"></span>
+                    <button type="button" class="port-refresh-btn port-refresh-app">ページを更新</button>
+                </span>
+            </span>
         </div>
         <footer class="port-footer">Sound Cruise Series</footer>
         <dialog id="port-feature-help-dialog" class="sync-center-help-dialog port-feature-help-dialog" aria-labelledby="port-feature-help-title" aria-describedby="port-feature-help-description">

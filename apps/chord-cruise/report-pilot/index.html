@@ -52,7 +52,7 @@
 .report-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .8rem; color: inherit; }
 body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
 </style>
-<link rel="stylesheet" href="../../shared/report-link.css?v=1">
+<link rel="stylesheet" href="../../shared/report-link.css?v=2">
 </head>
 <body>
 <div id="cc-app" class="cc-app">
@@ -119,9 +119,13 @@ body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
         </section>
     </main>
     <div class="cc-global-refresh-bar" aria-label="バージョンとページの再読み込み">
-        <span class="cc-app-version-display"></span>
-        <a class="cruise-report-link report-link" href="./report.html" target="_blank" rel="noopener">不具合を報告</a>
-        <button type="button" class="cc-refresh-btn cc-refresh-app">ページを更新</button>
+        <span class="cruise-footer-actions">
+            <a class="cruise-report-link report-link" href="./report.html" target="_blank" rel="noopener">不具合を報告</a>
+            <span class="cruise-version-refresh">
+                <span class="cc-app-version-display"></span>
+                <button type="button" class="cc-refresh-btn cc-refresh-app">ページを更新</button>
+            </span>
+        </span>
     </div>
     <footer class="cc-footer">Sound Cruise Series</footer>
 </div>
@@ -257,9 +261,13 @@ body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
             </section>
         </section>
         <div class="cc-settings-refresh-bar" aria-label="バージョンとページの再読み込み">
-            <span class="cc-app-version-display"></span>
-            <a class="cruise-report-link report-link" href="./report.html" target="_blank" rel="noopener">不具合を報告</a>
-            <button type="button" class="cc-refresh-btn cc-refresh-app">ページを更新</button>
+            <span class="cruise-footer-actions">
+                <a class="cruise-report-link report-link" href="./report.html" target="_blank" rel="noopener">不具合を報告</a>
+                <span class="cruise-version-refresh">
+                    <span class="cc-app-version-display"></span>
+                    <button type="button" class="cc-refresh-btn cc-refresh-app">ページを更新</button>
+                </span>
+            </span>
         </div>
     </div>
 </div>

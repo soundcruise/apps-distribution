@@ -8,3 +8,33 @@
 a.cruise-report-link:any-link {
     color: var(--cruise-report-link-color) !important;
 }
+
+/* The version describes the adjacent reload action on every app footer. */
+.cruise-footer-actions,
+.cruise-version-refresh {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+.cruise-footer-actions {
+    gap: 10px;
+    max-width: 100%;
+}
+.cruise-version-refresh {
+    flex: none;
+    gap: 6px;
+}
+.cruise-footer-actions > .cruise-report-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 4px;
+    font-size: .8rem;
+    text-underline-offset: .2em;
+}
+.cruise-version-refresh > span {
+    font-size: .72rem;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+}
