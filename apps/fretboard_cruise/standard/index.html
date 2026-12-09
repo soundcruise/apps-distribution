@@ -99,6 +99,23 @@
             outline: 2px solid rgba(255, 244, 176, 0.95);
             outline-offset: 2px;
         }
+        body #in-game-refresh-bar,
+        body:has(#app > .fret-info-home-slot) #in-game-refresh-bar {
+            position: fixed;
+            right: max(10px, env(safe-area-inset-right));
+            bottom: max(10px, env(safe-area-inset-bottom));
+            max-width: calc(100% - 20px);
+            margin: 0;
+            z-index: 9200;
+        }
+        body:has(#app > .fret-info-home-slot) #app {
+            padding-bottom: calc(80px + env(safe-area-inset-bottom)) !important;
+        }
+        .report-actions { display: flex; align-items: center; gap: 8px; }
+        .report-actions a {
+            display: inline-flex; align-items: center; min-height: 44px;
+            padding-inline: 4px; color: inherit; font-size: .8rem; text-underline-offset: .2em;
+        }
     </style>
 </head>
 <body>
@@ -119,10 +136,13 @@
     <!-- Update Bar -->
     <div id="in-game-refresh-bar" class="in-game-refresh-bar hidden">
         <span id="app-version-display" class="app-version-display"></span>
-        <button type="button" class="btn-secondary btn-in-game-refresh js-reload-app">ページを更新</button>
+        <div class="report-actions">
+            <a href="./report.html" target="_blank" rel="noopener">不具合を報告</a>
+            <button type="button" class="btn-secondary btn-in-game-refresh js-reload-app">ページを更新</button>
+        </div>
     </div>
 
-    <script src="../script.js?v=2.27.8"></script>
+    <script src="../script.js?v=2.28.0"></script>
     <script>
         (function () {
             var app = document.getElementById('app');
