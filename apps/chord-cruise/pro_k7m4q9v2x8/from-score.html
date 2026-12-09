@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-app-edition="Pro">
+<html lang="ja" data-app-edition="Pro" data-app-version="1.27.0">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -36,6 +36,25 @@
 <link rel="stylesheet" href="../../shared/pro-gate.css?v=10">
 
 <link rel="stylesheet" href="../../shared/sync-account/multi-app-sync.css?v=23">
+<style>
+.cc-global-refresh-bar, .cc-settings-refresh-bar {
+    position: fixed;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: auto;
+    max-width: calc(100% - 20px);
+    margin: 0;
+    padding: 0 6px;
+    gap: 8px;
+    border: 0;
+    z-index: 10;
+    border-radius: 8px;
+    background: var(--cc-surface, var(--bg-color, #171920));
+}
+.report-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .8rem; color: inherit; }
+body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
+</style>
+<link rel="stylesheet" href="../../shared/report-link.css?v=2">
 </head>
 <body>
 <script>
@@ -116,8 +135,13 @@
         </section>
     </main>
     <div class="cc-global-refresh-bar" aria-label="バージョンとページの再読み込み">
-        <span class="cc-app-version-display"></span>
-        <button type="button" class="cc-refresh-btn cc-refresh-app">ページを更新</button>
+        <span class="cruise-footer-actions">
+            <a class="cruise-report-link report-link" href="./report.html" target="_blank" rel="noopener">不具合を報告</a>
+            <span class="cruise-version-refresh">
+                <span class="cc-app-version-display"></span>
+                <button type="button" class="cc-refresh-btn cc-refresh-app">ページを更新</button>
+            </span>
+        </span>
     </div>
     <footer class="cc-footer">Sound Cruise Series</footer>
 </div>
@@ -257,8 +281,13 @@
             <button type="button" id="cc-settings-top" class="sound-cruise-settings-top">TOPに戻る</button>
         </div>
         <div class="cc-settings-refresh-bar" aria-label="バージョンとページの再読み込み">
-            <span class="cc-app-version-display"></span>
-            <button type="button" class="cc-refresh-btn cc-refresh-app">ページを更新</button>
+            <span class="cruise-footer-actions">
+                <a class="cruise-report-link report-link" href="./report.html" target="_blank" rel="noopener">不具合を報告</a>
+                <span class="cruise-version-refresh">
+                    <span class="cc-app-version-display"></span>
+                    <button type="button" class="cc-refresh-btn cc-refresh-app">ページを更新</button>
+                </span>
+            </span>
         </div>
     </div>
 </div>
@@ -290,6 +319,6 @@
 <script src="../js/ui/library.js?v=1.24.1"></script>
 <script src="../js/ui/explore.js?v=1.24.1"></script>
 <script src="../js/ui/settings.js?v=1.24.1"></script>
-<script src="../js/app.js?v=1.26.0-dev.1"></script>
+<script src="../js/app.js?v=1.27.0-dev.1"></script>
 <script type="module" src="/apps/chord-cruise/js/ui/from-score.mjs"></script></body>
 </html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-app-edition="Pro" data-sync-app-id="pitch">
+<html lang="ja" data-app-edition="Pro" data-app-version="2.34.0" data-sync-app-id="pitch">
 
 <head>
     <meta charset="UTF-8">
@@ -103,6 +103,16 @@
             }
         }
     </style>
+<style>
+#in-game-refresh-bar {
+            max-width: calc(100% - 20px);
+            z-index: 9200;
+        }
+        body:has(#settings-modal:not(.hidden)) #settings-modal {
+            padding-bottom: calc(var(--in-game-refresh-stack-height) + env(safe-area-inset-bottom));
+        }
+</style>
+<link rel="stylesheet" href="../../shared/report-link.css?v=2">
 </head>
 
 <body>
@@ -200,10 +210,7 @@
                 </label>
             </div>
 
-            <div id="in-game-refresh-bar" class="in-game-refresh-bar" aria-label="バージョンとページの再読み込み">
-                <span id="app-version-display" class="app-version-display"></span>
-                <button type="button" class="btn-secondary btn-in-game-refresh js-reload-app">ページを更新</button>
-            </div>
+
 
         </main>
 
@@ -887,6 +894,15 @@
         </div>
     </div>
 
+            <div id="in-game-refresh-bar" class="in-game-refresh-bar" aria-label="バージョンとページの再読み込み">
+                <span class="cruise-footer-actions">
+                    <a class="cruise-report-link refresh-report-link" href="./report.html" target="_blank" rel="noopener">不具合を報告</a>
+                    <span class="cruise-version-refresh">
+                        <span id="app-version-display" class="app-version-display"></span>
+                        <button type="button" class="btn-secondary btn-in-game-refresh js-reload-app">ページを更新</button>
+                    </span>
+                </span>
+            </div>
     <script src="../script.js?v=2.34.0"></script>
 </body>
 

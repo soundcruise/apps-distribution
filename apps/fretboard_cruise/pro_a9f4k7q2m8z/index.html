@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-app-edition="Pro" data-sync-app-id="fretboard">
+<html lang="ja" data-app-edition="Pro" data-app-version="2.29.0" data-sync-app-id="fretboard">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -101,6 +101,21 @@
             color: rgba(255, 255, 255, 0.78);
         }
     </style>
+<style>
+body #in-game-refresh-bar,
+        body:has(#app > .fret-info-home-slot) #in-game-refresh-bar {
+            position: fixed;
+            right: max(10px, env(safe-area-inset-right));
+            bottom: max(10px, env(safe-area-inset-bottom));
+            max-width: calc(100% - 20px);
+            margin: 0;
+            z-index: 9200;
+        }
+        body:has(#app > .fret-info-home-slot) #app {
+            padding-bottom: calc(80px + env(safe-area-inset-bottom)) !important;
+        }
+    </style>
+<link rel="stylesheet" href="../../shared/report-link.css?v=2">
 </head>
 <body>
     <script>
@@ -180,10 +195,15 @@
 
     <!-- Update Bar -->
     <div id="in-game-refresh-bar" class="in-game-refresh-bar hidden">
-        <span id="app-version-display" class="app-version-display"></span>
-        <button type="button" class="btn-secondary btn-in-game-refresh js-reload-app">ページを更新</button>
+        <span class="cruise-footer-actions">
+            <a class="cruise-report-link" href="./report.html" target="_blank" rel="noopener">不具合を報告</a>
+            <span class="cruise-version-refresh">
+                <span id="app-version-display" class="app-version-display"></span>
+                <button type="button" class="btn-secondary btn-in-game-refresh js-reload-app">ページを更新</button>
+            </span>
+        </span>
     </div>
-    <script src="../script.js?v=2.28.0"></script>
+    <script src="../script.js?v=2.29.0"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
