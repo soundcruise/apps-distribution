@@ -6,7 +6,7 @@
  * Third-party licenses and legally permitted uses remain unaffected.
  * See ../../LICENSE and ../../SECURITY-AND-AI-POLICY.md (repository-relative).
  */
-const FRETBOARD_CRUISE_APP_VERSION = document.documentElement.dataset.appVersion || '2.28.0';
+const FRETBOARD_CRUISE_APP_VERSION = document.documentElement.dataset.appVersion || '2.28.1';
 window.FRETBOARD_CRUISE_APP_VERSION = FRETBOARD_CRUISE_APP_VERSION;
 function notifyFretboardSyncSave() {
     window.SoundCruiseMultiAppSync?.notifyLocalSave?.('fretboard');
@@ -989,6 +989,7 @@ function computeQuizScrollAnimationDuration(distancePx) {
 let settingsReturnCourse = null;
 let settingsPausedState = null;
 let quizAdvanceTimeout = null;
+let quizAnswerDisplay = null;
 let quizToneTimeout = null;
 let ruleAdvanceLocked = false;
 let ruleMissFeedbackTimeout = null;
@@ -3805,6 +3806,9 @@ function handleQuizTimeout() {
     maybeRecordQuizStageAttempt();
     state.memorize.tempFeedback = { text: 'Miss... (時間切れ)', className: 'feedback-display feedback-wrong' };
     
+    state.memorize.hasTappedCurrentNote = true;
+    quizAnswerDisplay = {question:state.memorize.currentQuestion, clicked:null, ...state.memorize.tempFeedback};
+    state.memorize.tempFeedback = null;
     // Show answer briefly and move to next
     let app = document.getElementById('app');
     const _timeoutScrollLeft = state.memorize.currentQuestion?.quizGrScrollLeft ?? null;
@@ -12245,6 +12249,7 @@ function renderMemorize(app) {
         : 0;
     const isCruiseCounting = isCruise && cruiseCountdownValue > 0;
 
+    const answer = !isCruise && quizAdvanceTimeout && quizAnswerDisplay?.question === q ? quizAnswerDisplay : null;
     let fbText = isCruise
         ? 'リズムに合わせてタップ！'
         : '指板をタップして回答してください';
@@ -12253,6 +12258,9 @@ function renderMemorize(app) {
         // クリア時は質問テキスト・フィードバックは出さず、指板上にカードを重ねる
         fbText = '';
         fbClass = 'feedback-display memorize-feedback--cleared';
+    } else if (answer) {
+        fbText = answer.text;
+        fbClass = answer.className;
     } else if (state.memorize.tempFeedback) {
         fbText = state.memorize.tempFeedback.text;
         fbClass = state.memorize.tempFeedback.className;
@@ -12690,9 +12698,9 @@ function renderMemorize(app) {
         mode: 'memorize',
         memorizeStage: state.memorize.stage,
         question: q,
-        showAnswer: isCruise || isQuizCleared,
-        clicked: null,
-        onFretClick: isQuizCleared ? null : handleFretClick,
+        showAnswer: isCruise || isQuizCleared || !!answer,
+        clicked: answer?.clicked ?? null,
+        onFretClick: isQuizCleared || answer ? null : handleFretClick,
         highlightMode: isCruise ? state.memorize.highlightMode : null,
         nextQuestion: isCruise && state.memorize.cruiseIndex < state.memorize.cruiseTargets.length - 1
             ? state.memorize.cruiseTargets[state.memorize.cruiseIndex + 1]
@@ -13009,6 +13017,9 @@ function handleFretClick(stringNum, fret, pointerEv) {
             preserveScrollLeft: q?.quizGrScrollLeft ?? null
         });
     }
+
+    quizAnswerDisplay = {question:q, clicked:{stringNum, fret, isCorrect},
+        text:fb.textContent, className:fb.className};
 
     // refineScaleAfterPaint（二重RAF）がtransformを変更してscrollLeftをリセットするため、
     // RAF完了後（約33ms）にsetTimeoutでscrollLeftを再適用する

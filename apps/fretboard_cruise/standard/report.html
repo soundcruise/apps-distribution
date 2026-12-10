@@ -85,10 +85,15 @@ form.addEventListener('submit', async event => {
   button.disabled = description.readOnly = email.readOnly = true;
   statusText.textContent = '受付中…';
   try {
-    const response = await fetch('https://script.google.com/macros/s/AKfycbz_SJJmTnx1raAFL2tY7oB8wH1Dyd0EEjOnTtHUx5u4dhyQ27sHtYDcaDrHeERfDT6Z3Q/exec?form=fretboard-standard-2-28-0', {
+    const response = await fetch('https://script.google.com/macros/s/AKfycbz_SJJmTnx1raAFL2tY7oB8wH1Dyd0EEjOnTtHUx5u4dhyQ27sHtYDcaDrHeERfDT6Z3Q/exec?form=fretboard-standard-2-28-1', {
       method:'POST', credentials:'omit', referrerPolicy:'no-referrer', body:JSON.stringify(draft)
     });
     const receipt = await response.json();
+    if (receipt.code === 'daily_limit' && Number.isFinite(Date.parse(receipt.retryAt))) {
+      const when = new Date(receipt.retryAt).toLocaleString('ja-JP', {month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'});
+      statusText.textContent = '本日の受付上限に達しました。' + when + ' 以降に再送できます。入力内容はこの画面に残っています。';
+      return;
+    }
     if (!response.ok || !receipt.ok || receipt.id !== draft.id) throw new Error();
     statusText.textContent = '受付番号：' + receipt.id + '。' + receipt.message;
     if (receipt.message.includes('再送')) return;
