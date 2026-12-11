@@ -773,9 +773,28 @@
       });
     }
 
+    async reconnectRevokedDevice(appId, credential, handoffToken, deviceLabel) {
+      const previousId = credential.split('.')[1];
+      const pending = await this.storage.getPendingConsume();
+      if (pending?.appId === appId && pending.replacesAppDeviceId && pending.appDeviceCredential === credential) {
+        await this.confirmConsumePersisted();
+        return null;
+      }
+      if (pending?.appId === appId && pending.replacesAppDeviceId === previousId) {
+        const resumed = await this.resumePendingConsume({ preservePending: true });
+        if (resumed.status === 'committed') return resumed;
+      }
+      if (!handoffToken) return null;
+      const account = await this.storage.getAccount();
+      if (!account?.accountCredential) return null;
+      const { appDevices } = await this.devices(account.accountCredential);
+      if (!appDevices?.some(device => device.id === previousId && device.appId === appId && device.revokedAt != null)) return null;
+      return this.consumeHandoff({ appId, handoffToken, deviceLabel, replacesAppDeviceId: previousId, preservePending: true });
+    }
+
     async consumeHandoff({
       handoffToken, appId, deviceLabel, operationId, accountMaterial, appMaterial,
-      consumeMode = 'new_app', existingAppCredential = null, preservePending = false
+      consumeMode = 'new_app', existingAppCredential = null, preservePending = false, replacesAppDeviceId = null
     }) {
       const accountOperation = { generation: this.storage?.getGeneration?.() };
 
@@ -795,6 +814,7 @@
       const qa = this.admissionMode === 'qa' ? this.core.createQaCredential() : null;
       await this.accountWait(async () => (this.storage.setPendingConsume({
         transport: 'handoff',
+        ...(replacesAppDeviceId ? { replacesAppDeviceId } : {}),
         operationId: operation,
         appId,
         consumeMode,
@@ -811,6 +831,7 @@
           operationId: operation,
           appId,
           handoffToken,
+          ...(replacesAppDeviceId ? { replacesAppDeviceId } : {}),
           accountCredential: account.accountCredential,
           appDeviceCredential: app.appDeviceCredential,
           ...(qa ? { qaCredential: qa.qaCredential } : {}),

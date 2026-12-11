@@ -539,11 +539,17 @@
         action: button
       });
     }
-    function showTerminalReconnect() {
+    function showTerminalReconnect(code) {
+      if (!host && code === 'app_device_revoked') {
+        renderJoinSettings({ state: 'reconnect', status: '再接続が必要',
+          description: '未送信の変更は端末に保存されています。',
+          action: uiAction('Cruise Portで再接続', () => global.location.assign(settings.portUrl)) });
+        return;
+      }
       installJoinEntry({ terminal: true });
     }
-    global.addEventListener?.('soundcruise:sync-terminal', function () {
-      showTerminalReconnect();
+    global.addEventListener?.('soundcruise:sync-terminal', function (event) {
+      showTerminalReconnect(event.detail?.code);
     });
     global.addEventListener?.('soundcruise:sync-report', function (event) {
       const report=event.detail;
@@ -600,13 +606,25 @@
         return;
       }
     }
-    if (handoffToken) {
-      const launchStore = await chordClient.openStore();
-      const launchCredential = await launchStore.getMeta('deviceCredential');
-      // Any existing Chord identity wins over a transient Port grant. This
-      // preserves both Account-managed and Legacy environments and guarantees
-      // that a normal Port launch never replaces a usable local identity.
-      if (launchCredential?.credential) handoffToken = null;
+    const launchStore = await chordClient.openStore();
+    const launchCredential = await launchStore.getMeta('deviceCredential');
+    if (launchCredential?.credential) {
+      if (!host && await launchStore.getMeta('accountManagedSetup') === true) {
+        try {
+          const replacement = await accountClient.reconnectRevokedDevice('chord', launchCredential.credential, handoffToken, 'Chord Cruise');
+          if (replacement) {
+            await launchStore.setMetaBatch([{ key: 'deviceCredential', value: {
+              ...launchCredential, deviceId: replacement.appDeviceId, credential: replacement.appDeviceCredential, createdAt: Date.now()
+            } }], Date.now());
+            await accountClient.confirmConsumePersisted();
+            await chordClient.syncNow();
+          }
+        } catch (_) {
+          showTerminalReconnect();
+          return;
+        }
+      }
+      handoffToken = null;
     }
     if (!handoffToken) {
       const chordStore = await chordClient.openStore();
@@ -645,7 +663,7 @@
       if (accountManagedSetup === true && migrationState === 'complete' && existing?.credential) {
         const verified = await chordClient.getServerSnapshot();
         if (verified?.ok === false && isTerminalSyncCode(verified.code)) {
-          showTerminalReconnect();
+          showTerminalReconnect(verified.code);
         } else if (verified?.ok === false) {
           showAttentionSettings('同期状態を確認できませんでした。データは削除していません。',
             uiAction('もう一度確認', function () { return global.location.reload(); }));

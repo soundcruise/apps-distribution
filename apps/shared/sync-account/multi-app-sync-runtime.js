@@ -263,7 +263,8 @@
     async detachTerminalIdentity(code) {
       if (!TERMINAL_CODES.has(code)) return false;
       if (typeof this.store.clearCloudState !== 'function') throw new MultiAppSyncError('sync_detach_unavailable');
-      if (!this.retainTerminalIdentity) await this.wait(async () => (this.store.clearCloudState()));
+      const reconnectable = this.appId !== 'port' && code === 'app_device_revoked';
+      if (!this.retainTerminalIdentity && !reconnectable) await this.wait(async () => (this.store.clearCloudState()));
       this.setState('credential_invalid', { reason: code, terminal: true });
       return true;
     }
@@ -1611,6 +1612,8 @@
               ({ operationId, recordType, recordId, schemaVersion, baseRevision, payload, payloadHash, deleted }))
           }))));
         } catch (error) {
+          // The operation is still valid on the original dataset after a new device grant.
+          if (this.appId !== 'port' && error.code === 'app_device_revoked') throw error;
           for (const operation of operations) {
             const attempts = Number(operation.attempts || 0) + 1;
             const retryable = error instanceof MultiAppSyncError && !authorityBlocked(error.code) &&

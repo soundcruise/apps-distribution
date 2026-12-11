@@ -738,7 +738,7 @@
 
         async function detachTerminalAccountManagedIdentity(store, code) {
             if (await store.getMeta('accountManagedSetup') !== true || typeof store.clearCloudState !== 'function') return false;
-            if (!config.retainTerminalIdentity) await store.clearCloudState();
+            if (!config.retainTerminalIdentity && code !== 'app_device_revoked') await store.clearCloudState();
             if (typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
                 global.dispatchEvent(new global.CustomEvent('soundcruise:sync-terminal', { detail: { code: code } }));
             }
@@ -2136,7 +2136,13 @@
 
         var syncFlight = null;
         function syncNow() {
-            if (!config.signal) return performSyncNow();
+            if (!config.signal) {
+                // Standalone saves, online events and a fresh grant can overlap. Serialize
+                // them so a response for the old credential cannot race a new push.
+                var flight = (syncFlight || Promise.resolve()).catch(function () {}).then(performSyncNow);
+                syncFlight = flight;
+                return flight.finally(function () { if (syncFlight === flight) syncFlight = null; });
+            }
             if (!syncFlight) syncFlight = Promise.resolve().then(function () {
                 config.assertCurrent?.();config.beforeSync?.();
                 global.dispatchEvent?.(new CustomEvent('soundcruise:sync-status', {detail: {appId: core.APP_ID, state: 'syncing'}}));
@@ -2189,6 +2195,10 @@
             var pulled = await pullOnce();
             var store = await openStore();
             var pending = (await store.listOutbox()).filter(function (operation) { return operation && operation.localCommitted; });
+            if (!config.signal && global.navigator?.onLine !== false) {
+                var deadlines = pending.filter(op => !op.conflict && !op.terminalError && op.nextRetryAt > now());
+                if (deadlines.length) scheduleSync(Math.max(0, Math.min(...deadlines.map(op => op.nextRetryAt)) - now()));
+            }
             var conflicts = typeof store.listConflicts === 'function' ? await store.listConflicts() : [];
             var state = pulled.ok === false ? 'error' : conflicts.length ? 'attention' : pending.length ? 'pending' : 'clean';
             reportRemovalSafety(state).catch(function () {});

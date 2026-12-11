@@ -210,6 +210,11 @@
         description: '保存内容は保持しています。接続後に再開します。',
         action: { label: 'もう一度確認', run: () => runtime.sync('manual-retry') }
       }));
+      if (state === 'credential_invalid' && detail.reason === 'app_device_revoked' && !hostSession) {
+        return setSettingsPresentation({ state: 'reconnect', status: '再接続が必要',
+          description: '未送信の変更は端末に保存されています。',
+          action: { label: 'Cruise Portで再接続', run: () => global.location.assign(config.portUrl) } });
+      }
       if (state === 'credential_invalid') return setSettingsPresentation({
         state: 'reconnect', status: '再接続が必要',
         description: '以前のクラウド同期は利用できません。Cruise Portから接続し直してください。',
@@ -459,7 +464,7 @@
     });
     const runtime = new syncRoot.MultiAppSyncRuntime({
       appId: config.appId, endpoint: config.endpoint,
-      adapter, store, accountClient, accountCore: accountRoot.core,
+      adapter, store, accountClient, accountCore: accountRoot.core, captureOfflineSaves: !hostSession,
       ...(hostSession?.runtimeOptions || {}),
       admissionMode: config.admissionMode
     });
@@ -497,6 +502,19 @@
         connectedAccountDisplayId = accountRoot.core.formatAccountDisplayId(savedAccount?.accountId) || null;
       } catch (_) {
         connectedAccountDisplayId = null;
+      }
+    }
+    if (!hostSession && ['connected', 'migration_pending'].includes(restored.state)) {
+      try {
+        const replacement = await accountClient.reconnectRevokedDevice(config.appId, await runtime.credential(), handoffToken, config.appId + ' app');
+        if (replacement) {
+          await store.setMeta('qaCredential', replacement.qaCredential || null);
+          await store.setMeta('credential', replacement.appDeviceCredential);
+          await accountClient.confirmConsumePersisted();
+        }
+      } catch (_) {
+        installRestoreAttention();
+        return;
       }
     }
     if (restored.state === 'connected') {
