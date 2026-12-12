@@ -7,7 +7,7 @@
  * See ../../LICENSE and ../../SECURITY-AND-AI-POLICY.md (repository-relative).
  */
 /** アプリの版表示（リリースのたびにここを更新。運用ルールは README_VERSIONS.md 参照） */
-const PITCH_TRAINER_APP_VERSION = document.documentElement.dataset.appVersion || '2.34.5';
+const PITCH_TRAINER_APP_VERSION = document.documentElement.dataset.appVersion || '2.34.6';
 
 // Color theme (per app; synced by Pro Cloud Sync since 2.27.0). Missing or invalid values are Dark; the value is stored only when
 // the user picks one in Settings. The head bootstrap applies it before first paint.
@@ -307,9 +307,9 @@ function handleTestModeCorrectAnswer(game) {
     if (timerEl) { timerEl.textContent = '--'; timerEl.classList.remove('urgent'); }
 
     if (testModeState.correctCount >= testModeState.requiredCorrect) {
-        setTimeout(() => handleTestModeClear(game), 600 / game.noteSpeed);
+        game.afterRoundDelay(() => handleTestModeClear(game), 600 / game.noteSpeed);
     } else {
-        setTimeout(() => void game.nextRound(), 750 / game.noteSpeed);
+        game.afterRoundDelay(() => void game.nextRound(), 750 / game.noteSpeed);
     }
 }
 
@@ -322,6 +322,7 @@ function handleTestModeFailure(reason, game) {
 
     const stageId = testModeState.currentStageId;
     stopTestModeRun(game);
+    game.cancelRound();
     game.isPlaying = false;
     game.audio.stopAllScheduledSounds();
     showTestModeFailureScreen(game, stageId, failedAt, reason);
@@ -343,6 +344,7 @@ function handleTestModeClear(game) {
     }
 
     stopTestModeRun(game);
+    game.cancelRound();
     game.isPlaying = false;
     game.audio.stopAllScheduledSounds();
     showTestModeClearScreen(game, stageId, clearCount);
@@ -1569,6 +1571,8 @@ class Game {
         this.instrument = 'acoustic_guitar'; // Default instrument
         this.score = 0;
         this.streak = 0;
+        this.roundTimers = new Set();
+        this.roundGeneration = 0;
         this.isPlaying = false;
         this.isBlockingInput = false;
         this.isRoundOver = false;
@@ -5206,6 +5210,23 @@ class Game {
         if (this.comboEl) this.comboEl.textContent = this.streak;
     }
 
+    // ステージの移動・やり直しで、前の出題や答え合わせが割り込まないようにする。
+    cancelRound() {
+        this.roundGeneration++;
+        for (const timer of this.roundTimers) clearTimeout(timer);
+        this.roundTimers.clear();
+        this.currentSequence = [];
+        this.isBlockingInput = false;
+    }
+
+    afterRoundDelay(callback, delay) {
+        const timer = setTimeout(() => {
+            this.roundTimers.delete(timer);
+            callback();
+        }, delay);
+        this.roundTimers.add(timer);
+    }
+
     startGame(level, options = {}) {
         if (isPitchTrainerBeta()) {
             const okMelody = level >= 1 && level <= 4;
@@ -5215,6 +5236,7 @@ class Game {
                 (isProMelodyStageId(level) || isProChordStageId(level));
             if (!okMelody && !okChord && !okStaging) return;
         }
+        this.cancelRound();
         // テストモードが有効で、かつ強制通常モードでない場合はテストランを開始
         if (testModeState.enabled && !options._forceNormal) {
             startTestModeRun(this, level);
@@ -5447,17 +5469,20 @@ class Game {
         }
 
         // 初回問題の前に AudioContext を確実に running にしてから nextRound（無音の競合を減らす）
-        setTimeout(async () => {
+        const generation = this.roundGeneration;
+        this.afterRoundDelay(async () => {
             try {
                 await this.audio.resumeContext();
             } catch (_) { /* ignore */ }
-            void this.nextRound();
+            if (generation === this.roundGeneration) void this.nextRound();
         }, 500 / this.noteSpeed);
     }
 
 
     async playScale(callback) {
+        const generation = this.roundGeneration;
         await this.audio.resumeContext();
+        if (generation !== this.roundGeneration) return;
         this.audio.stopAllScheduledSounds();
         const scale = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'];
         const noteDuration = 0.13 / this.noteSpeed; // スピードに連動
@@ -5471,7 +5496,7 @@ class Game {
         // Callback after scale finishes (speed-adjusted)
         if (callback) {
             const delay = (scale.length * noteDuration * 1000) + 250 / this.noteSpeed;
-            setTimeout(() => {
+            this.afterRoundDelay(() => {
                 Promise.resolve(callback()).catch(() => {});
             }, delay);
         }
@@ -5479,14 +5504,16 @@ class Game {
 
     /** キーランダムで「問題前の音階」OFF時: そのキーの主音（ド）だけを短く再生 */
     async playTonicPreview(callback) {
+        const generation = this.roundGeneration;
         await this.audio.resumeContext();
+        if (generation !== this.roundGeneration) return;
         this.audio.stopAllScheduledSounds();
         const noteDuration = 0.45 / this.noteSpeed;
         const now = this.audio.ctx.currentTime;
         this.audio.playNote('C' + this.baseOctave, noteDuration, now, this.getPlaybackKeyOffset());
         if (callback) {
             const delay = noteDuration * 1000 + 200 / this.noteSpeed;
-            setTimeout(() => {
+            this.afterRoundDelay(() => {
                 Promise.resolve(callback()).catch(() => {});
             }, delay);
         }
@@ -5507,9 +5534,11 @@ class Game {
         if (!this.isPlaying) return;
         if (this.standardProPreviewMode) return;
 
+        const generation = this.roundGeneration;
         try {
             await this.audio.resumeContext();
         } catch (_) { /* ignore */ }
+        if (generation !== this.roundGeneration) return;
 
         this.audio.stopAllScheduledSounds();
 
@@ -5642,6 +5671,7 @@ class Game {
             void this.playScale(async () => {
                 this.showFeedback('問題を聴いてください...');
                 await this.playSequence();
+                if (generation !== this.roundGeneration) return;
                 this.isBlockingInput = false;
                 if (testModeState.active) startTestModeAnswerTimer(this);
             });
@@ -5650,12 +5680,14 @@ class Game {
             void this.playTonicPreview(async () => {
                 this.showFeedback('問題を聴いてください...');
                 await this.playSequence();
+                if (generation !== this.roundGeneration) return;
                 this.isBlockingInput = false;
                 if (testModeState.active) startTestModeAnswerTimer(this);
             });
         } else {
             this.showFeedback('問題を聴いてください...');
             await this.playSequence();
+            if (generation !== this.roundGeneration) return;
             this.isBlockingInput = false;
             if (testModeState.active) startTestModeAnswerTimer(this);
         }
@@ -5669,6 +5701,7 @@ class Game {
             });
             return;
         }
+        this.cancelRound();
         this.audio.stopAllScheduledSounds();
         this.isPlaying = false;
         this.standardProPreviewMode = false;
@@ -5693,6 +5726,7 @@ class Game {
             });
             return;
         }
+        this.cancelRound();
         this.audio.stopAllScheduledSounds();
         this.isPlaying = false;
         this.standardProPreviewMode = false;
@@ -5723,7 +5757,9 @@ class Game {
     async playSequence() {
         if (!this.currentSequence.length) return;
 
+        const generation = this.roundGeneration;
         await this.audio.resumeContext();
+        if (generation !== this.roundGeneration) return;
         this.audio.stopAllScheduledSounds();
         const now = this.audio.ctx.currentTime;
         const noteDuration = 0.8 / this.noteSpeed;
@@ -5765,7 +5801,9 @@ class Game {
 
     async playTonic() {
         if (this.isPlaying) {
+            const generation = this.roundGeneration;
             await this.audio.resumeContext();
+            if (generation !== this.roundGeneration) return;
             this.audio.playNote('C' + this.baseOctave, 1.0, 0, this.getPlaybackKeyOffset());
         }
     }
@@ -5779,7 +5817,10 @@ class Game {
         if (!this.isPlaying || !this.currentSequence.length) return;
         if (this.standardProPreviewMode) return;
 
+        const generation = this.roundGeneration;
+        const previewOnly = this.isBlockingInput || this.isRoundOver;
         await this.audio.resumeContext();
+        if (generation !== this.roundGeneration) return;
 
         const cfg = this.getCurrentStageConfig();
 
@@ -5799,8 +5840,8 @@ class Game {
         // Check if answer mode is disabled (preview only)
         if (!this.isAnswerMode) return;
 
-        // Prevent double submission after answering, but allow sound check above
-        if (this.isRoundOver) return;
+        // 音階・主音の予告中と回答後のタップは試聴のみ。出題前に次問を予約しない。
+        if (previewOnly || this.isBlockingInput || this.isRoundOver) return;
 
         const expectedItem = this.currentSequence[this.inputIndex];
 
@@ -5845,7 +5886,7 @@ class Game {
             }
             if (key) {
                 key.classList.add('correct');
-                setTimeout(() => key.classList.remove('correct'), 200);
+                this.afterRoundDelay(() => key.classList.remove('correct'), 200);
             }
 
             if (this.inputIndex >= this.currentSequence.length) {
@@ -5888,7 +5929,7 @@ class Game {
         }
 
         this.showFeedback('正解！ 素晴らしい！', 'correct');
-        setTimeout(() => {
+        this.afterRoundDelay(() => {
             void this.nextRound();
         }, 750 / this.noteSpeed);
     }
@@ -5944,11 +5985,11 @@ class Game {
         }
         if (key) key.classList.add('wrong');
 
-        setTimeout(() => {
+        this.afterRoundDelay(() => {
             if (key) key.classList.remove('wrong');
 
             // Replay correct sequence with highlights
-            setTimeout(() => {
+            this.afterRoundDelay(() => {
                 void this.playSequence();
 
                 // playSequence と同じ間隔でハイライト
@@ -5957,7 +5998,7 @@ class Game {
                 const intervalMs = (noteDuration + gap) * 1000;
 
                 this.currentSequence.forEach((item, index) => {
-                    setTimeout(() => {
+                    this.afterRoundDelay(() => {
                         let correctKey;
                         // Use isChord property from config instead of stage number hack
                         const isChordStage = this.getCurrentStageConfig() && this.getCurrentStageConfig().isChord;
@@ -5982,14 +6023,14 @@ class Game {
 
                         if (correctKey) {
                             correctKey.classList.add('correct');
-                            setTimeout(() => correctKey.classList.remove('correct'), intervalMs * 0.8);
+                            this.afterRoundDelay(() => correctKey.classList.remove('correct'), intervalMs * 0.8);
                         }
                     }, index * intervalMs);
                 });
 
                 // Delay based on sequence length × interval
                 const stageLen = this.currentSequence.length;
-                setTimeout(() => void this.nextRound(), (stageLen * intervalMs) + 750 / this.noteSpeed);
+                this.afterRoundDelay(() => void this.nextRound(), (stageLen * intervalMs) + 750 / this.noteSpeed);
             }, 500 / this.noteSpeed);
         }, 250 / this.noteSpeed);
     }
