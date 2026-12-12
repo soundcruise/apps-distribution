@@ -1,6 +1,6 @@
 // One Studio product. The unchanged transport still requires server operator-canary admission.
-import {createStudioCanaryTransport} from './studio-transport.mjs';
-import {mountProjectSyncHost} from './project-sync-host.mjs';
+import {createStudioCanaryTransport} from './studio-transport.mjs?v=1.11.8';
+import {mountProjectSyncHost} from './project-sync-host.mjs?v=1.11.8';
 export function mountStudioCanary(C=globalThis.CruiseStudio){
  const transport=createStudioCanaryTransport();
  const details=document.createElement('details'),summary=document.createElement('summary'),element=document.createElement('div');
@@ -25,7 +25,7 @@ export function mountStudioCanary(C=globalThis.CruiseStudio){
   availability.textContent=connected&&!admitted&&!temporary?'Port・4アプリの通常Syncとローカル制作は引き続き利用できます。Project Cloudは現在、許可された運営者のみ利用できます。':'';
  };
  window.addEventListener('studio-account-observed',render);
- const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../../cloud-panel.css',import.meta.url).href;document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../../cloud-panel.css?v=1.11.8',import.meta.url).href;document.head.append(css);
  const host=mountProjectSyncHost({C,transport,element,onAdmission(ok,error){
   admissionError=error||null;
   if(ok){admitted=true;}

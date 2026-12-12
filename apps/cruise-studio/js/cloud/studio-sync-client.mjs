@@ -1,6 +1,6 @@
-import {createStudioTransport,isStudioTransport} from './studio-transport.mjs';
+import {createStudioTransport,isStudioTransport} from './studio-transport.mjs?v=1.11.8';
 /* Opt-in Client v1; default boot stays disconnected. Project remains localStorage-owned. */
-import {studioCanonical as canonical,studioDigest as digest,studioDocumentUpload} from './document-codec.mjs';
+import {studioCanonical as canonical,studioDigest as digest,studioDocumentUpload} from './document-codec.mjs?v=1.11.8';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const fail=code=>{throw Object.assign(new Error(code),{code});};
 const clone=x=>JSON.parse(JSON.stringify(x));

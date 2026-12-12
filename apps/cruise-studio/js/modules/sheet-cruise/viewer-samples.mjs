@@ -8,7 +8,7 @@ export function createViewerSamples(C,doc=document){
         if(!pending.has(key))pending.set(key,new Promise((resolve,reject)=>{
             const script=doc.createElement('script');let timer;
             const finish=ok=>{clearTimeout(timer);script.onload=script.onerror=null;if(ok)resolve(C[key]);else{script.remove();pending.delete(key);reject(Error('音源を読み込めませんでした'));}};
-            script.src=new URL(part==='guitar'?'../../../vendor/guitar/acoustic-bank.js':'../../../vendor/piano/salamander-bank.js',import.meta.url).href;
+            script.src=(part==='guitar'?new URL('../../../vendor/guitar/acoustic-bank.js?v=1.11.8',import.meta.url):new URL('../../../vendor/piano/salamander-bank.js?v=1.11.8',import.meta.url)).href;
             script.onload=()=>finish(!!C[key]);script.onerror=()=>finish(false);timer=setTimeout(()=>finish(false),10000);doc.head.append(script);
         }));return pending.get(key);
     }

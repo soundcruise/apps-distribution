@@ -1,5 +1,5 @@
-import {addPageHelp} from './page-help.mjs';
-import {basisKey} from '../chord/form-snapshot.mjs';
+import {addPageHelp} from './page-help.mjs?v=1.11.8';
+import {basisKey} from '../chord/form-snapshot.mjs?v=1.11.8';
 // New document identity, same canonical content/references. Never mutate the source.
 export function copyProject(project,title,newId,now){
  const p=JSON.parse(JSON.stringify(project));p.projectId=newId;p.songInfo.title=title.trim();p.createdAt=p.updatedAt=now;

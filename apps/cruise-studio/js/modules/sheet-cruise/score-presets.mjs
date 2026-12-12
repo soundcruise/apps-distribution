@@ -1,7 +1,7 @@
-import {draftHistory} from './draft-history.mjs';
-import {movePaperPlayhead,bindScoreZoom} from '../score-ui.mjs';
-import {presetChordCells} from './preset-chord-cells.mjs';
-import {presetLibrary, presetWindow, managePresets} from './preset-library.mjs';
+import {draftHistory} from './draft-history.mjs?v=1.11.8';
+import {movePaperPlayhead,bindScoreZoom} from '../score-ui.mjs?v=1.11.8';
+import {presetChordCells} from './preset-chord-cells.mjs?v=1.11.8';
+import {presetLibrary, presetWindow, managePresets} from './preset-library.mjs?v=1.11.8';
 
 // Straight 4/4 patterns adapted from Rhythm Cruise's built-in stages 1–6.
 // Progression symbols are in C, matching Pitch Cruise's built-in progressions.
@@ -456,7 +456,7 @@ export function mountScorePresets({C, doc, node, body, status, apply, project, v
         const keys = new Set([view.songInfo.playKey, 'C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']);
         for (const value of keys) option(key, value, value);
         const cellHost=node('section',undefined,patternArea);cellHost.className='sc-preset-cell-editor';
-        const cells=presetChordCells({C,doc,loadChordPicker,host:cellHost,read:()=>timedChords,
+        const cells=presetChordCells({C,doc,measureTicks,loadChordPicker,host:cellHost,read:()=>timedChords,
             write:pattern=>{timedChords=pattern;edited=true;update();},
             project:()=>patternProject(true),play:()=>play('pattern'),
             preview:plan=>play('note',{...plan,duration:2,events:plan.events.map(e=>({...e,midi:e.midi+project.instrument.capo}))}),
@@ -978,8 +978,13 @@ export function mountScorePresets({C, doc, node, body, status, apply, project, v
     function transposePattern(pattern, amount) {
         return pattern.map(events => events.map(event => ({...event, symbol:transpose([event.symbol], amount)[0]})));
     }
+    function checkChordMeter() {
+        if (timedChords.some(events=>events.some(e=>e.tick>=measureTicks)))
+            throw Error('3/4の曲では4拍目のコードを削除するか、別のプリセットを選んでください。');
+    }
     function plan() {
         if (chords) {
+            checkChordMeter();
             const pattern = timedChords;
             if (!pattern?.some(events => events.length)) throw Error('コードを入力してください');
             if(wholeSong.checked||sectionSelected||rangeIndices.length>1){
@@ -1047,6 +1052,7 @@ export function mountScorePresets({C, doc, node, body, status, apply, project, v
             const entry = {id:editingEntry?.id || crypto.randomUUID(), name};
             if (chords) {
                 if (!timedChords.some(events=>events.length)) throw Error('コードを入力してください');
+                checkChordMeter();
                 entry.pattern=transposePattern(timedChords,-C.theory.keyToSemitone(key.value));
             } else {
                 entry.slots=patternSlots();

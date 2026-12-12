@@ -437,7 +437,9 @@
         var panel = document.getElementById('cc-settings-reset-confirm');
         var trigger = document.getElementById('cc-settings-reset-trigger');
         if (!panel || !trigger) return false;
+        if (!visible && panel.open) panel.close();
         panel.hidden = !visible;
+        if (visible && !panel.open) panel.showModal();
         trigger.setAttribute('aria-expanded', visible ? 'true' : 'false');
         return true;
     }
@@ -614,6 +616,10 @@
 
         if (openBtn) openBtn.addEventListener('click', open);
         if (closeBtn) closeBtn.addEventListener('click', close);
+        document.getElementById('cc-settings-reset-confirm')?.addEventListener('cancel', function (event) {
+            event.preventDefault();
+            setResetConfirmationVisible(false);
+        });
         Array.prototype.forEach.call(document.querySelectorAll('.cc-refresh-app'), function (refreshBtn) {
             refreshBtn.addEventListener('click', reloadAppWithCacheBust);
         });

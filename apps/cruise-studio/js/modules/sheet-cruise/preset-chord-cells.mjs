@@ -1,5 +1,5 @@
 // The picker writes only to this window's pattern. The score remains owned by OK.
-export function presetChordCells({C,doc,host,read,write,project,play,preview,previewState,subscribePreview,closeAudio,notice,loadChordPicker}) {
+export function presetChordCells({C,doc,measureTicks,host,read,write,project,play,preview,previewState,subscribePreview,closeAudio,notice,loadChordPicker}) {
     host.tabIndex=-1;
     const session={snapshotVersion:0,finishTextGroup(){},setInputPending(value){this.inputPending=value;}};
     const grid=doc.createElement('div');grid.className='sc-author-cell-grid';
@@ -64,14 +64,17 @@ export function presetChordCells({C,doc,host,read,write,project,play,preview,pre
     toggle.onclick=()=>{opened=!opened;renderPanel();};
     function render(){
         grid.replaceChildren();add.disabled=read().length>=64;remove.disabled=read().length<2||!!read().at(-1).length;
+        if(tick>=measureTicks&&!read()[bar]?.some(e=>e.tick===tick))tick=0;
         if(bar>=read().length){bar=0;tick=0;}
         read().forEach((events,b)=>{
             const measure=doc.createElement('div');measure.className='sc-author-measure';
             const label=doc.createElement('strong');label.textContent=(b+1)+'小節';measure.append(label);
             const row=doc.createElement('div');row.className='sc-author-beats';measure.append(row);grid.append(measure);
-            row.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+            // Keep an existing out-of-meter chord reachable for removal or dragging.
+            const beats=events.some(e=>e.tick>=measureTicks)?4:measureTicks/480;
+            row.style.gridTemplateColumns='repeat('+beats+',minmax(0,1fr))';
             measure.style.minWidth='152px';
-            for(let beat=0;beat<4;beat++){
+            for(let beat=0;beat<beats;beat++){
                 const slot=doc.createElement('div');slot.className='sc-pattern-slot';row.append(slot);
                 const mark=doc.createElement('small');mark.textContent=(beat+1)+'拍';slot.append(mark);
                 const beatStart=beat*480, beatEnd=beatStart+480;
@@ -80,6 +83,7 @@ export function presetChordCells({C,doc,host,read,write,project,play,preview,pre
                 slot.style.gridTemplateColumns=ticks.map((t,i)=>'minmax(0,'+((ticks[i+1]??beatEnd)-t)+'fr)').join(' ');
                 for(const t of ticks){
                     const e=events.find(e=>e.tick===t),input=doc.createElement('input');
+                    if(t>=measureTicks&&!e)input.disabled=true;
                     input.type='text';input.defaultValue=e?.symbol||'';input.maxLength=24;input.autocomplete='off';
                     input.dataset.bar=b;input.dataset.tick=t;input.draggable=!!e;
                     if(e)input.dataset.presetChordCell='';
@@ -100,10 +104,10 @@ export function presetChordCells({C,doc,host,read,write,project,play,preview,pre
                     input.ondragover=ev=>{if(drag)ev.preventDefault();};
                     input.ondrop=ev=>{
                         ev.preventDefault();const source=drag;drag=null;
-                        if(!source||source.b===b&&source.t===t)return;
+                        if(t>=measureTicks||!source||source.b===b&&source.t===t)return;
                         const next=read().map((items,i)=>items.filter(item=>
                             !(i===b&&item.tick===t)&&!(i===source.b&&item===source.e)));
-                        const moved={...source.e,tick:t};if(moved.durationTicks)moved.durationTicks=Math.min(moved.durationTicks,1920-t);
+                        const moved={...source.e,tick:t};if(moved.durationTicks)moved.durationTicks=Math.min(moved.durationTicks,measureTicks-t);
                         next[b].push(moved);next[b].sort((a,b)=>a.tick-b.tick);bar=b;tick=t;apply(next);
                     };
                     handle.ondragend=input.ondragend=()=>{drag=null;};

@@ -58,6 +58,16 @@
     box-shadow: none !important;
 }
 
+/* Chromeの印刷ではsubgrid内の絶対配置がページ上端基準にずれる。
+   各段と罫線を同じ列に重ね、描画時に指定した行範囲をそのまま使う。 */
+.sc-paper-layout .sheet-line > .sheet-bar > * {
+    grid-column: 1;
+}
+.sc-paper-layout .sheet-line > .sheet-bar > .sheet-bar-grid {
+    position: relative;
+    margin-inline: calc(-1 * var(--sheet-bar-pad-x));
+}
+
 /* タイミンググリッドの線色（印刷用の微調整はここで行う。
    現状は画面と同じ濃さ。印刷で薄すぎ/濃すぎとなった場合はこの3行を調整する） */
 .sheet-bar-grid > span.is-beat {

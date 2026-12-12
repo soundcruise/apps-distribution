@@ -1,6 +1,6 @@
 import {getAttentionGuide} from '../../../../cruise-port/sync-attention-ui.mjs';
-import {attachPresentation} from './presentation.mjs?v=0.88.1';
-import {createPortProBoundary} from '../../core/port-pro-boundary.mjs';
+import {attachPresentation} from './presentation.mjs?v=1.11.8';
+import {createPortProBoundary} from '../../core/port-pro-boundary.mjs?v=1.11.8';
 import {resolveCruiseAppHref} from '../../../../cruise-port/cruise-app-links.js';
 
 // Connection/lifetime glue only. Native clients own grants, merge, CAS, Outbox,

@@ -1,7 +1,7 @@
-import {validBarres} from './form-cycle.mjs';
-import {addPageHelp} from './page-help.mjs';
-import {guardDraft} from './draft-history.mjs';
-import {bindOutsideDismiss} from '../score-ui.mjs';
+import {validBarres} from './form-cycle.mjs?v=1.11.8';
+import {addPageHelp} from './page-help.mjs?v=1.11.8';
+import {guardDraft} from './draft-history.mjs?v=1.11.8';
+import {bindOutsideDismiss} from '../score-ui.mjs?v=1.11.8';
 
 // Each picker write updates this dialog's draft. Only Apply touches the real session.
 export function buildCatalogueEditor(dialog,{project,entry,ids,positions,fingers,picker,schema,play,stop,previewState,subscribePreview,progression,apply}){

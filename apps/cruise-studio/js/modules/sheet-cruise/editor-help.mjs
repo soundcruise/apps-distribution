@@ -1,5 +1,5 @@
-import {appendIllustratedGuide} from './page-help.mjs';
-import {bindOutsideDismiss} from '../score-ui.mjs';
+import {appendIllustratedGuide} from './page-help.mjs?v=1.11.8';
+import {bindOutsideDismiss} from '../score-ui.mjs?v=1.11.8';
 // Read-only help. Editing, storage and playback remain owned by the existing editor.
 const TOPICS=[
  ['文字・コード・メロディを入力する',[

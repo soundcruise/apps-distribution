@@ -1,12 +1,12 @@
-import {validBarres} from '../sheet-cruise/form-cycle.mjs';
-import {automaticVoicingSnapshot,voiceAlteration} from './form-voicing.mjs';
-import {contentKey,basisKey,evaluateBinding,ownerQuality,extendedQuality} from './form-snapshot.mjs';
-import {getAppVersion} from '../../core/component-metadata.mjs';
+import {validBarres} from '../sheet-cruise/form-cycle.mjs?v=1.11.8';
+import {automaticVoicingSnapshot,voiceAlteration} from './form-voicing.mjs?v=1.11.8';
+import {contentKey,basisKey,evaluateBinding,ownerQuality,extendedQuality} from './form-snapshot.mjs?v=1.11.8';
+import {CHORD_FORM_OWNER_VERSION} from '../../core/component-metadata.mjs?v=1.11.8';
 export const STANDARD=[64,59,55,50,45,40];
 const clone=x=>JSON.parse(JSON.stringify(x));
 // Explicitly installed by the isolated local entry. All edits use the active Session.
 export function createFormAuthoring(C,base){
-    const schema=C.model.schema2,ownerVersion=getAppVersion('chord-cruise'),instrumentConsent=new WeakMap();
+    const schema=C.model.schema2,ownerVersion=CHORD_FORM_OWNER_VERSION,instrumentConsent=new WeakMap();
     function material(snapshot,symbol,origin='manual',externalMaterialId=null,shape=null,recommendationSource=null){
         return {encoding:'studio-chord-form-v2',snapshot:clone(snapshot),provenance:{origin,ownerApp:'chord-cruise',ownerVersion,adapterVersion:'3',sourceSymbol:symbol,shape,recommendationSource,generation:{minRelativeFret:0,maxRelativeFret:snapshot.maxAbsoluteFret-snapshot.capo},externalMaterialId}};
     }

@@ -104,6 +104,20 @@
         return managementUiPromise;
     }
 
+    // Remote writes bypass the settings UI. Reflect the stored choice without
+    // calling setTheme(), which would queue another local save.
+    function refreshRemoteTheme() {
+        var app = global.ChordCruise;
+        var settings = app?.state?.settings;
+        var ui = app?.ui?.settings;
+        if (!settings || !ui || !app.storage) return;
+        var theme = app.storage.loadSettings().theme;
+        if (theme === settings.theme) return;
+        settings.theme = theme;
+        ui.applyTheme(theme);
+        ui.refresh();
+    }
+
     var ready = Promise.resolve({ enabled: false });
     if (isEnabled() && global.document && baseUrl) {
         ready = loadScript('sync-core.js')
@@ -119,7 +133,13 @@
                     global.__SOUND_CRUISE_SYNC_ENROLLMENT_REQUIRED__ = PRODUCTION_ROLLOUT.enrollmentRequired;
                 }
                 var host = global.SoundCruiseNativeSyncHost;
-                var client = global.ChordCruiseSync.client.createClient({ enabled: true, endpoint: endpoint, ...(host?.chordOptions || {}) });
+                var client = global.ChordCruiseSync.client.createClient({
+                    enabled: true, endpoint: endpoint, ...(host?.chordOptions || {}),
+                    onRemoteApplied: function () {
+                        refreshRemoteTheme();
+                        host?.chordOptions?.onRemoteApplied?.();
+                    }
+                });
                 host?.own(client);
                 activeClient = client;
                 global.ChordCruiseSync.pilotClient = client;

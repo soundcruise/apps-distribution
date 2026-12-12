@@ -1,6 +1,6 @@
-import {chordVoicing, strumVoices} from './chord-audition.mjs?v=1.1.5';
-import {COUNT_IN_PULSE_SECONDS, CONNECTED_STRUM_RELEASE, stringDampTime} from '../score-audio.mjs';
-import {createHarmonyTimeline} from './score-harmony.mjs';
+import {chordVoicing, strumVoices} from './chord-audition.mjs?v=1.11.8';
+import {COUNT_IN_PULSE_SECONDS, CONNECTED_STRUM_RELEASE, stringDampTime} from '../score-audio.mjs?v=1.11.8';
+import {createHarmonyTimeline} from './score-harmony.mjs?v=1.11.8';
 
 // Pure, read-only score -> audio projection. Times are seconds from one audio clock.
 // A blank cell is not a rest: recorded strings ring until a physical interruption.

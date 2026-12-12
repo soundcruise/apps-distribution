@@ -1,7 +1,7 @@
-import {draftHistory,guardDraft} from './draft-history.mjs';
-import {bindOutsideDismiss} from '../score-ui.mjs';
-import {cycleFormNote,playedSnapshot,validBarres} from './form-cycle.mjs';
-export {automaticVoicingSnapshot} from '../chord/form-voicing.mjs';
+import {draftHistory,guardDraft} from './draft-history.mjs?v=1.11.8';
+import {bindOutsideDismiss} from '../score-ui.mjs?v=1.11.8';
+import {cycleFormNote,playedSnapshot,validBarres} from './form-cycle.mjs?v=1.11.8';
+export {automaticVoicingSnapshot} from '../chord/form-voicing.mjs?v=1.11.8';
 const clone=x=>JSON.parse(JSON.stringify(x));
 const labels={1:'人',2:'中',3:'薬',4:'小',T:'親'};
 export function createFormDraft(snapshot,playedStrings,detectBarres){

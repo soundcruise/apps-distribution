@@ -1,5 +1,5 @@
-import {parseChordForms} from './chord-form-transfer.mjs';
-import {MAX_BYTES} from './chord-name-transfer.mjs';
+import {parseChordForms} from './chord-form-transfer.mjs?v=1.11.8';
+import {MAX_BYTES} from './chord-name-transfer.mjs?v=1.11.8';
 
 // A presentation-only read contract. No credentials, storage or transport live here.
 const fail=()=>{throw Error('本棚の接続・内容が変わりました。更新して選び直してください。');};

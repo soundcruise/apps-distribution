@@ -1,4 +1,4 @@
-import {rangeForForm} from './form-range.mjs';
+import {rangeForForm} from './form-range.mjs?v=1.11.8';
 
 export function addFormRangeControls(root, snapshot, fretWidth, save) {
     const doc = root.ownerDocument;

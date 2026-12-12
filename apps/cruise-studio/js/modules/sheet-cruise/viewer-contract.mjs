@@ -3,10 +3,10 @@ import {createScoreCodec} from '../../../../score-viewer/core/file-format.mjs';
 import {createReadOnlyScore} from '../../../../score-viewer/core/read-only-score.mjs';
 import {createBeatClock, createScoreTimeline} from '../../../../score-viewer/core/beat-clock.mjs';
 import {insist, canonicalJSON, freeze, clone} from '../../../../score-viewer/core/json.mjs';
-import {normalizeLayout, normalizeLineRules, readGridRows, DEFAULT_LAYOUT} from './paper-layout.mjs';
-import {buildSongPreviewPlan, buildSongTickPlan} from './score-playback.mjs?v=1.1.5';
+import {normalizeLayout, normalizeLineRules, readGridRows, DEFAULT_LAYOUT} from './paper-layout.mjs?v=1.11.8';
+import {buildSongPreviewPlan, buildSongTickPlan} from './score-playback.mjs?v=1.11.8';
 
-import {MIN_SCORE_ZOOM,MAX_SCORE_ZOOM} from '../score-ui.mjs';
+import {MIN_SCORE_ZOOM,MAX_SCORE_ZOOM} from '../score-ui.mjs?v=1.11.8';
 
 export function normalizeViewerPresentation(input, score) {
     insist(input && typeof input === 'object' && !Array.isArray(input), 'invalid-viewer-presentation');

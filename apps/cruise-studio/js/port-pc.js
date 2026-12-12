@@ -24,7 +24,7 @@
     document.querySelectorAll('[data-open-calendar]').forEach(function(button){button.addEventListener('click',function(){CS.portPractice.openCalendar();});});
     // Isolated host injection only; no production Project requests or Cloud bundle.
     if(CS.releaseFeatures?.creation&&(location.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)||location.protocol==='https:'&&location.hostname.endsWith('.invalid'))&&globalThis.__SOUND_CRUISE_STUDIO_CLOUD__?.endpoint){
-        import('./cloud/project-sync-host.mjs').then(function(m){CS.projectCloud=m.mountIsolatedProjectSync(CS,globalThis.__SOUND_CRUISE_STUDIO_CLOUD__);}).catch(function(){/* local editing remains available */});
+        import('./cloud/project-sync-host.mjs?v=1.11.8').then(function(m){CS.projectCloud=m.mountIsolatedProjectSync(CS,globalThis.__SOUND_CRUISE_STUDIO_CLOUD__);}).catch(function(){/* local editing remains available */});
     }
     // Only registered workspaces are navigable.
     function route(){var id=location.hash.slice(1);if(id)CS.shellHost.navigate(id);}

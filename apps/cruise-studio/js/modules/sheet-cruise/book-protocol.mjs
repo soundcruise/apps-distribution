@@ -1,5 +1,5 @@
-import {MAX_BYTES,parseChordNames} from './chord-name-transfer.mjs';
-import {FORM_FORMAT,parseChordForms} from './chord-form-transfer.mjs';
+import {MAX_BYTES,parseChordNames} from './chord-name-transfer.mjs?v=1.11.8';
+import {FORM_FORMAT,parseChordForms} from './chord-form-transfer.mjs?v=1.11.8';
 export const BOOK_LOCAL_ORIGIN='http://127.0.0.1:18874';
 export const BOOK_PRO_ORIGIN='https://soundcruise.jp';
 export const BOOK_PRO_URL=BOOK_PRO_ORIGIN+'/apps/chord-cruise/pro_k7m4q9v2x8/';

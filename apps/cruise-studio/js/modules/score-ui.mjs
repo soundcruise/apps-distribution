@@ -1,4 +1,4 @@
-export {startCountInSupport,COUNT_IN_OUTPUT_SETTLE_SECONDS,GUITAR_LEAD_SECONDS,outputContextTime,trimSampleAttack,metronomeSample,METRONOME_SOUNDS,normalizeMetronomeSound} from './score-audio.mjs';
+export {startCountInSupport,COUNT_IN_OUTPUT_SETTLE_SECONDS,GUITAR_LEAD_SECONDS,outputContextTime,trimSampleAttack,metronomeSample,METRONOME_SOUNDS,normalizeMetronomeSound} from './score-audio.mjs?v=1.11.8';
 // Presentation helpers shared by the score editor and the read-only viewer.
 // They own no music, transport, storage or account state.
 // This preference belongs to the output device's browser, across songs and views.

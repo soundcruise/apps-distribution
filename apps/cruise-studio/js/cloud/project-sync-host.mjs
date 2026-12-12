@@ -1,9 +1,9 @@
 /* Connection glue for the retained Project protocol, not a second Sync engine.
  * Development transport or the separately packaged, server-authorized canary. */
-import {createStudioTransport,isStudioTransport} from './studio-transport.mjs';
-import {createStudioSessionAdapter} from './studio-session-adapter.mjs';
-import {createIsolatedStudioSyncClient} from './studio-sync-client.mjs';
-import {mountStudioCloudPanel} from './cloud-panel.mjs';
+import {createStudioTransport,isStudioTransport} from './studio-transport.mjs?v=1.11.8';
+import {createStudioSessionAdapter} from './studio-session-adapter.mjs?v=1.11.8';
+import {createIsolatedStudioSyncClient} from './studio-sync-client.mjs?v=1.11.8';
+import {mountStudioCloudPanel} from './cloud-panel.mjs?v=1.11.8';
 const fail=code=>{throw Object.assign(Error(code),{code});};
 export function isolatedProjectOrigin(location){
  return location?.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)||location?.protocol==='https:'&&location.hostname.endsWith('.invalid');
@@ -149,7 +149,7 @@ export function mountIsolatedProjectSync(C,config){
  const details=document.createElement('details'),summary=document.createElement('summary'),element=document.createElement('div');
  summary.textContent='Project Cloud Sync（合成開発環境）';details.open=true;details.append(summary,element);
  document.getElementById('screen-sheet-cruise').append(details);
- const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../../cloud-panel.css',import.meta.url).href;document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../../cloud-panel.css?v=1.11.8',import.meta.url).href;document.head.append(css);
  const host=mountProjectSyncHost({C,endpoint:config.endpoint,element});
  globalThis.addEventListener('pagehide',e=>{if(!e.persisted)host.dispose();},{once:true});return host;
 }

@@ -1,6 +1,6 @@
-import { createChordFormAdapter } from './form-adapter.mjs?v=1.0.0';
-import { createFormAdoptionService } from './form-adoption.mjs?v=1.0.0';
-import { getAppVersion } from '../../core/component-metadata.mjs?v=1.0.0';
+import { createChordFormAdapter } from './form-adapter.mjs?v=1.11.8';
+import { createFormAdoptionService } from './form-adoption.mjs?v=1.11.8';
+import { CHORD_FORM_OWNER_VERSION } from '../../core/component-metadata.mjs?v=1.11.8';
 
 const STANDARD = Object.freeze([64,59,55,50,45,40]);
 // Missing/destroyed documents and selections are normal lifecycle states, never booleans.
@@ -102,8 +102,8 @@ export function formMessage(result) {
 export function mountFormPanel({C,document:doc,owner=globalThis.ChordCruise}) {
     const slot=doc.getElementById('studio-form-panel');
     const context=()=>({workspaceId:C.shellHost.getActiveWorkspace(),generation:C.shellHost.getWorkspaceGeneration(),blocked:!!C.shellHost.modal.getActive()||C.shellHost.keyboard.isIMEBlocked({})});
-    const adapter=createChordFormAdapter({chordTheory:owner.theory,caged:owner.caged,parseChordSymbol:C.theory.parseBasicChordSymbol,ownerVersion:getAppVersion('chord-cruise')});
-    const service=createFormAdoptionService({owner:C.documents,schema:C.model.schema2,adapter,repository:C.repository,getContext:context,chordTheory:owner.theory,parseChordSymbol:C.theory.parseBasicChordSymbol,ownerVersion:getAppVersion('chord-cruise')});
+    const adapter=createChordFormAdapter({chordTheory:owner.theory,caged:owner.caged,parseChordSymbol:C.theory.parseBasicChordSymbol,ownerVersion:CHORD_FORM_OWNER_VERSION});
+    const service=createFormAdoptionService({owner:C.documents,schema:C.model.schema2,adapter,repository:C.repository,getContext:context,chordTheory:owner.theory,parseChordSymbol:C.theory.parseBasicChordSymbol,ownerVersion:CHORD_FORM_OWNER_VERSION});
     const lease=createSelectionLease({owner:C.documents,getContext:context,getSelection:C.sheetCruise.getSelectionSnapshot});
     let disposed=false,opened=false,frame=null,shown=null,barId=null,eventId=null,mode='fixed',raf=0,selectionKey='';
     function node(tag,text,parent=slot){const n=doc.createElement(tag);if(text!==undefined)n.textContent=text;parent.appendChild(n);return n;}

@@ -1,5 +1,5 @@
-import { CHORD_FORM_ADAPTER_VERSION } from './form-adapter.mjs';
-import { materialFromResult, contentKey, basisKey, evaluateBinding, freezeData } from './form-snapshot.mjs';
+import { CHORD_FORM_ADAPTER_VERSION } from './form-adapter.mjs?v=1.11.8';
+import { materialFromResult, contentKey, basisKey, evaluateBinding, freezeData } from './form-snapshot.mjs?v=1.11.8';
 const clone = x => JSON.parse(JSON.stringify(x));
 const reject = (code, error) => ({ ok: false, code, ...(error ? { error } : {}) });
 // Host injects the released v2 adapter and existing active document/Session/Repository.

@@ -108,7 +108,7 @@
     var sectionPlaybackSelection=null;
     var scoreSettings=null,scoreSettingsPending=null,emptySlotSelection=null;
     function prepareScoreSettings(){
-        if(!scoreSettingsPending)scoreSettingsPending=import('./score-settings.mjs?v=0.204.0-dev.1').then(function(module){scoreSettings=module.createScoreSettings({C:CS(),document:document,getSession:function(){return state.session;},canEdit:editorCanMove,execute:runStructureOperation,createPreviewAudio:createLayoutPreview,loadChordPicker:prepareChordPicker,previewPaperOptions:project=>paperRenderOptions(project,null),closed:refreshSessionStatus,changed:function(change){
+        if(!scoreSettingsPending)scoreSettingsPending=import('./score-settings.mjs?v=1.11.8').then(function(module){scoreSettings=module.createScoreSettings({C:CS(),document:document,getSession:function(){return state.session;},canEdit:editorCanMove,execute:runStructureOperation,createPreviewAudio:createLayoutPreview,loadChordPicker:prepareChordPicker,previewPaperOptions:project=>paperRenderOptions(project,null),closed:refreshSessionStatus,changed:function(change){
             emptySlotSelection=null;var oldIds=new Set(change.previous.bars.map(function(b){return b.id;})),added=state.session.draft.bars.findIndex(function(b){return !oldIds.has(b.id);});redrawSession(false);
             if(change.mode==='slot'&&added>=0){editorOpen=true;selectSheetBar(added+1);}refreshSessionStatus();
         }});return scoreSettings;}).catch(function(e){scoreSettingsPending=null;setSaveStatus(e.message||'編集画面を読み込めませんでした',true);});return scoreSettingsPending;
@@ -118,7 +118,7 @@
     }
     var editorHelp=null,editorHelpPending=null;
     function prepareEditorHelp(){
-        if(!editorHelpPending)editorHelpPending=import('./editor-help.mjs?v=1.9.0').then(function(module){editorHelp=module.createEditorHelp({document:document,closed:refreshToolbarActions});return editorHelp;}).catch(function(){editorHelpPending=null;setSaveStatus('操作ガイドを読み込めませんでした。もう一度お試しください',true);});return editorHelpPending;
+        if(!editorHelpPending)editorHelpPending=import('./editor-help.mjs?v=1.11.8').then(function(module){editorHelp=module.createEditorHelp({document:document,closed:refreshToolbarActions});return editorHelp;}).catch(function(){editorHelpPending=null;setSaveStatus('操作ガイドを読み込めませんでした。もう一度お試しください',true);});return editorHelpPending;
     }
     function openEditorHelp(trigger){
         if(!state.active||!editorOpen||!operationEligible()||els.slotOverlay.querySelector('.is-composing'))return;
@@ -1937,6 +1937,10 @@ body.loupe-resizing,body.loupe-resizing *{cursor:var(--loupe-resize-cursor,nwse-
 #screen-sheet-cruise .sc-score-toolbar-head>#sc-curve-menu>summary,#screen-sheet-cruise .sheet-toolbar-project select{box-sizing:border-box;height:44px;min-height:44px;padding:8px 12px;font-size:14px;}
 #screen-sheet-cruise .sc-toolbar-head-actions .sc-toolbar-menu>summary,#screen-sheet-cruise .sc-compact-toolbar #sc-zoom-controls{height:44px;min-height:44px;box-sizing:border-box;}#screen-sheet-cruise .sc-compact-toolbar #sc-zoom-controls button{height:42px;}
 #screen-sheet-cruise .sc-bottom-transport{position:sticky;bottom:10px;z-index:24;margin-top:16px;box-shadow:0 5px 22px #0005;}.sc-bottom-transport>.sc-playback-caption{display:none!important;}
+@media screen and (pointer:coarse) and (max-width:900px){
+    #screen-sheet-cruise:has(#sc-selected-bar-actions:not([hidden])) > .sc-compact-toolbar{position:relative;top:auto;}
+    #sc-sheet-scale-box [data-edit-selected-bar]{transform-origin:top right;transform:scale(var(--sc-edit-button-scale,1));min-height:32px;min-width:44px;padding:4px;font-size:12px;}
+}
 @media screen and (pointer:coarse) and (orientation:landscape) and (max-height:500px){
     #screen-sheet-cruise > .sc-compact-toolbar{position:relative;top:auto;}
     #screen-sheet-cruise:has(#sc-song-preview[aria-pressed="true"]) > .sc-compact-toolbar{display:none;}
@@ -2290,6 +2294,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         if(q('sc-zoom-out'))q('sc-zoom-out').disabled=!scoreUI||sheetZoom<=scoreUI.MIN_SCORE_ZOOM;
         if(q('sc-zoom-in'))q('sc-zoom-in').disabled=!scoreUI||sheetZoom>=scoreUI.MAX_SCORE_ZOOM;
         els.scaleBox.style.transform = 'scale(' + scale + ')';
+        els.scaleBox.style.setProperty('--sc-edit-button-scale', 1 / scale);
         els.preview.style.height = Math.ceil(els.scaleBox.offsetHeight * scale) + 'px';
         positionSlotOverlay();
     }
@@ -2987,7 +2992,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         pianoBankPromise=new Promise(function(resolve,reject){
             var script=document.createElement('script'),timer=setTimeout(function(){finish(false);},10000);
             function finish(ok){clearTimeout(timer);script.onload=script.onerror=null;if(!ok){script.remove();pianoBankPromise=null;reject(Error('ピアノ音源を読み込めませんでした'));}else resolve(CS().pianoSamples);}
-            script.src=new URL('../../../vendor/piano/salamander-bank.js',pianoScriptURL).href;script.onload=function(){finish(!!CS().pianoSamples);};script.onerror=function(){finish(false);};document.head.appendChild(script);
+            script.src=new URL('../../../vendor/piano/salamander-bank.js?v=1.11.8',pianoScriptURL).href;script.onload=function(){finish(!!CS().pianoSamples);};script.onerror=function(){finish(false);};document.head.appendChild(script);
         });return pianoBankPromise;
     }
     function ensureGuitarBank(){
@@ -2995,7 +3000,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         if(guitarBankPromise)return guitarBankPromise;
         guitarBankPromise=new Promise(function(resolve,reject){var script=document.createElement('script'),timer=setTimeout(function(){done(false);},10000);
             function done(ok){clearTimeout(timer);script.onload=script.onerror=null;if(ok)resolve(CS().guitarSamples);else{script.remove();guitarBankPromise=null;reject(Error('アコギ音源を読み込めませんでした'));}}
-            script.src=new URL('../../../vendor/guitar/acoustic-bank.js',pianoScriptURL).href;script.onload=function(){done(!!CS().guitarSamples);};script.onerror=function(){done(false);};document.head.appendChild(script);
+            script.src=new URL('../../../vendor/guitar/acoustic-bank.js?v=1.11.8',pianoScriptURL).href;script.onload=function(){done(!!CS().guitarSamples);};script.onerror=function(){done(false);};document.head.appendChild(script);
         });return guitarBankPromise;
     }
     async function loadPianoSample(ctx,midi,part){
@@ -3177,7 +3182,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
     // Preload on workspace activation; never await an import inside the audio gesture.
     var scorePlayback=null,scoreUI=null,scorePlaybackPending=null;
     function prepareScorePlayback(){
-        if(!scorePlaybackPending)scorePlaybackPending=Promise.all([import('./score-playback.mjs?v=1.1.5'),import('../score-ui.mjs'),import('./editor-scroll.mjs?v=1.1.6')]).then(function(modules){scorePlayback=modules[0];scoreUI=modules[1];if(els.root){mountEditorScroll(modules[2]);scoreUI.applyScoreTheme(els.root,CS().localPaperLayout?.value.appearance.interaction);if(els.slotOverlay)scoreUI.applyScoreTheme(els.slotOverlay,CS().localPaperLayout?.value.appearance.interaction);scoreUI.installScoreUI(document);var audio=q('sc-playback-settings');if(audio)scoreUI.styleAudioButton(audio);mountPracticeTransport();if(!scoreFullscreen){scoreFullscreen=scoreUI.mountScoreFullscreen(els.root,q('sc-toolbar-head-actions'),{className:'sc-focused',attribute:'scoreFullscreen',openSettings:()=>q('sc-paper-settings')?.click()});scoreFullscreen.button.id='sc-fullscreen';els.root.addEventListener('scorefullscreenchange',function(){if(barPreviewPhase==='playing')beginPlaybackFollow();});const fullscreenCommand=q('sc-menu-fullscreen');if(fullscreenCommand)fullscreenCommand.disabled=false;}}return scorePlayback;}).catch(function(){scorePlaybackPending=null;});return scorePlaybackPending;
+        if(!scorePlaybackPending)scorePlaybackPending=Promise.all([import('./score-playback.mjs?v=1.11.8'),import('../score-ui.mjs?v=1.11.8'),import('./editor-scroll.mjs?v=1.11.8')]).then(function(modules){scorePlayback=modules[0];scoreUI=modules[1];if(els.root){mountEditorScroll(modules[2]);scoreUI.applyScoreTheme(els.root,CS().localPaperLayout?.value.appearance.interaction);if(els.slotOverlay)scoreUI.applyScoreTheme(els.slotOverlay,CS().localPaperLayout?.value.appearance.interaction);scoreUI.installScoreUI(document);var audio=q('sc-playback-settings');if(audio)scoreUI.styleAudioButton(audio);mountPracticeTransport();if(!scoreFullscreen){scoreFullscreen=scoreUI.mountScoreFullscreen(els.root,q('sc-toolbar-head-actions'),{className:'sc-focused',attribute:'scoreFullscreen',openSettings:()=>q('sc-paper-settings')?.click()});scoreFullscreen.button.id='sc-fullscreen';els.root.addEventListener('scorefullscreenchange',function(){if(barPreviewPhase==='playing')beginPlaybackFollow();});const fullscreenCommand=q('sc-menu-fullscreen');if(fullscreenCommand)fullscreenCommand.disabled=false;}}return scorePlayback;}).catch(function(){scorePlaybackPending=null;});return scorePlaybackPending;
     }
     function refreshPracticeTransport(){
         if(practiceOwner!==state.session){practiceOwner=state.session;var saved=CS().storage.getAppSetting('scorePracticeBpmV1'),tempo=saved?.[state.session?.draft.projectId];practiceBpm=typeof tempo==='number'&&Number.isFinite(tempo)&&tempo>=20&&tempo<=400?tempo:null;editorRepeat=false;autoRangeRepeat=false;lastAutoRange='';}
@@ -3495,7 +3500,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         if (root && !root.hidden) populateChordPicker(root);
     }
     function prepareChordPicker(){
-        if(!chordPickerModule)chordPickerModule=import('./chord-picker.mjs?v=0.253.0')
+        if(!chordPickerModule)chordPickerModule=import('./chord-picker.mjs?v=1.11.8')
             .then(function(module){return module.createChordPicker(CS(),window.ChordCruise);})
             .catch(function(error){chordPickerModule=null;throw error;});
         return chordPickerModule;
@@ -6645,7 +6650,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         var ids=args.barIds.slice(),res=runStructureOperation('moveBars',args);if(!res.ok)return;
         var index=state.session.draft.bars.findIndex(function(b){return ids.includes(b.id);});selectSheetBar(index+1);selectedBarIds=ids;syncSheetSelection();setSaveStatus((index+1)+'小節目から'+ids.length+'小節を移動（未保存）');
     }
-    function prepareSheetActions(){if(!sheetActionsPending)sheetActionsPending=import('./sheet-actions.mjs?v=0.204.0-dev.1').then(function(m){sheetActions=m.createSheetActions({document:document,host:els.root,closed:refreshToolbarActions});return {module:m,ui:sheetActions};}).catch(function(){sheetActionsPending=null;return null;});return sheetActionsPending;}
+    function prepareSheetActions(){if(!sheetActionsPending)sheetActionsPending=import('./sheet-actions.mjs?v=1.11.8').then(function(m){sheetActions=m.createSheetActions({document:document,host:els.root,closed:refreshToolbarActions});return {module:m,ui:sheetActions};}).catch(function(){sheetActionsPending=null;return null;});return sheetActionsPending;}
     function openSheetAction(kind,trigger){
         if(!editorCanMove())return;finishTextInputs();if(!editorCanMove())return;stopPianoAudition();var owner=state.session,version=owner.snapshotVersion;
         prepareSheetActions().then(function(ready){if(!ready||state.session!==owner||owner.snapshotVersion!==version||!editorCanMove())return;
@@ -6680,13 +6685,13 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
     }
     function openPlaybackSettings(trigger){
         if(!editorCanMove())return;var owner=state.session;
-        if(!playbackSettingsPending)playbackSettingsPending=import('./playback-settings.mjs?v=0.204.0-dev.1').then(function(module){playbackSettings=module.createPlaybackSettings({document:document,host:els.root,openScroll:openEditorScroll,partChecks:()=>buildPartChecks('settings'),syncPartChecks:syncPartChecks,resetTempo:resetPracticeTempo,read:function(){return {mix:playbackMix,scoreCountIn:countInEnabled,scoreMetronome:metronomeEnabled,visualDelayMs:playbackVisualDelay,metronomeSound:metronomeSound,phase:barPreviewPhase};},toggle:function(){startPreview('song',true);},change:function(key,value,notice){
+        if(!playbackSettingsPending)playbackSettingsPending=import('./playback-settings.mjs?v=1.11.8').then(function(module){playbackSettings=module.createPlaybackSettings({document:document,host:els.root,openScroll:openEditorScroll,partChecks:()=>buildPartChecks('settings'),syncPartChecks:syncPartChecks,resetTempo:resetPracticeTempo,read:function(){return {mix:playbackMix,scoreCountIn:countInEnabled,scoreMetronome:metronomeEnabled,visualDelayMs:playbackVisualDelay,metronomeSound:metronomeSound,phase:barPreviewPhase};},toggle:function(){startPreview('song',true);},change:function(key,value,notice){
             if(key==='scorePlaybackMix'){playbackMix=module.normalizeMix(value);value=playbackMix;}else if(key==='scoreCountIn')countInEnabled=value;else if(key==='scoreMetronomeSound'){metronomeSound=['click','wood','beep','hihat'].includes(value)?value:'click';value=metronomeSound;}else if(key==='scoreVisualDelayMs'){playbackVisualDelay=Math.max(-1000,Math.min(1000,Number(value)||0));value=playbackVisualDelay;}else metronomeEnabled=value;pianoAudition?.setMix(audibleMix());refreshPracticeTransport();
             try{var raw=localStorage.getItem('cruiseStudio.appSettings'),settings=raw===null?{}:JSON.parse(raw);if(!settings||typeof settings!=='object'||Array.isArray(settings))throw Error('invalid-settings');var result=CS().storage.setAppSetting(key,value);if(!result.ok)throw Error(result.error);notice.textContent='';}catch(_){notice.textContent='設定を保存できませんでした。この画面にのみ適用しています';}
         },closed:refreshToolbarActions});return playbackSettings;}).catch(function(){playbackSettingsPending=null;setSaveStatus('音設定を読み込めませんでした',true);});
         playbackSettingsPending.then(function(settings){if(settings&&state.session===owner&&editorCanMove())settings.open(trigger);});
     }
-    function prepareFormPopup(){if(!formPopupPending)formPopupPending=import('./form-popup.mjs?v=0.204.0-dev.1').then(function(m){formPopupModule=m;return m;}).catch(function(){formPopupPending=null;return null;});return formPopupPending;}
+    function prepareFormPopup(){if(!formPopupPending)formPopupPending=import('./form-popup.mjs?v=1.11.8').then(function(m){formPopupModule=m;return m;}).catch(function(){formPopupPending=null;return null;});return formPopupPending;}
     function closePaperForm(){CS().localPaperForms?.closeZoom?.();formPopupEpoch++;if(formDialog){var dialog=formDialog;formDialog=null;dialog.noRestore=true;dialog.close();dialog.remove();}}
     async function openCatalogueFormEditor(owner,ids,fingers){
         if(owner!==state.session||!editorCanMove()||historyPreview)return;
@@ -6697,7 +6702,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         }
         if(positions.length!==selected.size||selected.size<2)return;
         let editor,picker;
-        try{[editor,picker]=await Promise.all([import('./catalogue-form-editor.mjs'),prepareChordPicker()]);}catch(_){setSaveStatus('一括編集画面を開けませんでした',true);return;}
+        try{[editor,picker]=await Promise.all([import('./catalogue-form-editor.mjs?v=1.11.8'),prepareChordPicker()]);}catch(_){setSaveStatus('一括編集画面を開けませんでした',true);return;}
         if(!C.structureOperations.isCurrent(ticket,state.session)||!editorCanMove())return;
         const entry=C.localPaperForms.catalogue(project).find(item=>item.eventId===ids[0]);
         if(!entry)return;
@@ -6802,6 +6807,24 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         event.preventDefault();event.stopPropagation();if(event.repeat)return;if(key==='c')copySelectedBar();else pasteSelectedBar(false);
     }
     function openPaperDisplay(sectionId){if(!editorCanMove())return;finishTextInputs();stopPianoAudition();var project=state.session.workingSnapshot(),version=state.session.snapshotVersion;CS().localPaperLayout.open(els.root,{project:project,sectionId:sectionId,selectedBarNumber:state.selectedBarNumber||1,createPreviewAudio:function(options){return createLayoutPreview(project,options);},getVisibility:function(){return effectivePaperVisibility(project);},getRenderOptions:function(){return paperRenderOptions(project,version);}});refreshToolbarActions();}
+    function revealTouchEditButton(cell) {
+        const edit = cell.querySelector('[data-edit-selected-bar]');
+        const main = cell.closest('#studio-main');
+        if (!edit || !main) return;
+        const bounds = main.getBoundingClientRect();
+        const transport = q('sc-transport').getBoundingClientRect();
+        const top = Math.max(0, bounds.top) + 8;
+        const bottom = Math.min(innerHeight, bounds.bottom, transport.height ? transport.top : Infinity) - 8;
+        const button = edit.getBoundingClientRect();
+        if (button.top < top || button.bottom > bottom) {
+            main.scrollTop += button.top - (top + Math.max(0, bottom - top - button.height) / 2);
+        }
+        const pane = els.preview.parentElement;
+        const visible = pane.getBoundingClientRect();
+        if (button.left < visible.left) pane.scrollLeft += button.left - visible.left;
+        else if (button.right > visible.right) pane.scrollLeft += button.right - visible.right;
+    }
+
     function onPreviewClick(event) {
         if(event.defaultPrevented)return;if(performance.now()<rangeClickUntil){rangeClickUntil=0;event.preventDefault();event.stopPropagation();return;}
         var marker=event.target.closest?.('[data-layout-section]');if(marker){event.stopPropagation();openPaperDisplay(marker.dataset.layoutSection);return;}
@@ -6813,6 +6836,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         var cell=event.target.closest?.('.sheet-bar[data-bar-number]');if(!cell||cell.classList.contains('sheet-bar--empty'))return;event.stopPropagation();
         var form=event.target.closest('.sheet-form-event');if(form&&editorCanMove()){openPaperForm(cell,form.dataset.formEvent);return;}
         if(!canReadDraft())return;var number=Number(cell.dataset.barNumber);if(!event.shiftKey&&!editorOpen&&state.selectedBarNumber===number&&selectedBarIds.length<=1){editSelectedBar();return;}closePaperForm();editorOpen=false;selectBarRange(number,event.shiftKey);cell.focus({preventScroll:true});
+        if (!event.shiftKey && window.matchMedia('(pointer:coarse) and (max-width:900px)').matches) revealTouchEditButton(cell);
     }
     function isBlankScoreSurface(target){
         // A bar owns its entire rectangle, including empty tracks and padding.
@@ -6938,7 +6962,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
             if(presentation.layout?.autoBarsPerLine){
                 presentation.layout={...presentation.layout,autoBarsPerLine:false,barsPerLine:CS().localPaperLayout.automaticColumns(els.root)};
             }
-            var module=await import('./viewer-contract.mjs?v=1.1.5'),contract=module.createStudioViewerContract({schema:CS().model.schema2});
+            var module=await import('./viewer-contract.mjs?v=1.11.8'),contract=module.createStudioViewerContract({schema:CS().model.schema2});
             var hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(project.projectId));
             var documentId='score-'+Array.from(new Uint8Array(hash),function(n){return n.toString(16).padStart(2,'0');}).join('');
             var result=await contract.codec.encode(project,{documentId:documentId,revisionId:crypto.randomUUID(),exportedAt:new Date().toISOString(),studioVersion:CS().releaseFeatures?.scoreVersion||'0.204.0-dev.1',defaultPresentation:presentation});
@@ -7146,7 +7170,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
     function bindBrowsingCard(dialog,options){
         // The file menu is available even before the playback UI has finished loading.
         if(scoreUI)scoreUI.bindOutsideDismiss(dialog,options);
-        else import('../score-ui.mjs').then(ui=>{
+        else import('../score-ui.mjs?v=1.11.8').then(ui=>{
             if(dialog.open)ui.bindOutsideDismiss(dialog,options);
         });
     }

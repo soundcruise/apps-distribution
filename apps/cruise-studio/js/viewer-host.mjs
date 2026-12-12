@@ -1,11 +1,11 @@
 import {chooseExportName,exportComplete} from '../../score-viewer/ui/export-dialogs.mjs';
-import {createStudioViewerContract} from './modules/sheet-cruise/viewer-contract.mjs?v=1.1.5';
+import {createStudioViewerContract} from './modules/sheet-cruise/viewer-contract.mjs?v=1.11.8';
 import {createViewerLibrary} from '../../score-viewer/core/library.mjs';
 import {mountViewer} from '../../score-viewer/ui/viewer.mjs?v=2.1.1';
-import {createPaperLayout} from './modules/sheet-cruise/paper-layout.mjs';
+import {createPaperLayout} from './modules/sheet-cruise/paper-layout.mjs?v=1.11.8';
 import {createViewerPlayer} from '../../score-viewer/core/audio-player.mjs';
-import {createViewerSamples} from './modules/sheet-cruise/viewer-samples.mjs';
-import {countInSupportEnabled} from './modules/score-ui.mjs';
+import {createViewerSamples} from './modules/sheet-cruise/viewer-samples.mjs?v=1.11.8';
+import {countInSupportEnabled} from './modules/score-ui.mjs?v=1.11.8';
 
 const sourcePaperWidth=794;
 

@@ -1,4 +1,4 @@
-import {BOOK_LOCAL_ORIGIN,BOOK_PRO_ORIGIN,BOOK_PRO_URL,BOOK_CHANNEL,bookEnvelope,readBookSelection,readBookCatalogue} from './book-protocol.mjs';
+import {BOOK_LOCAL_ORIGIN,BOOK_PRO_ORIGIN,BOOK_PRO_URL,BOOK_CHANNEL,bookEnvelope,readBookSelection,readBookCatalogue} from './book-protocol.mjs?v=1.11.8';
 // Navigation is explicit. No fetch, credentials, backend or shared storage.
 export function openBookPicker({window:win=window,isCurrent,onSelect,onStatus,withForms=false,catalogue=false}){
     if(win.location.origin!==BOOK_LOCAL_ORIGIN)throw Error('本棚連携は専用ローカル入口だけで利用できます');

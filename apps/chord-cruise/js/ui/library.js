@@ -558,6 +558,13 @@
         return folderManageSheet;
     }
 
+    // Rendering the library replaces the original menu button.
+    function restoreManageButton(attribute, id) {
+        var buttons = contentEl().querySelectorAll('[' + attribute + ']');
+        var button = Array.from(buttons).find(function (item) { return item.getAttribute(attribute) === id; });
+        (button || buttons[0] || document.getElementById('cc-nav-back')).focus();
+    }
+
     function setManagingFolderCard(id, active) {
         var content = contentEl();
         if (!content) return;
@@ -718,10 +725,13 @@
                     return;
                 }
                 if (action === 'edit') {
-                    closeChordManageSheet(false);
+                    closeChordManageSheet(true);
                     window.ChordCruise.ui.saveEditor.openExisting({
                         chord: chord,
-                        onSaved: function () { renderList(); }
+                        onSaved: function () {
+                            renderList();
+                            restoreManageButton('data-chord-manage-id', chordId);
+                        }
                     });
                     return;
                 }
@@ -731,6 +741,7 @@
                     if (!copied) return toast(storageErrorMessage('コードを複製できませんでした'), 'error');
                     closeChordManageSheet(false);
                     renderList();
+                    restoreManageButton('data-chord-manage-id', chordId);
                     toast(action === 'copy' ? 'コードを複製しました' : '別のフォルダにコードを複製しました');
                     return;
                 }
@@ -744,6 +755,7 @@
                             return;
                         }
                         renderList();
+                        restoreManageButton('data-chord-manage-id', chordId);
                         toast('コードを削除しました');
                     }, returnFocus, 'コードを削除');
                 }
@@ -918,6 +930,7 @@
                     }
                     closeFolderManageSheet(false);
                     renderFolders();
+                    restoreManageButton('data-folder-manage-id', id);
                     toast('フォルダ名を変更しました');
                     return;
                 }
@@ -926,6 +939,7 @@
                     if (!copied) return toast(storageErrorMessage('フォルダをコピーできませんでした'), 'error');
                     closeFolderManageSheet(false);
                     renderFolders();
+                    restoreManageButton('data-folder-manage-id', id);
                     toast('フォルダをコピーしました');
                     return;
                 }
@@ -943,6 +957,7 @@
                             return;
                         }
                         renderFolders();
+                        restoreManageButton('data-folder-manage-id', id);
                         toast(count > 0 ? 'フォルダとコードを完全に削除しました' : '空のフォルダを削除しました');
                     }, returnFocus, 'フォルダを削除');
                 }
@@ -954,6 +969,7 @@
                 if (!storage().setFolderColor(id, button.getAttribute('data-folder-color-key'))) return toast('色を変更できませんでした', 'error');
                 closeFolderManageSheet(false);
                 renderFolders();
+                restoreManageButton('data-folder-manage-id', id);
                 toast('フォルダの色を変更しました');
             });
         });

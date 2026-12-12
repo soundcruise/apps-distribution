@@ -209,8 +209,24 @@
                 </div>
             </div>
 
-            <div class="pro-access-back"><a href="javascript:history.back()">← 戻る</a></div>
+            <div class="pro-access-back"><a id="pro-access-back" href="./standard/">← 戻る</a></div>
         </section>
     </main>
+    <script>
+        document.getElementById('pro-access-back').addEventListener('click', function (event) {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if (!document.referrer) return;
+            if (history.length > 1) {
+                event.preventDefault();
+                history.back();
+                return;
+            }
+            // The analysis and library links open a separate tab. Keep the original chord in place.
+            if (new URL(document.referrer).origin === location.origin) {
+                window.close();
+                if (window.closed) event.preventDefault();
+            }
+        });
+    </script>
 </body>
 </html>

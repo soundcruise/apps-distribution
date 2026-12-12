@@ -1,4 +1,4 @@
-import {applyScoreTheme,scoreColors,defaultHighlightOpacity} from '../score-ui.mjs';
+import {applyScoreTheme,scoreColors,defaultHighlightOpacity} from '../score-ui.mjs?v=1.11.8';
 // Allowlisted local presentation values; no fonts, CSS, or URLs from saved input are executed.
 export const TEXT_FIELDS=Object.freeze({titleSize:['title','showTitle','.sheet-title','#29251f'],artistSize:['artist','showArtist','.sheet-artist','#57514b'],metaSize:['meta','showMeta','.sheet-meta','#69635c'],partSize:['part','showParts','.sheet-section-label','#29251f'],numberSize:['number','showNumbers','.sheet-bar-num','#999187'],chordSize:['chord','chords','.sheet-bar-chord','#c0392b'],strumSize:['strum','strum','.sheet-bar-strum','#804400'],lyricsSize:['lyrics','lyrics','.sheet-bar-lyrics','#1e1a16'],doremiSize:['doremi','doremi','.sheet-bar-doremi','#c93632']});
 export const FONTS=Object.freeze({default:['標準','inherit'],gothic:['ゴシック','"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif'],serif:['明朝','"Hiragino Mincho ProN","Yu Mincho",serif'],rounded:['丸ゴシック','"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif'],mono:['等幅','"SFMono-Regular",Menlo,monospace']});

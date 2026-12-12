@@ -3512,8 +3512,26 @@ body:has(.cc-folder-manage-overlay:not(.cc-folder-manage-overlay--hidden)) .cc-s
 }
 
 /* 設定画面 */
-body.cc-settings-open {
+body.cc-settings-open,
+body.cc-folder-manage-open,
+body:has(.cc-modal-overlay--confirm:not(.cc-modal-overlay--hidden)) {
     overflow: hidden;
+}
+
+/* Separate the settings scroll area from the fixed actions. */
+#cc-settings-overlay {
+    bottom: calc(60px + env(safe-area-inset-bottom));
+    box-shadow: 0 100px 0 var(--cc-surface);
+}
+#cc-settings-overlay .cc-settings-panel {
+    min-height: 100%;
+}
+#cc-app .cc-global-refresh-bar,
+#cc-settings-overlay .cc-settings-refresh-bar {
+    opacity: 1;
+}
+#cc-folder-create-row {
+    scroll-margin-block: 64px;
 }
 
 .cc-settings-overlay {
@@ -3733,14 +3751,23 @@ body.cc-settings-open {
     color: var(--cc-danger-text);
 }
 
+.cc-settings-overlay:has(.cc-settings-reset-confirm[open]) { overflow: hidden; }
+.cc-settings-reset-confirm::backdrop { background: rgba(0, 0, 0, 0.55); }
 .cc-settings-reset-confirm {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(420px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    color: var(--cc-text);
     display: flex;
     flex-direction: column;
     gap: 8px;
     padding: 13px;
     border: 1px solid rgba(var(--cc-accent-rgb), 0.32);
     border-radius: 12px;
-    background: rgba(var(--cc-well-rgb), 0.24);
+    background: var(--cc-surface);
 }
 
 .cc-settings-reset-confirm[hidden] {

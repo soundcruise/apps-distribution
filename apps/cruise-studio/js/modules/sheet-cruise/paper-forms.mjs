@@ -1,6 +1,6 @@
-import {bindOutsideDismiss} from '../score-ui.mjs';
-import {diagramFrets} from './form-range.mjs';
-import {boundSnapshot,diagramBarres} from './form-cycle.mjs';
+import {bindOutsideDismiss} from '../score-ui.mjs?v=1.11.8';
+import {diagramFrets} from './form-range.mjs?v=1.11.8';
+import {boundSnapshot,diagramBarres} from './form-cycle.mjs?v=1.11.8';
 // Read-only registered forms, rendered with the owner's static SVG (no title/UI).
 export function registeredPaperForms(project){
     const materials=new Map(project.materials.forms.map(m=>[m.id,m])),bindings=new Map(project.performance.formBindings.map(b=>[b.chordEventId,b]));

@@ -1,5 +1,5 @@
-import {diagramBarres} from './form-cycle.mjs';
-import {diagramFrets} from './form-range.mjs';
+import {diagramBarres} from './form-cycle.mjs?v=1.11.8';
+import {diagramFrets} from './form-range.mjs?v=1.11.8';
 // Form-only drawing: code names belong to the caller, so paper may reuse this without a title.
 // One adapter for the original owner renderer; gestures never write outside Session.
 export function formDiagramOptions(snapshot,chord,explore,{monochrome=false,mode='finger',onSlotTap,onEmptySlotTap,...options}={}){

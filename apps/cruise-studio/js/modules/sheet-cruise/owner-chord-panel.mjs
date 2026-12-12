@@ -1,15 +1,15 @@
-import {addFormRangeControls} from './form-range-controls.mjs';
-import {createBookForm,openBookSave,localBookPage} from './book-save.mjs';
-import {rangeForForm} from './form-range.mjs';
-import {cycleFormNote,boundSnapshot} from './form-cycle.mjs';
-import {singleChordPlan} from './chord-audition.mjs';
-import {readBookSource,bookSourceCurrent} from './book-source.mjs';
-import {openBookPicker} from './book-bridge.mjs';
-import {parseChordNames,MAX_BYTES} from './chord-name-transfer.mjs';
-import {parseChordForms,FORM_FORMAT} from './chord-form-transfer.mjs';
-import {ownerQuality,extendedQuality} from '../chord/form-snapshot.mjs?v=0.88.1';
-import {formMessage} from '../chord/form-panel.mjs?v=0.88.1';
-import {drawChordForm,formDiagramOptions,wireMutedStrings} from './chord-form-diagram.mjs';
+import {addFormRangeControls} from './form-range-controls.mjs?v=1.11.8';
+import {createBookForm,openBookSave,localBookPage} from './book-save.mjs?v=1.11.8';
+import {rangeForForm} from './form-range.mjs?v=1.11.8';
+import {cycleFormNote,boundSnapshot} from './form-cycle.mjs?v=1.11.8';
+import {singleChordPlan} from './chord-audition.mjs?v=1.11.8';
+import {readBookSource,bookSourceCurrent} from './book-source.mjs?v=1.11.8';
+import {openBookPicker} from './book-bridge.mjs?v=1.11.8';
+import {parseChordNames,MAX_BYTES} from './chord-name-transfer.mjs?v=1.11.8';
+import {parseChordForms,FORM_FORMAT} from './chord-form-transfer.mjs?v=1.11.8';
+import {ownerQuality,extendedQuality} from '../chord/form-snapshot.mjs?v=1.11.8';
+import {formMessage} from '../chord/form-panel.mjs?v=1.11.8';
+import {drawChordForm,formDiagramOptions,wireMutedStrings} from './chord-form-diagram.mjs?v=1.11.8';
 
 // Exact owner UI in a shadow tree; the local host injects the generated source.
 // Its settings are memory-only. It cannot reach native Chord/Studio storage.

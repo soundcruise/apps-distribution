@@ -1,4 +1,4 @@
-import {validateChordNames,MAX_BYTES} from './chord-name-transfer.mjs';
+import {validateChordNames,MAX_BYTES} from './chord-name-transfer.mjs?v=1.11.8';
 export const FORM_FORMAT='sound-cruise/chord-forms';
 const formBad=()=>{throw Error('フォームJSONの形式・弦・フレット・楽器条件を確認してください');};
 function formRecord(x,keys){if(!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>!keys.includes(k)))formBad();}
