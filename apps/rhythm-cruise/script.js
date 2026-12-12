@@ -18,7 +18,7 @@
    ※ マイク入力・本格的なストローク音検出は未実装（タップで体験確認）
 ═══════════════════════════════════════════════════════════ */
 
-const RHYTHM_CRUISE_VERSION = document.documentElement.dataset.appVersion || '1.24.3';
+const RHYTHM_CRUISE_VERSION = document.documentElement.dataset.appVersion || '1.24.4';
 function notifyRhythmSyncSave() {
     window.SoundCruiseMultiAppSync?.notifyLocalSave?.('rhythm');
 }
@@ -10891,6 +10891,8 @@ function stop() {
    譜面/progressが一気に進むのを防ぐ。自動再開はしない（戻ってきたらユーザーが再度「開始」を押す）。
    判定・再生エンジンには手を入れず、既存の stop() をそのまま使う。 */
 function stopForPageHidden() {
+    // マイク許可待ちも無効化し、復帰後に届く古い応答で入力を再開しない。
+    micStartGeneration++;
     stopPreviewRhythm(); // 譜面プレビューのリズム確認音は state.running に関係なく止める（v0.9.135）
     if (hpAd.active) stopHpAutoDetect();
     // 補正テスト/BT補正中に画面が非表示/離脱したら、退避してあるユーザー設定(mic.threshold等)を必ず復元する。
@@ -26906,7 +26908,7 @@ async function copyCalibrationDevelopmentLog() {
     }
 }
 async function startMic() {
-    if (mic.on) return;
+    if (mic.on || document.hidden) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         if (els.micState) els.micState.textContent = '非対応';
         if (els.micCard) els.micCard.classList.add('mic-error');
@@ -26924,13 +26926,15 @@ async function startMic() {
             mic.dialogShown = (st.state !== 'granted'); // 既にgrantedならダイアログは出ない
         }
     } catch (_) { /* 未対応ブラウザは「出る」とみなす */ }
+    if (myGen !== micStartGeneration || document.hidden) return;
+    let stream;
     try {
         ensureAudio();
-        const stream = await navigator.mediaDevices.getUserMedia({
+        stream = await navigator.mediaDevices.getUserMedia({
             audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
         });
         // 取得完了までに停止/モード切替/再起動された場合は、この stream を破棄して mic.on にしない（v0.9.140）。
-        if (myGen !== micStartGeneration) {
+        if (myGen !== micStartGeneration || document.hidden) {
             try { stream.getTracks().forEach((t) => t.stop()); } catch (_) { /* noop */ }
             return;
         }
@@ -26955,6 +26959,9 @@ async function startMic() {
         updateTestMicState();
         micLoop();
     } catch (e) {
+        if (myGen !== micStartGeneration) return;
+        // 入力ノードの初期化中に失敗した場合も取得済みのトラックを解放する。
+        if (stream) stopMic();
         mic.on = false;
         updateMicUI();
         if (els.micState) els.micState.textContent = '許可なし'; // updateMicUI後に上書き（OFFに戻されないように）
