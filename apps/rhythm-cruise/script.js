@@ -18,7 +18,7 @@
    ※ マイク入力・本格的なストローク音検出は未実装（タップで体験確認）
 ═══════════════════════════════════════════════════════════ */
 
-const RHYTHM_CRUISE_VERSION = document.documentElement.dataset.appVersion || '1.24.0';
+const RHYTHM_CRUISE_VERSION = document.documentElement.dataset.appVersion || '1.24.3';
 function notifyRhythmSyncSave() {
     window.SoundCruiseMultiAppSync?.notifyLocalSave?.('rhythm');
 }
@@ -12624,11 +12624,15 @@ function saveStageClickSettings() {
         // A field this device did not change keeps the stored (possibly Cloud Synced) value.
         ['range', 'beats', 'offbeat'].forEach((key) => {
             out[key] = rhythmSyncedPick(memory[key], base[key], stored[key]);
-            if (!rhythmSyncedSame(memory[key], base[key])) rhythmClickBase = { ...(rhythmClickBase || {}), [key]: memory[key] };
         });
         localStorage.setItem(CLICK_SETTINGS_KEY, JSON.stringify(out));
-        notifyRhythmSyncSave();
-    } catch (_) { /* 保存失敗は無視 */ }
+        rhythmClickBase = memory;
+    } catch (_) {
+        window.showCruiseStorageFailure(saveStageClickSettings);
+        return false;
+    }
+    notifyRhythmSyncSave();
+    return true;
 }
 function setStageClickRange(mode) {
     state.rcClickMode = STAGE_CLICK_RANGES.includes(mode) ? mode : 'always';
@@ -24021,7 +24025,6 @@ function rhythmSyncedMainForSave() {
     const out = {};
     RHYTHM_SYNCED_MAIN_KEYS.forEach((key) => {
         out[key] = rhythmSyncedPick(memory[key], rhythmSyncedMainBase[key], stored[key]);
-        if (!rhythmSyncedSame(memory[key], rhythmSyncedMainBase[key])) rhythmSyncedMainBase[key] = rhythmSyncClone(memory[key]);
     });
     return out;
 }
@@ -24102,8 +24105,14 @@ function saveSettings() {
             micPresetBuiltin: state.micPresetBuiltin,
             micPresetBaseline: state.micPresetBaseline,
         }, rhythmSyncedMainForSave())));
-        notifyRhythmSyncSave();
-    } catch (_) { /* プライベートモード等では無視 */ }
+        // Update the comparison base only after the write has succeeded.
+        rememberRhythmSyncedMainBase();
+    } catch (_) {
+        window.showCruiseStorageFailure(saveSettings);
+        return false;
+    }
+    notifyRhythmSyncSave();
+    return true;
 }
 
 /* 現在値をスライダー・数値表示・しきい値ラインへ反映 */

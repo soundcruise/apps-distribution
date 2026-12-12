@@ -6180,3 +6180,13 @@ body:has(#app > .fret-info-home-slot) #in-game-refresh-bar {
     flex-shrink: 0;
     margin: 0 max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 0;
 }
+
+/* Let enlarged labels wrap inside their own tab. Leave the fixed actions clear. */
+.settings-tabs .settings-tab-btn {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+body:has(#app > .settings-screen) {
+    align-items: flex-start;
+}

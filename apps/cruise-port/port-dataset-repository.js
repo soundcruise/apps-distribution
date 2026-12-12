@@ -249,8 +249,16 @@ export class PortDatasetRepository {
                     assertOperation();
                     this.storage.setItem(PORT_DATASET_META, JSON.stringify(meta));
                 } catch (failure) {
-                    for (const key of changed) { try { this.writeRaw(key, before.values[key]); } catch { rollback = 'failed'; } }
-                    if (rollback === 'succeeded') { try { this.writeRaw(PORT_DATASET_META, metaBefore); } catch { rollback = 'failed'; } }
+                    // A quota error can leave the original value intact. Writing it again
+                    // may fail too, stranding an otherwise unchanged dataset in recovery.
+                    const restore = (key, previous) => {
+                        try {
+                            if (this.storage.getItem(key) !== previous) this.writeRaw(key, previous);
+                            if (this.storage.getItem(key) !== previous) rollback = 'failed';
+                        } catch { rollback = 'failed'; }
+                    };
+                    for (const key of changed) restore(key, before.values[key]);
+                    if (rollback === 'succeeded') restore(PORT_DATASET_META, metaBefore);
                     if (rollback === 'failed') this.degraded = true;
                     return { ok: false, status: rollback === 'failed' ? 'recovery-required' : 'rolled-back', reason: failure.code || 'write-failed', rollback, ...(operationId === undefined ? {} : { operationId }) };
                 }

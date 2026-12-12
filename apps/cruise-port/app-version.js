@@ -1,5 +1,5 @@
-export const PORT_STANDARD_VERSION = '2.1.2';
-export const PORT_PRO_VERSION = '2.1.3';
+export const PORT_STANDARD_VERSION = '2.1.15';
+export const PORT_PRO_VERSION = '2.1.15';
 export const CRUISE_PORT_APP_VERSION = globalThis.document?.documentElement?.dataset?.portEdition === 'standard'
     ? PORT_STANDARD_VERSION : PORT_PRO_VERSION;
 

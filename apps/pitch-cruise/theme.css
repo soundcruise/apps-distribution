@@ -867,3 +867,9 @@ body.test-mode-enabled .stage-clear-mark {
     color: #ffffff;
     font-weight: 700;
 }
+
+/* Keep the scrolling settings card above the persistent page actions. */
+body:has(#settings-modal:not(.hidden)) #settings-modal {
+    height: calc(100dvh - 60px - env(safe-area-inset-bottom));
+    box-shadow: 0 100px 0 rgba(0, 0, 0, .94);
+}

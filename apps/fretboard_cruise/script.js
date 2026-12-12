@@ -6,7 +6,7 @@
  * Third-party licenses and legally permitted uses remain unaffected.
  * See ../../LICENSE and ../../SECURITY-AND-AI-POLICY.md (repository-relative).
  */
-const FRETBOARD_CRUISE_APP_VERSION = document.documentElement.dataset.appVersion || '2.28.1';
+const FRETBOARD_CRUISE_APP_VERSION = document.documentElement.dataset.appVersion || '2.28.3';
 window.FRETBOARD_CRUISE_APP_VERSION = FRETBOARD_CRUISE_APP_VERSION;
 function notifyFretboardSyncSave() {
     window.SoundCruiseMultiAppSync?.notifyLocalSave?.('fretboard');
@@ -1876,9 +1876,15 @@ function getStateForPersistence() {
     return persistent;
 }
 
-function saveState() {
-    localStorage.setItem('fretboard_cruise_state', JSON.stringify(getStateForPersistence()));
+function saveState(retry = () => saveState()) {
+    try {
+        localStorage.setItem('fretboard_cruise_state', JSON.stringify(getStateForPersistence()));
+    } catch (error) {
+        window.showCruiseStorageFailure(retry);
+        return false;
+    }
     notifyFretboardSyncSave();
+    return true;
 }
 
 function refreshFretboardStateAfterSync() {
@@ -6061,6 +6067,9 @@ function renderApp() {
     } else if (state.course === 'visualize') {
         renderVisualize(app);
     } else if (state.course === 'settings') {
+        // End the scrolling viewport above the fixed report/reload actions.
+        app.style.maxHeight = 'calc(100dvh - 60px - env(safe-area-inset-bottom))';
+        app.style.paddingBottom = '20px';
         renderSettings(app);
     } else if (state.course === 'troubleshooting') {
         renderTroubleshooting(app);
@@ -14360,8 +14369,11 @@ function renderSettings(app) {
         applyFretboardTheme(state.settings.theme);
         state.course = targetCourse;
         // 設定画面から戻ってきた場合、一時停止状態（isCruisePlaying = false）を保持
+        if (!saveState(() => closeSettings(shouldSave, targetCourse))) {
+            state.course = 'settings';
+            return;
+        }
         settingsReturnCourse = null;
-        saveState();
         renderApp();
     };
 

@@ -8856,3 +8856,15 @@ body[data-rc-theme="clean-pro"] #tap-area .tap-unify {
 .rc-theme-card .stage-set-row {
     flex-wrap: wrap;
 }
+
+#screen-settings .settings-tab {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+/* The microphone walkthrough owns window scrolling while its steps are active. */
+.app-container:has(> #screen-settings:not(.hidden, .is-steps-scrollable)) {
+    max-height: calc(100dvh - 60px - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    scroll-padding-top: 64px;
+}

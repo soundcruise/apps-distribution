@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-app-edition="Pro" data-app-version="1.25.2" data-sync-app-id="rhythm">
+<html lang="ja" data-app-edition="Pro" data-app-version="1.25.4" data-sync-app-id="rhythm">
 
 <head>
     <meta charset="UTF-8">
@@ -29,7 +29,7 @@
     </script>
 
     <!-- shared/ には依存せず theme.css 1枚で構成 -->
-    <link rel="stylesheet" href="../theme.css?v=1.23.4">
+    <link rel="stylesheet" href="../theme.css?v=1.24.2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&display=swap" rel="stylesheet">
@@ -1381,7 +1381,7 @@ body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
         <div id="in-game-refresh-bar" class="in-game-refresh-bar" aria-label="バージョンとページの再読み込み">
 
             <span class="cruise-footer-actions">
-                <a class="cruise-report-link report-link" href="./report-1.25.2.html" target="_blank" rel="noopener">不具合を報告</a>
+                <a class="cruise-report-link report-link" href="./report-1.25.4.html" target="_blank" rel="noopener">不具合を報告</a>
                 <span class="cruise-version-refresh">
                     <span id="app-version-display" class="app-version-display"></span>
                     <button type="button" class="btn-refresh js-reload-app">ページを更新</button>
@@ -1587,7 +1587,8 @@ body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
         </div>
     </div>
 
-    <script src="../script.js?v=1.25.2"></script>
+    <script src="../../shared/storage-retry.js?v=1"></script>
+    <script src="../script.js?v=1.25.4"></script>
 </body>
 
 </html>

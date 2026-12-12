@@ -1,5 +1,5 @@
-import { getCapabilities } from './cruise-port-capabilities.js?v=1.30.5';
-import { loadPracticeMenus } from './practice-menu-store.js?v=2.1.0';
+import { getCapabilities } from './cruise-port-capabilities.js?v=2.1.15';
+import { loadPracticeMenus } from './practice-menu-store.js?v=2.1.15';
 
 export function canCreatePractice(items, capabilities = getCapabilities()) {
     return items.length < capabilities.practiceMenuCreateLimit;

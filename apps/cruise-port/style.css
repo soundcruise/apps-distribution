@@ -7150,6 +7150,7 @@ body.metronome-preset-open {
 
 /* Charcoal text steps: Dark's translucent gold / dim ink sink on the lifted ground, so the same
    hues are drawn opaque (or one step brighter) to keep at least Dark's legibility. */
+:root[data-theme="charcoal"] .news-entry { color: var(--port-accent-text); }
 :root[data-theme="charcoal"] :is(.practice-card-count, .practice-arrow, .my-app-external-mark) { color: var(--port-gold-bright); }
 :root[data-theme="charcoal"] .port-refresh-btn { color: #f3e6c2; }
 :root[data-theme="charcoal"] :is(.practice-card-memo, .practice-calendar-weekdays span, .tempo-slider-limits) { color: rgb(var(--port-dim-rgb)); }
@@ -7260,7 +7261,7 @@ body.metronome-preset-open {
 }
 :root:is([data-theme="gray"], [data-theme="light"]) .tuner-strings button.is-active :is(strong, span) { color: var(--port-tuner-in-tune); }
 
-.news-hot{display:inline-flex;align-items:center;align-self:flex-end;flex:none;white-space:nowrap;gap:4px;font-size:12px;font-weight:500;color:var(--accent,#d8bc76);border:1px solid color-mix(in srgb,var(--accent,#d8bc76) 45%,transparent);border-radius:5px;padding:1px 6px;line-height:1.5}
+.news-hot{display:inline-flex;align-items:center;align-self:flex-end;flex:none;white-space:nowrap;gap:4px;font-size:12px;font-weight:500;color:var(--port-accent-text);border:1px solid color-mix(in srgb,var(--port-accent-text) 45%,transparent);border-radius:5px;padding:1px 6px;line-height:1.5}
 
 /* Tuner help stays inside Input Settings; no persistent diagnostics or audio. */
 .diagnostic-actions { display: flex; flex-wrap: wrap; gap: 10px; }

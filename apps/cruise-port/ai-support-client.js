@@ -1,4 +1,4 @@
-import { getCapabilities } from './cruise-port-capabilities.js?v=1.30.5';
+import { getCapabilities } from './cruise-port-capabilities.js?v=2.1.15';
 
 // Cruise Port side of AI support (Cloud Sync UX 2.0 AI1-C). No DOM here.
 //

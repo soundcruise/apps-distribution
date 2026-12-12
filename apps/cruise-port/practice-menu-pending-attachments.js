@@ -2,7 +2,7 @@ import {
     PRACTICE_ATTACHMENT_LIMITS,
     isSafePracticeImagePreview,
     isSupportedPracticeAttachmentMime
-} from './practice-menu-attachment-store.js?v=1.30.5';
+} from './practice-menu-attachment-store.js?v=2.1.15';
 
 function createPendingAttachmentId() {
     return globalThis.crypto?.randomUUID

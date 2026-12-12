@@ -164,7 +164,8 @@ function normalizeApp(app, membership, appEnvironments = [], accountDeleting = f
         name: app.name,
         status: status.key,
         statusLabel: status.label,
-        action: status.action,
+        action: status.key === 'detached' && membership?.state === 'active' && membership.dataset?.state === 'ready'
+            ? 'reconnect' : status.action,
         recordCount: safeCount(membership?.dataset?.recordCount),
         attentionCount: safeCount(membership?.attentionConflictCount) || 0,
         schemaVersion: safeCount(membership?.dataset?.schemaVersion),

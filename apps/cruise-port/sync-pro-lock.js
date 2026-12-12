@@ -1,4 +1,4 @@
-import { getCapabilities } from './cruise-port-capabilities.js?v=1.30.5';
+import { getCapabilities } from './cruise-port-capabilities.js?v=2.1.15';
 
 export const SYNC_OPERATION_SELECTOR = [
     '#port-sync-activate', '#sync-center-port-connect-open', '#sync-center-port-connect-confirm',

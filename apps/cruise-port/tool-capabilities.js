@@ -1,5 +1,5 @@
-import { getCapabilities } from './cruise-port-capabilities.js?v=1.30.5';
-import { METRONOME_DEFAULTS } from './metronome-store.js?v=1.30.5';
+import { getCapabilities } from './cruise-port-capabilities.js?v=2.1.15';
+import { METRONOME_DEFAULTS } from './metronome-store.js?v=2.1.15';
 import { createProPrompt } from './pro-prompt.js?v=1.23.1';
 
 const prompts = new WeakMap();

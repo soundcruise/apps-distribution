@@ -1,7 +1,7 @@
 import { portSyncStatusDetail, PORT_SYNC_STATUS_PRESENTATIONS } from './port-sync-status.js?v=1.25.1';
-import { getCapabilities } from './cruise-port-capabilities.js?v=1.30.5';
+import { getCapabilities } from './cruise-port-capabilities.js?v=2.1.15';
 import { CRUISE_APP_ICONS, resolveCruiseAppHref } from './cruise-app-links.js?v=2.1.0';
-import { SYNC_CENTER_APPS, appSyncStatusPresentation, ACCOUNT_RESTART_FAILURE_CODES } from './sync-center-controller.js?v=1.33.0';
+import { SYNC_CENTER_APPS, appSyncStatusPresentation, ACCOUNT_RESTART_FAILURE_CODES } from './sync-center-controller.js?v=2.1.14';
 import { SYNC_DETAIL_COPY, appHasSyncDetail, canOpenReportedApp, describeAppSyncDetail } from './sync-center-device-detail.js?v=1.37.1';
 import { describeSyncTargetNames } from './sync-target-name.js?v=0.66.0';
 import { openSyncTargetRenameDialog, renameTargetFromDataset } from './sync-target-rename.js?v=0.66.0';
@@ -39,13 +39,18 @@ export function syncTargetsTabLabel(count) {
     return `同期先${Number.isSafeInteger(count) && count >= 0 ? count : 0}件`;
 }
 
+function setTargetsTabExpanded(button, expanded) {
+    button.setAttribute('aria-expanded', String(expanded));
+    button.setAttribute('aria-label', `${button.dataset.syncTargetGroupName}の${button.textContent}を${expanded ? '閉じる' : '表示'}`);
+}
+
 function createSyncTargetsTab({ name, count, listId = null, panelId = null, disabled = false }) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `${panelId ? 'sync-center-app-info-toggle' : 'sync-center-environment-count'} sync-center-targets-tab`;
     button.textContent = syncTargetsTabLabel(count);
-    button.setAttribute('aria-label', `${name}の${syncTargetsTabLabel(count)}を表示`);
-    button.setAttribute('aria-expanded', 'false');
+    button.dataset.syncTargetGroupName = name;
+    setTargetsTabExpanded(button, false);
     if (panelId) button.setAttribute('aria-controls', panelId);
     if (listId) {
         button.dataset.syncEnvironmentToggle = listId;
@@ -187,13 +192,23 @@ export function markAppRowsChecking(root) {
         chip.textContent = '確認中…';
     });
     list.querySelectorAll?.('.sync-center-app-action').forEach((action) => {
+        // Refresh replaces these rows. Do not act on the previous snapshot while it is pending.
+        if (action.tagName.toLowerCase() === 'a') action.removeAttribute('href');
+        else action.disabled = true;
+        action.setAttribute('aria-disabled', 'true');
         if (action.dataset?.syncAriaBase) action.setAttribute('aria-label', `${action.dataset.syncAriaBase}（確認中…）`);
     });
     list.querySelectorAll?.('.sync-center-app-info-toggle').forEach((toggle) => {
         toggle.disabled = true;
-        toggle.setAttribute('aria-expanded', 'false');
+        setTargetsTabExpanded(toggle, false);
     });
     list.querySelectorAll?.('.sync-center-app-info').forEach((panel) => { panel.hidden = true; });
+}
+
+function showTargetDetails(panel, toggle, expanded) {
+    panel.hidden = !expanded;
+    setTargetsTabExpanded(toggle, expanded);
+    if (expanded) panel.querySelector?.('[data-single-attention-target]')?.focus();
 }
 
 export function renderAppRows(root, presentation, edition, orchestrationEnabled, onAppAction = null,
@@ -235,8 +250,7 @@ export function renderAppRows(root, presentation, edition, orchestrationEnabled,
                 count: appTargetCount(app, presentation.devicesState), panelId: infoPanel.id });
             toggle.addEventListener('click', (event) => {
                 event.stopPropagation();
-                infoPanel.hidden = !infoPanel.hidden;
-                toggle.setAttribute('aria-expanded', String(!infoPanel.hidden));
+                showTargetDetails(infoPanel, toggle, infoPanel.hidden);
             });
             detail.append(toggle);
         }
@@ -246,15 +260,23 @@ export function renderAppRows(root, presentation, edition, orchestrationEnabled,
         const needsInitialConnection = ['unset', 'prepared', 'detached'].includes(app.status);
         const accountReady = presentation.accountState === 'active';
         if (needsInitialConnection) {
-            const action = document.createElement(accountReady && !orchestrationEnabled ? 'a' : 'button');
+            const openDirectly = accountReady && !orchestrationEnabled && !app.deleteGrace;
+            const action = document.createElement(openDirectly ? 'a' : 'button');
             action.className = 'sync-center-app-action';
-            if (accountReady && !orchestrationEnabled) action.href = resolveCruiseAppHref(app.id, edition);
+            if (openDirectly) action.href = resolveCruiseAppHref(app.id, edition);
             else if (accountReady) {
                 action.type = 'button';action.dataset.syncAppAction = app.id;
                 action.addEventListener('click', event => {event.stopPropagation();void onAppAction?.(action);});
             }
-            if (app.deleteGrace) {action.dataset.syncAppDeleteGrace='true';action.dataset.syncAppName=app.name;}
-            action.textContent = accountReady ? '同期コード' : '先にアカウントを作成または接続してください';
+            if (app.deleteGrace) {
+                action.dataset.syncAppDeleteGrace = 'true';
+                action.dataset.syncAppName = app.name;
+                action.disabled = !orchestrationEnabled;
+            }
+            action.textContent = !accountReady ? '先にアカウントを作成または接続してください'
+                : app.deleteGrace ? '削除を取り消して再接続'
+                : openDirectly ? 'アプリを開く'
+                : app.action === 'reconnect' ? '再接続してアプリを開く' : '同期コード';
             action.dataset.syncAriaBase = `${app.name}で${action.textContent}`;
             action.setAttribute('aria-label', `${action.dataset.syncAriaBase}（${visibleStatus}）`);
             if (!accountReady) {action.disabled=true;action.setAttribute('aria-disabled','true');}
@@ -271,7 +293,7 @@ export function renderAppRows(root, presentation, edition, orchestrationEnabled,
             review.addEventListener('click',()=>{
                 if (recheck) void onRecheck?.();
                 else if (openApp) void onResolveApp?.(app);
-                else { infoPanel.hidden=false;targetsToggle.setAttribute('aria-expanded','true'); }
+                else showTargetDetails(infoPanel, targetsToggle, true);
             });actions.append(review);
         }
         row.append(image, copy, actions);
@@ -312,6 +334,8 @@ function createEnvironmentDetails({ entry, portEnvironments, targetManagementEna
         details.hidden = true;
         const targetNames = describeSyncTargetNames(entry.environments);
         const reports = entry.id === 'port' ? [] : describeAppSyncDetail(entry).targets || [];
+        const problemReports = reports.filter(report => report.state === 'attention' || report.state === 'error');
+        const singleProblem = problemReports.length === 1 ? problemReports[0] : null;
         const environmentRows = entry.environments.map((environment, index) => {
             const naming = targetNames[index];
             const item = document.createElement('li');
@@ -332,6 +356,10 @@ function createEnvironmentDetails({ entry, portEnvironments, targetManagementEna
             metadata.textContent = `最終利用 ${lastSeen}`;
             copy.append(metadata);
             const report = reports.find((target) => target.id === environment.id);
+            if (report && report === singleProblem) {
+                item.tabIndex = -1;
+                item.dataset.singleAttentionTarget = '';
+            }
             if (report) {
                 appendText(copy, 'small', 'sync-center-app-info-state', report.stateText);
                 if (report.countText) appendText(copy, 'small', 'sync-center-app-info-state', report.countText);
@@ -341,17 +369,19 @@ function createEnvironmentDetails({ entry, portEnvironments, targetManagementEna
             }
             item.append(copy);
             if (environment.id && targetManagementEnabled) {
+                const actionName = naming.displayName && !naming.identifiable
+                    ? `${naming.name}（同期先 ${naming.shortId}）` : naming.name;
                 const rename = createRenameButton({ kind: entry.id === 'port' ? 'account' : 'app', id: environment.id,
                     appId: entry.id === 'port' ? null : entry.id, context: entry.name,
                     userLabel: naming.userLabel, registeredLabel: naming.registeredLabel,
-                    shortId: naming.shortId, name: naming.name });
+                    shortId: naming.shortId, name: actionName });
                 rename.dataset.syncTargetSurface = listId;
                 item.append(rename);
                 const revoke = document.createElement('button');
                 revoke.type = 'button';
                 revoke.className = 'action-button secondary-action';
                 revoke.textContent = '解除';
-                revoke.setAttribute('aria-label', `${naming.name}を解除`);
+                revoke.setAttribute('aria-label', `${actionName}を解除`);
                 // The detach confirmation names exactly this target to prevent removing the wrong one.
                 revoke.dataset.syncTargetLabel = describeTargetForConfirm(naming, entry.name);
                 revoke.dataset.syncEnvironmentCurrent = environment.isCurrent ? 'true' : 'false';
@@ -633,7 +663,7 @@ function confirmDeleteCancellation(root, appName) {
         const confirm = document.createElement('button');
         confirm.type = 'button';
         confirm.className = 'action-button primary-action';
-        confirm.textContent = '削除を取り消して同期コードを表示';
+        confirm.textContent = '削除を取り消してアプリを開く';
         const cancel = document.createElement('button');
         cancel.type = 'button';
         cancel.className = 'action-button secondary-action';
@@ -738,11 +768,13 @@ function bindSectionHelp(root) {
     root?.querySelectorAll?.('[data-sync-section-help-toggle]').forEach((button) => {
         if (button.dataset.syncSectionHelpBound === 'true') return;
         button.dataset.syncSectionHelpBound = 'true';
+        const showLabel = button.getAttribute('aria-label');
         button.addEventListener('click', () => {
             const help = root.querySelector(`#${button.dataset.syncSectionHelpToggle}`);
             if (!help) return;
             help.hidden = !help.hidden;
             button.setAttribute('aria-expanded', String(!help.hidden));
+            button.setAttribute('aria-label', help.hidden ? showLabel : showLabel.replace(/を表示$/, 'を閉じる'));
         });
     });
 }
@@ -1071,7 +1103,9 @@ export function bindSyncCenterActions(root, {
         catch (_) {
             button.disabled = false;
             if (deleting) await refresh();
-            setText(root, '#sync-center-action-status', '同期コードを表示できませんでした。同期状態を確認してください。');
+            setText(root, '#sync-center-action-status', deleting
+                ? '再接続を完了できませんでした。対象アプリの同期状態を確認してください。'
+                : '接続を開始できませんでした。同期状態を確認してください。');
         }
     };
     root?.addEventListener?.('click', async (event) => {
@@ -1081,9 +1115,7 @@ export function bindSyncCenterActions(root, {
             const details = root.querySelector(`[data-sync-environment-details="${environmentId}"]`);
             if (details) {
                 details.hidden = !details.hidden;
-                environmentToggle.setAttribute('aria-expanded', String(!details.hidden));
-                const count = details.children.length;
-                environmentToggle.textContent = syncTargetsTabLabel(count);
+                setTargetsTabExpanded(environmentToggle, !details.hidden);
             }
             return;
         }

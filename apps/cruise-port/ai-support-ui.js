@@ -1,4 +1,4 @@
-import { AI_SUPPORT_COPY, AI_SUPPORT_LIMITS, charCount, containsSensitive } from './ai-support-client.js?v=1.30.5';
+import { AI_SUPPORT_COPY, AI_SUPPORT_LIMITS, charCount, containsSensitive } from './ai-support-client.js?v=2.1.15';
 
 // The 「AIに相談」 panel inside Sync Center's support section (AI1-C). It lives outside the rows
 // that Sync Center re-renders, so a conversation survives a status refresh but not a page reload:
@@ -130,7 +130,8 @@ export function createAiSupportPanel({
   form.append(label, codesWarning, input, actions);
 
   const footer = node('p', 'sync-center-ai-footer');
-  const mail = node('a', 'sync-center-ai-mail', AI_PANEL_COPY.footerLink);
+  const footerLabel = mailHref && !/^mailto:/i.test(mailHref) ? '不具合を報告' : AI_PANEL_COPY.footerLink;
+  const mail = node('a', 'sync-center-ai-mail', footerLabel);
   if (mailHref) mail.href = mailHref;
   footer.append(AI_PANEL_COPY.footerLead, mail, AI_PANEL_COPY.footerTail);
 
