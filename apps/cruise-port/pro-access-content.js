@@ -14,7 +14,8 @@ export const PRO_VALUES = Object.freeze([
 export function proAccessMarkup() {
     return `<section class="pro-access-panel" aria-labelledby="pro-access-title">
         <h1 id="pro-access-title" tabindex="-1">Pro版の入手方法</h1>
-        <p class="pro-access-intro">Cruise Port Proは、YouTubeメンバーシップ「フォルテ」の特典としてご利用いただけます。</p>
+        <a class="pro-access-member" style="display:inline-block;color:inherit;font-size:.85rem;text-underline-offset:3px;margin-bottom:12px" href="${MEMBER_POST_URL}" target="_blank" rel="noopener noreferrer">すでにメンバーの方はこちら</a>
+        <p class="pro-access-intro">Cruise Port Proは、YouTubeのチャンネルメンバーシップの対象プランで利用できます。</p>
         <section class="pro-access-features" aria-labelledby="pro-access-value-title">
             <h2 id="pro-access-value-title">Proでできること</h2>
             <ul>${PRO_VALUES.map(text => `<li>${text}</li>`).join('')}</ul>
@@ -22,13 +23,13 @@ export function proAccessMarkup() {
         </section>
         <ol class="pro-access-steps">
             <li class="pro-access-step"><span class="pro-access-step-number" aria-hidden="true">1</span><div class="pro-access-step-content">
-                <h2 class="pro-access-step-title">メンバーシップ「フォルテ」への登録</h2>
-                <p class="pro-access-step-note">登録条件と料金はYouTubeの画面でご確認ください。</p>
+                <h2 class="pro-access-step-title">YouTubeのチャンネルメンバーシップに登録</h2>
+                <p class="pro-access-step-note">登録ページで、Pro版が特典に含まれるプランを選びます。</p>
                 <a class="pro-access-step-link" href="${MEMBERSHIP_URL}" target="_blank" rel="noopener noreferrer">登録ページへ<span class="pro-access-sr">（新しいタブ）</span></a>
             </div></li>
             <li class="pro-access-step"><span class="pro-access-step-number" aria-hidden="true">2</span><div class="pro-access-step-content">
-                <h2 class="pro-access-step-title">メンバー限定投稿を確認</h2>
-                <p class="pro-access-step-note">Pro版の案内と、ログイン用の4桁のパスワードをご確認ください。</p>
+                <h2 class="pro-access-step-title">会員限定投稿を確認</h2>
+                <p class="pro-access-step-note">投稿に記載されたPro版の案内とパスワードを確認します。</p>
                 <a class="pro-access-step-link" href="${MEMBER_POST_URL}" target="_blank" rel="noopener noreferrer">限定投稿へ<span class="pro-access-sr">（新しいタブ）</span></a>
             </div></li>
             <li class="pro-access-step"><span class="pro-access-step-number" aria-hidden="true">3</span><div class="pro-access-step-content">

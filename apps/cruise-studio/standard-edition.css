@@ -1,0 +1,53 @@
+#sp-dialog{background:radial-gradient(ellipse at 75% 0%,#48392155,transparent 65%),linear-gradient(115deg,#242831,#141b25);border:1px solid #937749;color:#fff6e6;border-radius:16px}
+#sp-meter,#sp-dialog header,#sp-dialog footer,#sp-dialog section,.sp-more{display:flex;align-items:center;gap:14px}
+#sp-dialog header,#sp-dialog footer{justify-content:space-between;padding:20px 26px}
+.studio-main #screen-home .studio-header{padding:6px 0 17px;border:0}
+#sp-dialog strong{font-size:11px;letter-spacing:.2em;color:#f5d48d}
+#sp-dialog em{font-style:normal;background:#f5d48d;color:#201c15;border-radius:4px;padding:2px 6px;letter-spacing:.08em}
+#sp-dialog h2{font-size:clamp(18px,1.6vw,24px);margin:8px 0 4px;line-height:1.45;color:#fff6e6}
+.sp-link,#sp-dialog button,#sp-dialog a,#studio-shell .sp-side,#studio-information .sp-link{background:none;border:0;font:600 13px/1.5 system-ui;color:#f6d18a;cursor:pointer;padding:6px;text-decoration:none;white-space:normal}
+.sp-link:hover,#sp-dialog a:hover{text-decoration:underline}
+#studio-shell .sp-side{color:var(--studio-accent-text);border:1px solid #c79f5d99;border-radius:8px;background:#c79f5d12;width:100%}
+#sp-dialog .sp-gold,#studio-information .sp-gold{background:linear-gradient(120deg,#ffe4aa,#eac072);color:#30210e;padding:11px 24px;border-radius:9px;font-size:14px}
+#sp-meter{flex-wrap:wrap;font-size:13px;color:var(--studio-text-primary);gap:8px}
+#sp-meter .sp-link,#sp-meter[data-warn=true] b,#studio-information .sp-link:not(.sp-gold){color:var(--studio-accent-text)}
+#sp-dialog{margin:auto;padding:0;width:min(650px,95vw);max-height:90dvh;box-shadow:0 24px 80px #0008}
+#sp-dialog[open]{display:flex;flex-direction:column}
+#sp-dialog::backdrop{background:#03080fc9;backdrop-filter:blur(5px)}
+#sp-dialog header{border-bottom:1px solid #ffffff20}
+#sp-dialog header button{font-size:26px}
+#sp-dialog article{overflow:auto;padding:16px 25px;overscroll-behavior:contain}
+#sp-dialog footer{border-top:1px solid #ffffff24;padding-block:14px}
+#sp-dialog table{border-collapse:collapse;width:100%;font-size:13px;table-layout:fixed;margin:14px 0}
+#sp-dialog th,#sp-dialog td{padding:6px;border-bottom:1px solid #ffffff16;text-align:center;overflow-wrap:anywhere}
+#sp-dialog th:first-child{text-align:left;font-weight:500;width:58%}
+#sp-dialog tr>:nth-child(3){color:#ffe0a0;background:#ecbf6210;font-weight:600}
+#sp-dialog section{align-items:start;border-top:1px solid #ffffff24;padding:16px 0;margin-top:10px}
+#sp-dialog section b{border-radius:50%;background:#f5d48d;color:#241e17;flex:none;width:28px;text-align:center;line-height:28px}
+#sp-dialog h3{font-size:16px;margin:0}
+#sp-dialog a{display:inline-block;padding-left:0;text-decoration:underline;text-underline-offset:4px}
+.sp-more{flex-wrap:wrap;gap:4px}
+@media print{#sp-dialog,#sp-meter,.sp-link{display:none!important}.sheet-page{position:relative}.sheet-page:after{content:'Created with Cruise Studio  ·  soundcruise.jp';position:absolute;right:10mm;bottom:4mm;font:8pt sans-serif;color:#666}}
+#sp-dialog thead th{position:sticky;top:0;background:#282932!important}
+#sp-dialog article{min-height:0}
+#sp-dialog header,#sp-dialog footer{flex-shrink:0}
+#screen-home .studio-header-title{flex-wrap:wrap;align-items:flex-end;gap:12px 24px}
+.sp-mini{display:grid;border:1px solid var(--studio-border-default);border-radius:10px;padding:3px 12px;background:var(--studio-control)}
+.sp-mini .sp-link{font-size:12px;font-weight:500;color:var(--studio-text-secondary,var(--studio-text-primary));padding:4px 0}
+.sp-mini .sp-gold{color:var(--studio-accent-text);font-weight:600;border-bottom:1px solid var(--studio-border-default)}
+#sp-dialog .sp-lead{font-size:15px;color:#ffe2aa;font-weight:600;margin:0}
+#sp-dialog article:has(table){padding-top:12px}
+#sp-dialog article:has(table) td{font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:760px){
+ #sp-dialog header,#sp-dialog article,#sp-dialog footer{padding:14px}
+ #sp-dialog table{font-size:12px}
+ #sp-dialog .sp-gold{padding:10px}
+ #sp-dialog th,#sp-dialog td{padding:6px 3px}
+ #sp-dialog .sp-lead{font-size:14px}
+ .sp-mini{display:flex;gap:10px;padding:3px 10px;flex-wrap:wrap}
+ .sp-mini .sp-gold{border-bottom:0;border-right:1px solid var(--studio-border-default);padding-right:10px}
+}
+@media print{.sp-mini{display:none!important}}
+@media(max-width:760px){#studio-shell[data-workspace="home"] .sp-side{display:none}}
+#sp-dialog article table td.sp-mark{font-size:16px;line-height:1}
+#sp-dialog .sp-series-names{display:block;margin-top:3px;font-size:11px;line-height:1.5;font-weight:400;color:#ccc9c2}

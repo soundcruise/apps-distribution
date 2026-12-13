@@ -9,7 +9,7 @@
 (function () {
     'use strict';
 
-    var CHORD_CRUISE_APP_VERSION = document.documentElement.dataset.appVersion || '1.27.0';
+    var CHORD_CRUISE_APP_VERSION = document.documentElement.dataset.appVersion || '1.27.1';
     window.CHORD_CRUISE_APP_VERSION = CHORD_CRUISE_APP_VERSION;
 
     var SCREENS = ['home', 'explore', 'library'];

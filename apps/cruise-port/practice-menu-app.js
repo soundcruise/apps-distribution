@@ -197,10 +197,10 @@ import {
     applyVersionDisplay,
     normalizeInitialHome,
     reloadAppWithCacheBust
-} from './app-version.js?v=2.2.0';
+} from './app-version.js?v=2.2.1';
 import { applyHomeDisplaySize, applyHomeSectionOrder } from './home-display.js?v=2.2.0';
 import { DEFAULT_SETTINGS, DEFAULT_THEME, THEME_META_COLORS, moveHomeSection, clearRetiredIconScalePreviewKeys, loadSettings, resolveTheme, saveSettings } from './settings-store.js?v=2.2.0';
-import { initTuner } from './tuner-app.js?v=2.2.0';
+import { initTuner } from './tuner-app.js?v=2.2.1';
 import {
     clearGearPhotoReferences,
     createGearItem,
@@ -265,7 +265,7 @@ import {
 } from './gear-list-navigation.js?v=1.0.0';
 
 import { initializeProAuthSettings } from './pro-auth-settings.js?v=0.27.0';
-import { applyProLinks, createProAccessView, PRO_INFO_ROUTE } from './pro-prompt.js?v=1.23.1';
+import { applyProLinks, createProAccessView, PRO_INFO_ROUTE } from './pro-prompt.js?v=2.2.1';
 
 const syncCenterConfig = readSyncCenterConfig();
 const initialSyncCenterRequested = location.hash === SYNC_CENTER_ROUTE;
