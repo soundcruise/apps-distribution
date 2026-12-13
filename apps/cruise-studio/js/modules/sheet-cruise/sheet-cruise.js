@@ -108,7 +108,7 @@
     var sectionPlaybackSelection=null;
     var scoreSettings=null,scoreSettingsPending=null,emptySlotSelection=null;
     function prepareScoreSettings(){
-        if(!scoreSettingsPending)scoreSettingsPending=import('./score-settings.mjs?v=1.14.0').then(function(module){scoreSettings=module.createScoreSettings({C:CS(),document:document,getSession:function(){return state.session;},canEdit:editorCanMove,execute:runStructureOperation,createPreviewAudio:createLayoutPreview,loadChordPicker:prepareChordPicker,previewPaperOptions:project=>paperRenderOptions(project,null),closed:refreshSessionStatus,changed:function(change){
+        if(!scoreSettingsPending)scoreSettingsPending=import('./score-settings.mjs?v=1.14.1').then(function(module){scoreSettings=module.createScoreSettings({C:CS(),document:document,getSession:function(){return state.session;},canEdit:editorCanMove,execute:runStructureOperation,createPreviewAudio:createLayoutPreview,loadChordPicker:prepareChordPicker,previewPaperOptions:project=>paperRenderOptions(project,null),closed:refreshSessionStatus,changed:function(change){
             emptySlotSelection=null;var oldIds=new Set(change.previous.bars.map(function(b){return b.id;})),added=state.session.draft.bars.findIndex(function(b){return !oldIds.has(b.id);});redrawSession(false);
             if(change.mode==='slot'&&added>=0){editorOpen=true;selectSheetBar(added+1);}refreshSessionStatus();
         }});return scoreSettings;}).catch(function(e){scoreSettingsPending=null;setSaveStatus(e.message||'編集画面を読み込めませんでした',true);});return scoreSettingsPending;
@@ -118,7 +118,7 @@
     }
     var editorHelp=null,editorHelpPending=null;
     function prepareEditorHelp(){
-        if(!editorHelpPending)editorHelpPending=import('./editor-help.mjs?v=1.14.0').then(function(module){editorHelp=module.createEditorHelp({document:document,closed:refreshToolbarActions});return editorHelp;}).catch(function(){editorHelpPending=null;setSaveStatus('操作ガイドを読み込めませんでした。もう一度お試しください',true);});return editorHelpPending;
+        if(!editorHelpPending)editorHelpPending=import('./editor-help.mjs?v=1.14.1').then(function(module){editorHelp=module.createEditorHelp({document:document,closed:refreshToolbarActions});return editorHelp;}).catch(function(){editorHelpPending=null;setSaveStatus('操作ガイドを読み込めませんでした。もう一度お試しください',true);});return editorHelpPending;
     }
     function openEditorHelp(trigger){
         if(!state.active||!editorOpen||!operationEligible()||els.slotOverlay.querySelector('.is-composing'))return;
@@ -3040,7 +3040,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         pianoBankPromise=new Promise(function(resolve,reject){
             var script=document.createElement('script'),timer=setTimeout(function(){finish(false);},10000);
             function finish(ok){clearTimeout(timer);script.onload=script.onerror=null;if(!ok){script.remove();pianoBankPromise=null;reject(Error('ピアノ音源を読み込めませんでした'));}else resolve(CS().pianoSamples);}
-            script.src=new URL('../../../vendor/piano/salamander-bank.js?v=1.14.0',pianoScriptURL).href;script.onload=function(){finish(!!CS().pianoSamples);};script.onerror=function(){finish(false);};document.head.appendChild(script);
+            script.src=new URL('../../../vendor/piano/salamander-bank.js?v=1.14.1',pianoScriptURL).href;script.onload=function(){finish(!!CS().pianoSamples);};script.onerror=function(){finish(false);};document.head.appendChild(script);
         });return pianoBankPromise;
     }
     function ensureGuitarBank(){
@@ -3048,7 +3048,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         if(guitarBankPromise)return guitarBankPromise;
         guitarBankPromise=new Promise(function(resolve,reject){var script=document.createElement('script'),timer=setTimeout(function(){done(false);},10000);
             function done(ok){clearTimeout(timer);script.onload=script.onerror=null;if(ok)resolve(CS().guitarSamples);else{script.remove();guitarBankPromise=null;reject(Error('アコギ音源を読み込めませんでした'));}}
-            script.src=new URL('../../../vendor/guitar/acoustic-bank.js?v=1.14.0',pianoScriptURL).href;script.onload=function(){done(!!CS().guitarSamples);};script.onerror=function(){done(false);};document.head.appendChild(script);
+            script.src=new URL('../../../vendor/guitar/acoustic-bank.js?v=1.14.1',pianoScriptURL).href;script.onload=function(){done(!!CS().guitarSamples);};script.onerror=function(){done(false);};document.head.appendChild(script);
         });return guitarBankPromise;
     }
     async function loadPianoSample(ctx,midi,part){
@@ -3230,7 +3230,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
     // Preload on workspace activation; never await an import inside the audio gesture.
     var scorePlayback=null,scoreUI=null,scorePlaybackPending=null;
     function prepareScorePlayback(){
-        if(!scorePlaybackPending)scorePlaybackPending=Promise.all([import('./score-playback.mjs?v=1.14.0'),import('../score-ui.mjs?v=1.14.0'),import('./editor-scroll.mjs?v=1.14.0')]).then(function(modules){scorePlayback=modules[0];scoreUI=modules[1];if(els.root){mountEditorScroll(modules[2]);scoreUI.applyScoreTheme(els.root,CS().localPaperLayout?.value.appearance.interaction);if(els.slotOverlay)scoreUI.applyScoreTheme(els.slotOverlay,CS().localPaperLayout?.value.appearance.interaction);scoreUI.installScoreUI(document);var audio=q('sc-playback-settings');if(audio)scoreUI.styleAudioButton(audio);mountPracticeTransport();if(!scoreFullscreen){scoreFullscreen=scoreUI.mountScoreFullscreen(els.root,q('sc-toolbar-head-actions'),{className:'sc-focused',attribute:'scoreFullscreen',openSettings:()=>q('sc-paper-settings')?.click()});scoreFullscreen.button.id='sc-fullscreen';els.root.addEventListener('scorefullscreenchange',function(){if(barPreviewPhase==='playing')beginPlaybackFollow();});const fullscreenCommand=q('sc-menu-fullscreen');if(fullscreenCommand)fullscreenCommand.disabled=false;}}return scorePlayback;}).catch(function(){scorePlaybackPending=null;});return scorePlaybackPending;
+        if(!scorePlaybackPending)scorePlaybackPending=Promise.all([import('./score-playback.mjs?v=1.14.1'),import('../score-ui.mjs?v=1.14.1'),import('./editor-scroll.mjs?v=1.14.1')]).then(function(modules){scorePlayback=modules[0];scoreUI=modules[1];if(els.root){mountEditorScroll(modules[2]);scoreUI.applyScoreTheme(els.root,CS().localPaperLayout?.value.appearance.interaction);if(els.slotOverlay)scoreUI.applyScoreTheme(els.slotOverlay,CS().localPaperLayout?.value.appearance.interaction);scoreUI.installScoreUI(document);var audio=q('sc-playback-settings');if(audio)scoreUI.styleAudioButton(audio);mountPracticeTransport();if(!scoreFullscreen){scoreFullscreen=scoreUI.mountScoreFullscreen(els.root,q('sc-toolbar-head-actions'),{className:'sc-focused',attribute:'scoreFullscreen',openSettings:()=>q('sc-paper-settings')?.click()});scoreFullscreen.button.id='sc-fullscreen';els.root.addEventListener('scorefullscreenchange',function(){if(barPreviewPhase==='playing')beginPlaybackFollow();});const fullscreenCommand=q('sc-menu-fullscreen');if(fullscreenCommand)fullscreenCommand.disabled=false;}}return scorePlayback;}).catch(function(){scorePlaybackPending=null;});return scorePlaybackPending;
     }
     function refreshPracticeTransport(){
         if(practiceOwner!==state.session){practiceOwner=state.session;var saved=CS().storage.getAppSetting('scorePracticeBpmV1'),tempo=saved?.[state.session?.draft.projectId];practiceBpm=typeof tempo==='number'&&Number.isFinite(tempo)&&tempo>=20&&tempo<=400?tempo:null;editorRepeat=false;autoRangeRepeat=false;lastAutoRange='';}
@@ -3503,6 +3503,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
     function finishPianoChange(c){
         if(c.owner!==state.session||state.session.draft.bars[state.selectedBarNumber-1]?.id!==c.bar.id)return;
         const selectedId=piano.eventId;
+        const keepSelection=!!editorRoot().querySelector('[data-range-row="doremi"][data-cell-selected]');
         renderPreview(true);renderSlotOverlayContent();
         queueEditorFrame(function(){
             if(collapsedEditorRows.has('doremi')||c.owner!==state.session||c.owner.draft.bars[state.selectedBarNumber-1]?.id!==c.bar.id)return;
@@ -3512,6 +3513,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
             if(!field)return;
             field.parentElement.classList.add('piano-color-mode');
             field.focus({preventScroll:true});
+            if(keepSelection)selectPianoGridCell(field);
             field.setSelectionRange(field.value.length,field.value.length);
         });
     }
@@ -3547,7 +3549,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         else {var field=editorRoot().querySelector('[data-overlay-field="doremi"][data-slot-tick="'+expectedTick+'"]');if(!field)return;field.focus({preventScroll:true});field.parentElement.classList.add('piano-color-mode');}
         function chooseTarget(){
             var active=document.activeElement;if(!CS().structureOperations.isCurrent(frame.content,state.session)||!CS().documents.isSelected(frame.ticket)||state.session!==c.owner||state.session.draft.bars[state.selectedBarNumber-1]?.id!==expectedId||!active?.matches('[data-overlay-field="doremi"]')||Number(active.dataset.slotTick)!==expectedTick)return;
-            var target=pianoContext();piano.eventId=target.events.length?(direction<0?target.events[target.events.length-1]:target.events[0]).id:null;piano.adding=false;active.parentElement.classList.add('piano-color-mode');refreshPiano();
+            var target=pianoContext();piano.eventId=target.events.length?(direction<0?target.events[target.events.length-1]:target.events[0]).id:null;piano.adding=false;active.parentElement.classList.add('piano-color-mode');if(piano.open)selectPianoGridCell(active);refreshPiano();
         }
         if(within)chooseTarget();else requestAnimationFrame(chooseTarget);
     }
@@ -3660,7 +3662,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         if (root && !root.hidden) populateChordPicker(root);
     }
     function prepareChordPicker(){
-        if(!chordPickerModule)chordPickerModule=import('./chord-picker.mjs?v=1.14.0')
+        if(!chordPickerModule)chordPickerModule=import('./chord-picker.mjs?v=1.14.1')
             .then(function(module){return module.createChordPicker(CS(),window.ChordCruise);})
             .catch(function(error){chordPickerModule=null;throw error;});
         return chordPickerModule;
@@ -3721,10 +3723,21 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
             if(active&&piano.adding){var pending=document.createElement('span');pending.dataset.pianoPending='';pending.className='piano-pending-note';pending.textContent='＋';pending.setAttribute('aria-label','ここに次の音を追加');host.querySelector('.solfege-colors').appendChild(pending);}
         });
     }
-    function focusPianoCell(c){
+    function selectPianoGridCell(field){
+        const cell=field.closest('[data-range-row]');
+        cell.closest('.editor-score-scroll')._selectRangeCell(cell);
+    }
+    function focusPianoCell(c,opening=false){
         if(collapsedEditorRows.has('doremi'))return;
         var field=editorRoot().querySelector('[data-overlay-field="doremi"][data-slot-tick="'+c.range.tick+'"]');
-        if(field){field.parentElement.classList.add('piano-color-mode');field.focus({preventScroll:true});}syncPianoSelection(pianoContext());
+        // Opening the panel must not invent a playback position or clear another row's selection.
+        if(opening && field?.closest('.editor-score-scroll').querySelector('[data-cell-selected]'))return;
+        if(field){
+            field.parentElement.classList.add('piano-color-mode');
+            field.focus({preventScroll:true});
+            if(!opening)selectPianoGridCell(field);
+        }
+        syncPianoSelection(pianoContext());
     }
     function savePianoColors(){if(CS().storage?.setAppSetting){CS().storage.setAppSetting('solfegeOctaveColors',CS().sheetRenderer.getOctaveColors());CS().storage.setAppSetting('solfegeOctaveColorsVersion',2);}}
     function loadPianoColors(){
@@ -3736,7 +3749,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
     function repaintPianoColors(){
         els.slotOverlay.querySelectorAll('[data-overlay-field="doremi"]').forEach(function(field){if(field._refreshColors)field._refreshColors();});renderPreview(true);refreshPiano();
     }
-    function togglePianoPanel(){var c=pianoContext();if(pianoBlocked(c))return;piano.open=!piano.open;if(!piano.open)stopPianoAudition();refreshPiano();var field=editorRoot().querySelector('[data-overlay-field="doremi"][data-slot-tick="'+c.range.tick+'"]');if(field)field.parentElement.classList.toggle('piano-color-mode',piano.open);if(piano.open){focusPianoCell(c);void ensurePianoBank().catch(function(){if(piano.open)setSaveStatus('ピアノ音源を読み込めませんでした。鍵盤を押して再試行してください。',true);});if(editorPlacement!=='right'&&!loupeMaximized){var area=getLoupeSafeArea();state.loupe.y=clampLoupeY(Math.min(state.loupe.y,area.bottom-area.bottomMargin-editorScrollArea().scrollHeight-2));}if (!fullEditor) editorScrollArea().scrollTop=0;}positionSlotOverlay();}
+    function togglePianoPanel(){var c=pianoContext();if(pianoBlocked(c))return;piano.open=!piano.open;if(!piano.open)stopPianoAudition();refreshPiano();var field=editorRoot().querySelector('[data-overlay-field="doremi"][data-slot-tick="'+c.range.tick+'"]');if(field)field.parentElement.classList.toggle('piano-color-mode',piano.open);if(piano.open){focusPianoCell(c,true);void ensurePianoBank().catch(function(){if(piano.open)setSaveStatus('ピアノ音源を読み込めませんでした。鍵盤を押して再試行してください。',true);});if(editorPlacement!=='right'&&!loupeMaximized){var area=getLoupeSafeArea();state.loupe.y=clampLoupeY(Math.min(state.loupe.y,area.bottom-area.bottomMargin-editorScrollArea().scrollHeight-2));}if (!fullEditor) editorScrollArea().scrollTop=0;}positionSlotOverlay();}
     function populatePiano(root){
         var c=pianoContext();root.replaceChildren();if(!c)return;syncPianoSelection(c);
         function button(label,action,attrs){
@@ -6900,7 +6913,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         var ids=args.barIds.slice(),res=runStructureOperation('moveBars',args);if(!res.ok)return;
         var index=state.session.draft.bars.findIndex(function(b){return ids.includes(b.id);});selectSheetBar(index+1);selectedBarIds=ids;syncSheetSelection();setSaveStatus((index+1)+'小節目から'+ids.length+'小節を移動（未保存）');
     }
-    function prepareSheetActions(){if(!sheetActionsPending)sheetActionsPending=import('./sheet-actions.mjs?v=1.14.0').then(function(m){sheetActions=m.createSheetActions({document:document,host:els.root,closed:refreshToolbarActions});return {module:m,ui:sheetActions};}).catch(function(){sheetActionsPending=null;return null;});return sheetActionsPending;}
+    function prepareSheetActions(){if(!sheetActionsPending)sheetActionsPending=import('./sheet-actions.mjs?v=1.14.1').then(function(m){sheetActions=m.createSheetActions({document:document,host:els.root,closed:refreshToolbarActions});return {module:m,ui:sheetActions};}).catch(function(){sheetActionsPending=null;return null;});return sheetActionsPending;}
     function openSheetAction(kind,trigger){
         if(!editorCanMove())return;finishTextInputs();if(!editorCanMove())return;stopPianoAudition();var owner=state.session,version=owner.snapshotVersion;
         prepareSheetActions().then(function(ready){if(!ready||state.session!==owner||owner.snapshotVersion!==version||!editorCanMove())return;
@@ -6935,13 +6948,13 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
     }
     function openPlaybackSettings(trigger){
         if(!editorCanMove())return;var owner=state.session;
-        if(!playbackSettingsPending)playbackSettingsPending=import('./playback-settings.mjs?v=1.14.0').then(function(module){playbackSettings=module.createPlaybackSettings({document:document,host:els.root,openScroll:openEditorScroll,partChecks:()=>buildPartChecks('settings'),syncPartChecks:syncPartChecks,resetTempo:resetPracticeTempo,read:function(){return {mix:playbackMix,scoreCountIn:countInEnabled,scoreMetronome:metronomeEnabled,visualDelayMs:playbackVisualDelay,metronomeSound:metronomeSound,phase:barPreviewPhase};},toggle:function(){startPreview('song',true);},change:function(key,value,notice){
+        if(!playbackSettingsPending)playbackSettingsPending=import('./playback-settings.mjs?v=1.14.1').then(function(module){playbackSettings=module.createPlaybackSettings({document:document,host:els.root,openScroll:openEditorScroll,partChecks:()=>buildPartChecks('settings'),syncPartChecks:syncPartChecks,resetTempo:resetPracticeTempo,read:function(){return {mix:playbackMix,scoreCountIn:countInEnabled,scoreMetronome:metronomeEnabled,visualDelayMs:playbackVisualDelay,metronomeSound:metronomeSound,phase:barPreviewPhase};},toggle:function(){startPreview('song',true);},change:function(key,value,notice){
             if(key==='scorePlaybackMix'){playbackMix=module.normalizeMix(value);value=playbackMix;}else if(key==='scoreCountIn')countInEnabled=value;else if(key==='scoreMetronomeSound'){metronomeSound=['click','wood','beep','hihat'].includes(value)?value:'click';value=metronomeSound;}else if(key==='scoreVisualDelayMs'){playbackVisualDelay=Math.max(-1000,Math.min(1000,Number(value)||0));value=playbackVisualDelay;}else metronomeEnabled=value;pianoAudition?.setMix(audibleMix());refreshPracticeTransport();
             try{var raw=localStorage.getItem('cruiseStudio.appSettings'),settings=raw===null?{}:JSON.parse(raw);if(!settings||typeof settings!=='object'||Array.isArray(settings))throw Error('invalid-settings');var result=CS().storage.setAppSetting(key,value);if(!result.ok)throw Error(result.error);notice.textContent='';}catch(_){notice.textContent='設定を保存できませんでした。この画面にのみ適用しています';}
         },closed:refreshToolbarActions});return playbackSettings;}).catch(function(){playbackSettingsPending=null;setSaveStatus('音設定を読み込めませんでした',true);});
         playbackSettingsPending.then(function(settings){if(settings&&state.session===owner&&editorCanMove())settings.open(trigger);});
     }
-    function prepareFormPopup(){if(!formPopupPending)formPopupPending=import('./form-popup.mjs?v=1.14.0').then(function(m){formPopupModule=m;return m;}).catch(function(){formPopupPending=null;return null;});return formPopupPending;}
+    function prepareFormPopup(){if(!formPopupPending)formPopupPending=import('./form-popup.mjs?v=1.14.1').then(function(m){formPopupModule=m;return m;}).catch(function(){formPopupPending=null;return null;});return formPopupPending;}
     function closePaperForm(){CS().localPaperForms?.closeZoom?.();formPopupEpoch++;if(formDialog){var dialog=formDialog;formDialog=null;dialog.noRestore=true;dialog.close();dialog.remove();}}
     async function openCatalogueFormEditor(owner,ids,fingers){
         if(owner!==state.session||!editorCanMove()||historyPreview)return;
@@ -6952,7 +6965,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         }
         if(positions.length!==selected.size||selected.size<2)return;
         let editor,picker;
-        try{[editor,picker]=await Promise.all([import('./catalogue-form-editor.mjs?v=1.14.0'),prepareChordPicker()]);}catch(_){setSaveStatus('一括編集画面を開けませんでした',true);return;}
+        try{[editor,picker]=await Promise.all([import('./catalogue-form-editor.mjs?v=1.14.1'),prepareChordPicker()]);}catch(_){setSaveStatus('一括編集画面を開けませんでした',true);return;}
         if(!C.structureOperations.isCurrent(ticket,state.session)||!editorCanMove())return;
         const entry=C.localPaperForms.catalogue(project).find(item=>item.eventId===ids[0]);
         if(!entry)return;
@@ -7212,7 +7225,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
             if(presentation.layout?.autoBarsPerLine){
                 presentation.layout={...presentation.layout,autoBarsPerLine:false,barsPerLine:CS().localPaperLayout.automaticColumns(els.root)};
             }
-            var module=await import('./viewer-contract.mjs?v=1.14.0'),contract=module.createStudioViewerContract({schema:CS().model.schema2});
+            var module=await import('./viewer-contract.mjs?v=1.14.1'),contract=module.createStudioViewerContract({schema:CS().model.schema2});
             var hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(project.projectId));
             var documentId='score-'+Array.from(new Uint8Array(hash),function(n){return n.toString(16).padStart(2,'0');}).join('');
             var result=await contract.codec.encode(project,{documentId:documentId,revisionId:crypto.randomUUID(),exportedAt:new Date().toISOString(),studioVersion:CS().releaseFeatures?.scoreVersion||'0.204.0-dev.1',defaultPresentation:presentation});
@@ -7420,7 +7433,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
     function bindBrowsingCard(dialog,options){
         // The file menu is available even before the playback UI has finished loading.
         if(scoreUI)scoreUI.bindOutsideDismiss(dialog,options);
-        else import('../score-ui.mjs?v=1.14.0').then(ui=>{
+        else import('../score-ui.mjs?v=1.14.1').then(ui=>{
             if(dialog.open)ui.bindOutsideDismiss(dialog,options);
         });
     }
@@ -7895,14 +7908,15 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
             });
         });
         els.root.addEventListener('keydown', routeLocalSave);
-        // Selected grid inputs navigate the score. Once text editing starts,
-        // leave spaces and IME composition to the input itself.
+        // Opening the piano focuses a melody input even without a grid selection.
+        // Consume Space before it replaces the field. Only startPreview reads the selection.
         els.slotOverlay.addEventListener('keydown',function(event){
-            if(event.key!==' ' || !event.target.closest('[data-cell-selected]') || event.defaultPrevented ||
-                event.isComposing || event.keyCode===229 || event.altKey || event.ctrlKey || event.metaKey ||
-                event.shiftKey || !canReadDraft() || !CS().entryAuth?.isAuthorized())return;
+            if(event.key!==' ' || event.defaultPrevented || event.isComposing || event.keyCode===229 ||
+                event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest('.is-composing'))return;
+            const pianoField=piano.open && event.target.matches('input[data-overlay-field="doremi"]');
+            if(!pianoField && !event.target.closest('[data-cell-selected]'))return;
             event.preventDefault();event.stopPropagation();
-            if(event.repeat)return;
+            if(event.repeat || !canReadDraft() || !CS().entryAuth?.isAuthorized())return;
             if(barPreviewPhase!=='idle')stopPianoAudition();
             else startPreview(piano.open?'melody':'all');
         },true);

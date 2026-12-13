@@ -1,7 +1,7 @@
 /* Register the reader before the Studio shell captures its workspace adapters. */
 (() => {
     const studio = window.CruiseStudio;
-    const load = () => import('./viewer-host.mjs?v=1.14.0');
+    const load = () => import('./viewer-host.mjs?v=1.14.1');
     let pending, instance, active = false;
 
     function ready() {

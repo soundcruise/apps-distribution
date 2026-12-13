@@ -1,7 +1,7 @@
-import {validBarres} from '../sheet-cruise/form-cycle.mjs?v=1.14.0';
-import {automaticVoicingSnapshot,voiceAlteration} from './form-voicing.mjs?v=1.14.0';
-import {contentKey,basisKey,evaluateBinding,ownerQuality,extendedQuality} from './form-snapshot.mjs?v=1.14.0';
-import {CHORD_FORM_OWNER_VERSION} from '../../core/component-metadata.mjs?v=1.14.0';
+import {validBarres} from '../sheet-cruise/form-cycle.mjs?v=1.14.1';
+import {automaticVoicingSnapshot,voiceAlteration} from './form-voicing.mjs?v=1.14.1';
+import {contentKey,basisKey,evaluateBinding,ownerQuality,extendedQuality} from './form-snapshot.mjs?v=1.14.1';
+import {CHORD_FORM_OWNER_VERSION} from '../../core/component-metadata.mjs?v=1.14.1';
 export const STANDARD=[64,59,55,50,45,40];
 const clone=x=>JSON.parse(JSON.stringify(x));
 // Explicitly installed by the isolated local entry. All edits use the active Session.

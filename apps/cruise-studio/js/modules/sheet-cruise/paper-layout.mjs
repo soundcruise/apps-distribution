@@ -1,7 +1,7 @@
-import {addPageHelp} from './page-help.mjs?v=1.14.0';
-import {draftHistory,guardDraft} from './draft-history.mjs?v=1.14.0';
-import {playbackRowTop,bindScoreZoom,bindOutsideDismiss,installScoreUI,movePaperPlayhead} from '../score-ui.mjs?v=1.14.0';
-import {FONTS,setPresentationProperty,togglePresentationClass,TEXT_FIELDS,LINE_FIELDS,normalizeAppearance,applyAppearance,APPEARANCE_CSS,addTextTools,addInteractionColors} from './paper-appearance.mjs?v=1.14.0';
+import {addPageHelp} from './page-help.mjs?v=1.14.1';
+import {draftHistory,guardDraft} from './draft-history.mjs?v=1.14.1';
+import {playbackRowTop,bindScoreZoom,bindOutsideDismiss,installScoreUI,movePaperPlayhead} from '../score-ui.mjs?v=1.14.1';
+import {FONTS,setPresentationProperty,togglePresentationClass,TEXT_FIELDS,LINE_FIELDS,normalizeAppearance,applyAppearance,APPEARANCE_CSS,addTextTools,addInteractionColors} from './paper-appearance.mjs?v=1.14.1';
 // Browser-local presentation preferences. Never edits a Project or its Session.
 export function readGridRows(entries,project){
     const result=new Map();
