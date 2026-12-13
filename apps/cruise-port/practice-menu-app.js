@@ -197,7 +197,7 @@ import {
     applyVersionDisplay,
     normalizeInitialHome,
     reloadAppWithCacheBust
-} from './app-version.js?v=2.2.1';
+} from './app-version.js?v=2.2.2';
 import { applyHomeDisplaySize, applyHomeSectionOrder } from './home-display.js?v=2.2.0';
 import { DEFAULT_SETTINGS, DEFAULT_THEME, THEME_META_COLORS, moveHomeSection, clearRetiredIconScalePreviewKeys, loadSettings, resolveTheme, saveSettings } from './settings-store.js?v=2.2.0';
 import { initTuner } from './tuner-app.js?v=2.2.1';

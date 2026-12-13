@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="ja" data-port-edition="standard">
 <head>
+    <!-- Existing Studio frames require this exact pathname. -->
+    <script>
+        if (self === top) location.replace('/apps/cruise-port/standard/' + location.search + location.hash);
+    </script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#090806">
@@ -27,33 +31,33 @@
     </script>
     <title>クルーズポート</title>
     <meta name="apple-mobile-web-app-title" content="Cruise Port">
-    <link rel="manifest" href="./manifest.json?v=1.0.1">
-    <link rel="icon" type="image/png" sizes="32x32" href="./assets/app-icons/standard/favicon-32.png?v=0.69.0">
-    <link rel="apple-touch-icon" sizes="180x180" href="./assets/app-icons/standard/apple-touch-icon-180.png?v=1.0.1">
-    <link rel="stylesheet" href="./style.css?v=2.1.5">
-    <link rel="stylesheet" href="./feature-help.css?v=1.21.2">
-    <link rel="stylesheet" href="../shared/legal-links.css?v=1">
-    <link rel="stylesheet" href="../shared/sync-account/multi-app-sync.css?v=23">
-    <script src="../shared/sync-account/production-config.js?v=2"></script>
-    <script defer src="../shared/pro-backend-entitlement.js?v=3"></script>
-    <script defer src="../shared/sync-account/sync-account-core.js?v=7"></script>
-    <script defer src="../shared/sync-account/sync-account-db.js?v=10"></script>
-    <script defer src="../shared/sync-account/sync-account-client.js?v=17"></script>
-    <script defer src="../shared/sync-account/sync-app-backup.js?v=3"></script>
-    <script defer src="../shared/sync-account/multi-app-sync-db.js?v=6"></script>
-    <script defer src="../shared/sync-account/multi-app-sync-runtime.js?v=39"></script>
-    <script defer src="../shared/sync-account/multi-app-conflict-ui.js?v=10"></script>
-    <script defer src="./port-sync-adapter.js?v=2.0.0"></script>
-    <script defer src="./port-sync-controller.js?v=1.30.5"></script>
-    <script defer src="../shared/sync-account/sync-ui-components.js?v=16"></script>
+    <link rel="manifest" href="/apps/cruise-port/manifest.json?v=2.2.2">
+    <link rel="icon" type="image/png" sizes="32x32" href="/apps/cruise-port/assets/app-icons/standard/favicon-32.png?v=0.69.0">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apps/cruise-port/assets/app-icons/standard/apple-touch-icon-180.png?v=1.0.1">
+    <link rel="stylesheet" href="/apps/cruise-port/style.css?v=2.1.5">
+    <link rel="stylesheet" href="/apps/cruise-port/feature-help.css?v=1.21.2">
+    <link rel="stylesheet" href="/apps/shared/legal-links.css?v=1">
+    <link rel="stylesheet" href="/apps/shared/sync-account/multi-app-sync.css?v=23">
+    <script src="/apps/shared/sync-account/production-config.js?v=2"></script>
+    <script defer src="/apps/shared/pro-backend-entitlement.js?v=3"></script>
+    <script defer src="/apps/shared/sync-account/sync-account-core.js?v=7"></script>
+    <script defer src="/apps/shared/sync-account/sync-account-db.js?v=10"></script>
+    <script defer src="/apps/shared/sync-account/sync-account-client.js?v=17"></script>
+    <script defer src="/apps/shared/sync-account/sync-app-backup.js?v=3"></script>
+    <script defer src="/apps/shared/sync-account/multi-app-sync-db.js?v=6"></script>
+    <script defer src="/apps/shared/sync-account/multi-app-sync-runtime.js?v=39"></script>
+    <script defer src="/apps/shared/sync-account/multi-app-conflict-ui.js?v=10"></script>
+    <script defer src="/apps/cruise-port/port-sync-adapter.js?v=2.0.0"></script>
+    <script defer src="/apps/cruise-port/port-sync-controller.js?v=1.30.5"></script>
+    <script defer src="/apps/shared/sync-account/sync-ui-components.js?v=16"></script>
     <script>window.__SOUND_CRUISE_ACCOUNT_TURNSTILE_SITE_KEY__ = '0x4AAAAAAEyUW3_hNe2DPgWr';</script>
-    <script defer src="../shared/sync-account/sync-account-turnstile.js?v=8"></script>
-    <script type="module" src="./practice-menu-app.js?v=2.2.1"></script>
-    <link rel="stylesheet" href="./news-article.css?v=1.38.5">
-    <link rel="stylesheet" href="./news-members-video.css?v=1.36.0">
-    <link rel="stylesheet" href="./pro-access.css?v=1.19.2">
-    <link rel="stylesheet" href="./sync-pro-lock.css?v=1.19.2">
-<link rel="stylesheet" href="../shared/report-link.css?v=2">
+    <script defer src="/apps/shared/sync-account/sync-account-turnstile.js?v=8"></script>
+    <script type="module" src="/apps/cruise-port/practice-menu-app.js?v=2.2.2"></script>
+    <link rel="stylesheet" href="/apps/cruise-port/news-article.css?v=1.38.5">
+    <link rel="stylesheet" href="/apps/cruise-port/news-members-video.css?v=1.36.0">
+    <link rel="stylesheet" href="/apps/cruise-port/pro-access.css?v=1.19.2">
+    <link rel="stylesheet" href="/apps/cruise-port/sync-pro-lock.css?v=1.19.2">
+<link rel="stylesheet" href="/apps/shared/report-link.css?v=2">
 </head>
 <body>
     <div class="port-shell">
@@ -83,22 +87,22 @@
                 <h2 id="cruise-apps-heading">クルーズapps</h2>
                 <nav class="card-grid home-card-grid" aria-label="クルーズアプリ">
                     <a class="port-card app-card" data-cruise-app="pitch">
-                        <img src="../pitch-cruise/pro_icon_192.png" alt="" width="192" height="192">
+                        <img src="/apps/pitch-cruise/pro_icon_192.png" alt="" width="192" height="192">
                         <span class="card-name">音感クルーズ</span>
                     </a>
 
                     <a class="port-card app-card" data-cruise-app="fretboard">
-                        <img src="../fretboard_cruise/generated-home-icons/final-selected-icon/fretboard-cruise-final-selection-192.png" alt="" width="192" height="192">
+                        <img src="/apps/fretboard_cruise/generated-home-icons/final-selected-icon/fretboard-cruise-final-selection-192.png" alt="" width="192" height="192">
                         <span class="card-name">指板クルーズ</span>
                     </a>
 
                     <a class="port-card app-card" data-cruise-app="rhythm">
-                        <img src="../rhythm-cruise/pro_r4m8k7n2q9x/icon-192.png" alt="" width="192" height="192">
+                        <img src="/apps/rhythm-cruise/pro_r4m8k7n2q9x/icon-192.png" alt="" width="192" height="192">
                         <span class="card-name">リズムクルーズ</span>
                     </a>
 
                     <a class="port-card app-card" data-cruise-app="chord">
-                        <img src="../chord-cruise/icons/chord-cruise-pro-192.png" alt="" width="192" height="192">
+                        <img src="/apps/chord-cruise/icons/chord-cruise-pro-192.png" alt="" width="192" height="192">
                         <span class="card-name">コードクルーズ</span>
                     </a>
                 </nav>
@@ -108,22 +112,22 @@
                 <h2 id="tools-heading">ツール</h2>
                 <div class="card-grid home-card-grid" aria-label="ツール">
                     <a class="port-card skeleton-card tool-card" id="tuner-card" href="#tuner">
-                        <span class="skeleton-icon" aria-hidden="true"><img src="./assets/my-app-icons/tool-tuner.png?v=0.13.1" alt="" decoding="async"></span>
+                        <span class="skeleton-icon" aria-hidden="true"><img src="/apps/cruise-port/assets/my-app-icons/tool-tuner.png?v=0.13.1" alt="" decoding="async"></span>
                         <span class="card-name">チューナー</span>
                     </a>
 
                     <a class="port-card skeleton-card tool-card" id="metronome-card" href="#metronome">
-                        <span class="skeleton-icon" aria-hidden="true"><img src="./assets/my-app-icons/tool-metronome.png?v=0.13.1" alt="" decoding="async"></span>
+                        <span class="skeleton-icon" aria-hidden="true"><img src="/apps/cruise-port/assets/my-app-icons/tool-metronome.png?v=0.13.1" alt="" decoding="async"></span>
                         <span class="card-name">メトロノーム</span>
                     </a>
 
                     <a class="port-card skeleton-card tool-card" id="practice-menu-card" href="#practice-menu">
-                        <span class="skeleton-icon" aria-hidden="true"><img src="./assets/my-app-icons/practice-menu.png?v=0.12.8" alt="" decoding="async"></span>
+                        <span class="skeleton-icon" aria-hidden="true"><img src="/apps/cruise-port/assets/my-app-icons/practice-menu.png?v=0.12.8" alt="" decoding="async"></span>
                         <span class="card-name">練習メニュー</span>
                     </a>
 
                     <a class="port-card skeleton-card tool-card" id="wishlist-card" href="#wishlist">
-                        <span class="skeleton-icon" aria-hidden="true"><img src="./assets/my-app-icons/gear-list.png?v=0.12.8" alt="" decoding="async"></span>
+                        <span class="skeleton-icon" aria-hidden="true"><img src="/apps/cruise-port/assets/my-app-icons/gear-list.png?v=0.12.8" alt="" decoding="async"></span>
                         <span class="card-name">機材リスト</span>
                     </a>
                 </div>
@@ -230,8 +234,8 @@
                     <p id="settings-pro-auth-error" class="notice notice-error" role="alert" hidden></p>
                 </section>
                 <nav class="settings-card sound-cruise-info-links" aria-label="法務・お問い合わせ">
-                    <a href="./terms.html">利用規約</a><br>
-                    <a href="./privacy.html">プライバシーポリシー</a><br>
+                    <a href="/apps/cruise-port/terms.html">利用規約</a><br>
+                    <a href="/apps/cruise-port/privacy.html">プライバシーポリシー</a><br>
                     <a href="mailto:soundcruise.inc@gmail.com">お問い合わせ</a>
                 </nav>
             </section>
@@ -1461,7 +1465,7 @@
         </div>
         <div class="port-global-refresh-bar" aria-label="バージョン・ページの更新・不具合報告">
             <span class="cruise-footer-actions">
-                <a class="cruise-report-link port-report-link" href="./report-2.2.0.html" target="_blank" rel="noopener noreferrer">不具合を報告</a>
+                <a class="cruise-report-link port-report-link" href="/apps/cruise-port/report-2.2.0.html" target="_blank" rel="noopener noreferrer">不具合を報告</a>
                 <span class="cruise-version-refresh">
                     <span class="port-app-version-display"></span>
                     <button type="button" class="port-refresh-btn port-refresh-app">ページを更新</button>

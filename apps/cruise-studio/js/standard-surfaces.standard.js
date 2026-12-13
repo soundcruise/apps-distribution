@@ -19,13 +19,13 @@
    whenStopped:async()=>stop(),openCalendar(){requestedHash='#practice-menu/calendar';C.shellHost.navigate('portPractice');if(active){mount();frame.contentWindow.location.hash=requestedHash;}},getState:()=>({active,hasFrame:!!frame})};
   surfaces.push(owner);return owner;
  }
- C.tuner=surface('tuner','port-tuner-surface','/apps/cruise-port/#tuner');
- C.portMetronome=surface('metronome','port-metronome-surface','/apps/cruise-port/#metronome');
- C.portPractice=surface('portPractice','port-practice-surface','/apps/cruise-port/#practice-menu');
- C.portGear=surface('portGear','port-gear-surface','/apps/cruise-port/#wishlist');
- C.portMyApps=surface('portMyApps','port-my-apps-surface','/apps/cruise-port/#my-apps/manage');
- C.portNews=surface('portNews','port-news-surface','/apps/cruise-port/#news');
- C.portSync=surface('portSync','port-sync-surface','/apps/cruise-port/#sync-center');
+ C.tuner=surface('tuner','port-tuner-surface','/apps/cruise-port/standard/#tuner');
+ C.portMetronome=surface('metronome','port-metronome-surface','/apps/cruise-port/standard/#metronome');
+ C.portPractice=surface('portPractice','port-practice-surface','/apps/cruise-port/standard/#practice-menu');
+ C.portGear=surface('portGear','port-gear-surface','/apps/cruise-port/standard/#wishlist');
+ C.portMyApps=surface('portMyApps','port-my-apps-surface','/apps/cruise-port/standard/#my-apps/manage');
+ C.portNews=surface('portNews','port-news-surface','/apps/cruise-port/standard/#news');
+ C.portSync=surface('portSync','port-sync-surface','/apps/cruise-port/standard/#sync-center');
  C.seriesApps={};for(const [id,dir] of Object.entries({pitch:'pitch-cruise',fretboard:'fretboard_cruise',rhythm:'rhythm-cruise',chord:'chord-cruise'})){
   const owner=C.seriesApps[id]=surface('app_'+id,'series-'+id+'-surface','/apps/'+dir+'/standard/');
   document.querySelector('[data-refresh-series-app="'+id+'"]')?.addEventListener('click',()=>owner.refresh());
