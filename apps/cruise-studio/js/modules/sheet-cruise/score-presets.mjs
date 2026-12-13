@@ -1,7 +1,7 @@
-import {draftHistory} from './draft-history.mjs?v=1.11.8';
-import {movePaperPlayhead,bindScoreZoom} from '../score-ui.mjs?v=1.11.8';
-import {presetChordCells} from './preset-chord-cells.mjs?v=1.11.8';
-import {presetLibrary, presetWindow, managePresets} from './preset-library.mjs?v=1.11.8';
+import {draftHistory} from './draft-history.mjs?v=1.14.0';
+import {movePaperPlayhead,bindScoreZoom} from '../score-ui.mjs?v=1.14.0';
+import {presetChordCells} from './preset-chord-cells.mjs?v=1.14.0';
+import {presetLibrary, presetWindow, managePresets} from './preset-library.mjs?v=1.14.0';
 
 // Straight 4/4 patterns adapted from Rhythm Cruise's built-in stages 1–6.
 // Progression symbols are in C, matching Pitch Cruise's built-in progressions.

@@ -1,4 +1,4 @@
-import {bindOutsideDismiss} from '../score-ui.mjs?v=1.11.8';
+import {bindOutsideDismiss} from '../score-ui.mjs?v=1.14.0';
 
 const guides = {
     editor: [

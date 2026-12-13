@@ -108,7 +108,7 @@
     var sectionPlaybackSelection=null;
     var scoreSettings=null,scoreSettingsPending=null,emptySlotSelection=null;
     function prepareScoreSettings(){
-        if(!scoreSettingsPending)scoreSettingsPending=import('./score-settings.mjs?v=1.11.8').then(function(module){scoreSettings=module.createScoreSettings({C:CS(),document:document,getSession:function(){return state.session;},canEdit:editorCanMove,execute:runStructureOperation,createPreviewAudio:createLayoutPreview,loadChordPicker:prepareChordPicker,previewPaperOptions:project=>paperRenderOptions(project,null),closed:refreshSessionStatus,changed:function(change){
+        if(!scoreSettingsPending)scoreSettingsPending=import('./score-settings.mjs?v=1.14.0').then(function(module){scoreSettings=module.createScoreSettings({C:CS(),document:document,getSession:function(){return state.session;},canEdit:editorCanMove,execute:runStructureOperation,createPreviewAudio:createLayoutPreview,loadChordPicker:prepareChordPicker,previewPaperOptions:project=>paperRenderOptions(project,null),closed:refreshSessionStatus,changed:function(change){
             emptySlotSelection=null;var oldIds=new Set(change.previous.bars.map(function(b){return b.id;})),added=state.session.draft.bars.findIndex(function(b){return !oldIds.has(b.id);});redrawSession(false);
             if(change.mode==='slot'&&added>=0){editorOpen=true;selectSheetBar(added+1);}refreshSessionStatus();
         }});return scoreSettings;}).catch(function(e){scoreSettingsPending=null;setSaveStatus(e.message||'編集画面を読み込めませんでした',true);});return scoreSettingsPending;
@@ -118,7 +118,7 @@
     }
     var editorHelp=null,editorHelpPending=null;
     function prepareEditorHelp(){
-        if(!editorHelpPending)editorHelpPending=import('./editor-help.mjs?v=1.11.8').then(function(module){editorHelp=module.createEditorHelp({document:document,closed:refreshToolbarActions});return editorHelp;}).catch(function(){editorHelpPending=null;setSaveStatus('操作ガイドを読み込めませんでした。もう一度お試しください',true);});return editorHelpPending;
+        if(!editorHelpPending)editorHelpPending=import('./editor-help.mjs?v=1.14.0').then(function(module){editorHelp=module.createEditorHelp({document:document,closed:refreshToolbarActions});return editorHelp;}).catch(function(){editorHelpPending=null;setSaveStatus('操作ガイドを読み込めませんでした。もう一度お試しください',true);});return editorHelpPending;
     }
     function openEditorHelp(trigger){
         if(!state.active||!editorOpen||!operationEligible()||els.slotOverlay.querySelector('.is-composing'))return;
@@ -364,10 +364,21 @@
             }else finishTextInputs();
         });
     }
+    // Only normalize committed melody input. Leave IME preedit, lyrics and chord names alone.
+    function normalizeMelodyKana(input) {
+        const convert = text => text.normalize('NFC').replace(/[どれみふぁそらし]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+        const value = input.value, normalized = convert(value);
+        if (value === normalized) return;
+        const start = convert(value.slice(0, input.selectionStart)).length;
+        const end = convert(value.slice(0, input.selectionEnd)).length;
+        input.value = normalized;
+        input.setSelectionRange(start, end);
+    }
     function applyTextInput(input, event) {
         var info = textControls.get(input);
         if (!info || !input.isConnected || (info.session && info.session !== state.session) ||
             info.composing || (event && event.isComposing)) return { ok: true, deferred: true, warnings: [] };
+        if(info.target.kind==='doremi')normalizeMelodyKana(input);
         if(CS().localChordForms&&info.target.kind==='chord'&&input.value.trim()&&!CS().localChordForms.authorize(state.session)){var pending=textDiagnostics.get(state.session);if(!pending){pending=new Map();textDiagnostics.set(state.session,pending);}pending.set(input,'楽器条件の確認待ちです');input.setAttribute('aria-invalid','true');refreshSessionStatus();return {ok:false,error:'楽器条件の確認をキャンセルしました'};}
         if (!textAdapter) textAdapter = CS().structureText.create({ model: CS().model,afterEdit:CS().localChordForms?CS().localChordForms.reconcile:null,
             getSession: function () { return state.session; },
@@ -1611,8 +1622,8 @@ dialog.sc-delete-confirm{width:min(29rem,calc(100vw - 24px));padding:clamp(14px,
 #sc-slot-overlay .solfege-cell input:not(:focus):not(.is-invalid) {color:transparent!important;}
 #sc-slot-overlay .solfege-colors {position:absolute;z-index:2;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;white-space:nowrap;overflow:hidden;font-size:max(11px,calc(13px * var(--bar-loupe-scale,1)));font-weight:600;}
 #sc-slot-overlay .solfege-cell input:focus + .solfege-colors {visibility:hidden;}
-#sc-slot-overlay .solfege-cell.piano-color-mode input {color:transparent!important;caret-color:transparent;}
-#sc-slot-overlay .solfege-cell.piano-color-mode input:focus + .solfege-colors {visibility:visible;}
+#sc-slot-overlay .solfege-cell:is(.piano-color-mode,.melody-alias) input {color:transparent!important;caret-color:transparent;}
+#sc-slot-overlay .solfege-cell:is(.piano-color-mode,.melody-alias) input:focus + .solfege-colors {visibility:visible;}
 :is(#sc-sheet-scale-box,.sc-preset-sheet-frame,.sc-song-preview,.sc-section-preview) .sheet-bar-strum{column-gap:0;margin:0 calc(-1 * var(--sheet-bar-pad-x));padding:3px 0 0;border-radius:0;background:transparent;box-shadow:none;}
 :is(#sc-sheet-scale-box,.sc-preset-sheet-frame,.sc-song-preview,.sc-section-preview) .sheet-bar-strum>span:not([data-playback-band]){border-radius:0;background:transparent;box-shadow:none;}
 @media print{:is(#sc-sheet-scale-box,.sc-preset-sheet-frame,.sc-song-preview,.sc-section-preview) .sheet-bar-strum,:is(#sc-sheet-scale-box,.sc-preset-sheet-frame,.sc-song-preview,.sc-section-preview) .sheet-bar-strum>span{background:transparent!important;box-shadow:none!important;}}
@@ -1774,7 +1785,7 @@ html:has(#screen-sheet-cruise:not(.hidden):not([hidden])):has(#sc-slot-overlay:n
 #sc-slot-overlay .doremi-piano{container-type:inline-size;}
 @container(max-width:460px){
 #sc-slot-overlay .piano-heading{grid-template-columns:minmax(0,1fr) auto;}
-#sc-slot-overlay .piano-heading-left{display:contents;}
+#sc-slot-overlay .piano-heading-left{grid-column:1;grid-row:1;}
 #sc-slot-overlay .piano-heading .piano-octave-controls{grid-column:1;grid-row:1;justify-self:start;}
 #sc-slot-overlay .piano-heading .piano-melody-center{grid-column:1/-1;grid-row:2;}#sc-slot-overlay .piano-heading [data-piano-close]{grid-column:2;grid-row:1;}
 #sc-slot-overlay .piano-heading>span:last-child{display:none;}
@@ -1782,10 +1793,35 @@ html:has(#screen-sheet-cruise:not(.hidden):not([hidden])):has(#sc-slot-overlay:n
 @container(max-width:220px){
 #sc-slot-overlay .piano-heading{grid-template-columns:minmax(0,1fr);}
 #sc-slot-overlay .piano-heading [data-piano-close]{grid-column:1;grid-row:1;}
-#sc-slot-overlay .piano-heading .piano-octave-controls{grid-column:1;grid-row:2;justify-self:start;}
+#sc-slot-overlay .piano-heading-left{grid-row:2;}
 #sc-slot-overlay .piano-heading .piano-melody-center{grid-column:1;grid-row:3;}
 }
-#sc-slot-overlay .piano-range-edges{display:flex;justify-content:space-between;margin-top:6px;}
+#sc-slot-overlay :is(.piano-accidentals,.piano-mode){display:inline-flex;align-items:stretch;flex:none;}
+#sc-slot-overlay :is(.piano-accidentals,.piano-mode) button:first-child{border-radius:6px 0 0 6px;}
+#sc-slot-overlay :is(.piano-accidentals,.piano-mode) button:last-child{border-radius:0 6px 6px 0;margin-left:-1px;}
+/* Preserve the former full-width glyph's hit area independently of its type size. */
+#sc-slot-overlay .piano-accidentals button{
+    --hit-glyph:max(18px,calc(19px * var(--bar-loupe-scale,1)));
+    min-width:max(34px,calc(var(--hit-glyph) + 20px * var(--bar-loupe-scale,1) + 2px));
+    min-height:calc(var(--hit-glyph) + 10px);
+    line-height:1;padding-block:4px;
+}
+#sc-slot-overlay .piano-mode button{white-space:nowrap;}
+#sc-slot-overlay .piano-range-edges{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin-top:8px;}
+#sc-slot-overlay .piano-range-edges>[data-piano-range-step]:first-child{justify-self:start;}
+#sc-slot-overlay .piano-range-edges>[data-piano-range-step]:last-child{justify-self:end;}
+#sc-slot-overlay .piano-switches{display:flex;gap:12px;align-items:center;justify-content:center;}
+#sc-slot-overlay .doremi-piano .piano-concert{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:transparent;border-color:transparent;padding-inline:5px;}
+#sc-slot-overlay .piano-concert::before{content:"";display:inline-grid;place-items:center;width:1.05em;height:1.05em;border:1px solid #8d99a7;border-radius:3px;background:white;line-height:1;}
+#sc-slot-overlay .piano-concert[aria-checked=true]::before{content:"✓";font-weight:700;color:white;border-color:#406286;background:#406286;}
+@container(max-width:440px){
+    #sc-slot-overlay .piano-switches{flex-direction:column;gap:5px;}
+    #sc-slot-overlay .piano-range-edges button{padding-inline:6px;}
+}
+@container(max-width:200px){
+    #sc-slot-overlay .piano-range-edges{grid-template-columns:1fr 1fr;}
+    #sc-slot-overlay .piano-switches{grid-row:1;grid-column:1/-1;}
+}
 #sc-slot-overlay .piano-heading strong {font-size:max(12px,calc(13px * var(--bar-loupe-scale,1)));color:#435ca0;}
 #sc-slot-overlay .piano-heading .piano-target {flex:1;margin:0;}
 #sc-slot-overlay .piano-spacer {flex:1;}
@@ -1804,10 +1840,22 @@ html:has(#screen-sheet-cruise:not(.hidden):not([hidden])):has(#sc-slot-overlay:n
 #sc-slot-overlay .piano-keys {display:grid;position:relative;min-width:660px;height:max(100px,calc(108px * var(--bar-loupe-scale,1)));margin-top:8px;}
 #sc-slot-overlay .piano-keys button {border-radius:0 0 5px 5px;min-width:0;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;line-height:1.3;}
 #sc-slot-overlay .piano-keys small {font-size:.7em;}
-#sc-slot-overlay .piano-keys .piano-white {padding-bottom:8px;font-weight:700;}
-#sc-slot-overlay .piano-keys .piano-black {position:absolute;top:0;width:7%;height:58%;background:#303b44;color:white;z-index:1;padding-bottom:5px;}
-#sc-slot-overlay .piano-keys .piano-black[aria-pressed=true] {background:#806432;color:white;}
-#sc-slot-overlay .piano-keys .piano-black span {font-size:.7em;}
+#sc-slot-overlay .piano-keys .piano-white {padding-bottom:8px;font-weight:700;container-type:inline-size;}
+#sc-slot-overlay .piano-keys .piano-white span{white-space:nowrap;font-size:min(1em,max(9px,48cqi));}
+@container(max-width:30px){
+    #sc-slot-overlay .piano-keys .piano-white .long-label{transform:scaleX(.68);}
+}
+#sc-slot-overlay .piano-keys .piano-black {position:absolute;top:0;width:7%;height:58%;background:#303b44;z-index:1;padding-bottom:5px;container-type:inline-size;gap:2px;color:#b1bbc4;line-height:1.15;}
+#sc-slot-overlay .piano-keys .piano-white[data-in-scale=false]{color:#818991;font-weight:400;}
+#sc-slot-overlay .piano-keys .piano-black[data-in-scale=true]{color:#ffedb9;font-weight:700;}
+#sc-slot-overlay .piano-keys .piano-black[aria-pressed=true]{background:#806432;color:white;}
+#sc-slot-overlay .piano-keys .piano-black :is(span,small){font-size:clamp(9px,48cqi,12px);white-space:nowrap;}
+#sc-slot-overlay .piano-keys .piano-black small{font-size:clamp(9px,42cqi,10px);}
+#sc-slot-overlay .piano-keys .piano-black .long-label{transform:scaleX(.68);}
+@container(max-width:16px){
+    #sc-slot-overlay .piano-keys .piano-black :is(span,small){writing-mode:vertical-rl;text-orientation:upright;}
+    #sc-slot-overlay .piano-keys .piano-black .long-label{transform:none;}
+}
 #sc-slot-overlay .dock-lyrics-beat-res-btn {width:calc(24px * var(--bar-loupe-scale,1));min-height:calc(12px * var(--bar-loupe-scale,1));font-size:calc(8px * var(--bar-loupe-scale,1));gap:calc(1.5px * var(--bar-loupe-scale,1));}
 #sc-slot-overlay .dock-lyrics-beat-res-btn.is-local::before {width:calc(6.5px * var(--bar-loupe-scale,1));height:calc(6.5px * var(--bar-loupe-scale,1));}
 #sc-slot-overlay .dock-strum-grid.is-inherited {opacity:1;}
@@ -2841,9 +2889,9 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
     }
 
     function cellDoremiText(events,span,project){
-        if(events.length===1 && events[0].kind==='note' && events[0].durationTicks===span)return pianoToken(events[0].pitch,project);
+        if(events.length===1 && events[0].kind==='note' && events[0].durationTicks===span)return melodyToken(events[0].pitch,project);
         var unit=events.length===1?events[0].durationTicks:span;function gcd(a,b){while(b){var r=a%b;a=b;b=r;}return a;}events.forEach(function(e){unit=gcd(unit,e.durationTicks);});
-        return events.filter(function(e){return e.kind==='note';}).map(function(e){var held=e.provenance.timing.onset.origin==='auto-assigned'&&e.provenance.timing.duration.origin==='user-set';return pianoToken(e.pitch,project)+(e.durationTicks<=span?'〜'.repeat(Math.min(16,Math.max(held?1:0,e.durationTicks/unit-1))):'');}).join('');
+        return events.filter(function(e){return e.kind==='note';}).map(function(e){var held=e.provenance.timing.onset.origin==='auto-assigned'&&e.provenance.timing.duration.origin==='user-set';return melodyToken(e.pitch,project)+(e.durationTicks<=span?'〜'.repeat(Math.min(16,Math.max(held?1:0,e.durationTicks/unit-1))):'');}).join('');
     }
     function pitchCellGroup(events,tick){return events.length>0&&events[0].onsetTick===tick&&events.every(function(e){return e.kind==='note';});}
     function autoCellGroup(events,tick,span){
@@ -2853,7 +2901,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
     // UI selection only. Notes, timing, history and persistence remain Session-owned.
     var typingOctaves=new WeakMap();
     function typingOctave(owner){return typingOctaves.has(owner)?typingOctaves.get(owner):owner.draft.solfege.tonic.octave;}
-    var piano={open:false,owner:null,barId:null,tick:0,span:240,eventId:null,adding:false,octave:3,sound:true,colorsOpen:false,message:''};
+    var piano={open:false,relative:true,letters:false,owner:null,barId:null,tick:0,span:240,eventId:null,adding:false,octave:3,sound:true,colorsOpen:false,message:''};
     // Short pitch audition only; all contexts/leases belong to the existing coordinator.
     function createPianoAudition(options){
         var audio=options.coordinator,handle=null,context=null,voice=null,lease=null,epoch=0,idleTimer=null,endTimer=null,pumpTimer=null,error=null,failed=false,mode=null;
@@ -2992,7 +3040,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         pianoBankPromise=new Promise(function(resolve,reject){
             var script=document.createElement('script'),timer=setTimeout(function(){finish(false);},10000);
             function finish(ok){clearTimeout(timer);script.onload=script.onerror=null;if(!ok){script.remove();pianoBankPromise=null;reject(Error('ピアノ音源を読み込めませんでした'));}else resolve(CS().pianoSamples);}
-            script.src=new URL('../../../vendor/piano/salamander-bank.js?v=1.11.8',pianoScriptURL).href;script.onload=function(){finish(!!CS().pianoSamples);};script.onerror=function(){finish(false);};document.head.appendChild(script);
+            script.src=new URL('../../../vendor/piano/salamander-bank.js?v=1.14.0',pianoScriptURL).href;script.onload=function(){finish(!!CS().pianoSamples);};script.onerror=function(){finish(false);};document.head.appendChild(script);
         });return pianoBankPromise;
     }
     function ensureGuitarBank(){
@@ -3000,7 +3048,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         if(guitarBankPromise)return guitarBankPromise;
         guitarBankPromise=new Promise(function(resolve,reject){var script=document.createElement('script'),timer=setTimeout(function(){done(false);},10000);
             function done(ok){clearTimeout(timer);script.onload=script.onerror=null;if(ok)resolve(CS().guitarSamples);else{script.remove();guitarBankPromise=null;reject(Error('アコギ音源を読み込めませんでした'));}}
-            script.src=new URL('../../../vendor/guitar/acoustic-bank.js?v=1.11.8',pianoScriptURL).href;script.onload=function(){done(!!CS().guitarSamples);};script.onerror=function(){done(false);};document.head.appendChild(script);
+            script.src=new URL('../../../vendor/guitar/acoustic-bank.js?v=1.14.0',pianoScriptURL).href;script.onload=function(){done(!!CS().guitarSamples);};script.onerror=function(){done(false);};document.head.appendChild(script);
         });return guitarBankPromise;
     }
     async function loadPianoSample(ctx,midi,part){
@@ -3182,7 +3230,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
     // Preload on workspace activation; never await an import inside the audio gesture.
     var scorePlayback=null,scoreUI=null,scorePlaybackPending=null;
     function prepareScorePlayback(){
-        if(!scorePlaybackPending)scorePlaybackPending=Promise.all([import('./score-playback.mjs?v=1.11.8'),import('../score-ui.mjs?v=1.11.8'),import('./editor-scroll.mjs?v=1.11.8')]).then(function(modules){scorePlayback=modules[0];scoreUI=modules[1];if(els.root){mountEditorScroll(modules[2]);scoreUI.applyScoreTheme(els.root,CS().localPaperLayout?.value.appearance.interaction);if(els.slotOverlay)scoreUI.applyScoreTheme(els.slotOverlay,CS().localPaperLayout?.value.appearance.interaction);scoreUI.installScoreUI(document);var audio=q('sc-playback-settings');if(audio)scoreUI.styleAudioButton(audio);mountPracticeTransport();if(!scoreFullscreen){scoreFullscreen=scoreUI.mountScoreFullscreen(els.root,q('sc-toolbar-head-actions'),{className:'sc-focused',attribute:'scoreFullscreen',openSettings:()=>q('sc-paper-settings')?.click()});scoreFullscreen.button.id='sc-fullscreen';els.root.addEventListener('scorefullscreenchange',function(){if(barPreviewPhase==='playing')beginPlaybackFollow();});const fullscreenCommand=q('sc-menu-fullscreen');if(fullscreenCommand)fullscreenCommand.disabled=false;}}return scorePlayback;}).catch(function(){scorePlaybackPending=null;});return scorePlaybackPending;
+        if(!scorePlaybackPending)scorePlaybackPending=Promise.all([import('./score-playback.mjs?v=1.14.0'),import('../score-ui.mjs?v=1.14.0'),import('./editor-scroll.mjs?v=1.14.0')]).then(function(modules){scorePlayback=modules[0];scoreUI=modules[1];if(els.root){mountEditorScroll(modules[2]);scoreUI.applyScoreTheme(els.root,CS().localPaperLayout?.value.appearance.interaction);if(els.slotOverlay)scoreUI.applyScoreTheme(els.slotOverlay,CS().localPaperLayout?.value.appearance.interaction);scoreUI.installScoreUI(document);var audio=q('sc-playback-settings');if(audio)scoreUI.styleAudioButton(audio);mountPracticeTransport();if(!scoreFullscreen){scoreFullscreen=scoreUI.mountScoreFullscreen(els.root,q('sc-toolbar-head-actions'),{className:'sc-focused',attribute:'scoreFullscreen',openSettings:()=>q('sc-paper-settings')?.click()});scoreFullscreen.button.id='sc-fullscreen';els.root.addEventListener('scorefullscreenchange',function(){if(barPreviewPhase==='playing')beginPlaybackFollow();});const fullscreenCommand=q('sc-menu-fullscreen');if(fullscreenCommand)fullscreenCommand.disabled=false;}}return scorePlayback;}).catch(function(){scorePlaybackPending=null;});return scorePlaybackPending;
     }
     function refreshPracticeTransport(){
         if(practiceOwner!==state.session){practiceOwner=state.session;var saved=CS().storage.getAppSetting('scorePracticeBpmV1'),tempo=saved?.[state.session?.draft.projectId];practiceBpm=typeof tempo==='number'&&Number.isFinite(tempo)&&tempo>=20&&tempo<=400?tempo:null;editorRepeat=false;autoRangeRepeat=false;lastAutoRange='';}
@@ -3354,25 +3402,92 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         var tonic=project.solfege.tonic,key=tonic.step+window.ChordCruise.theory.formatAccidental(tonic.alter);
         return window.ChordCruise.theory.spellScaleNotes({tonicPc:CS().theory.keyToSemitone(key),tonicName:key,scaleId:'major'});
     }
+    const naturalKeys='C D EF G A B';
     function pianoPitch(midi,project){
+        // The input basis, never the choice of display alphabet, determines pitch.
+        const natural=naturalKeys[midi%12];
+        if(!piano.relative&&natural!==' '){
+            return {step:natural,alter:0,octave:Math.floor(midi/12)-1};
+        }
         var scale=pianoScale(project),pc=midi%12,pcs={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
         var spelled=scale.find(function(n){return (pcs[n.letter]+n.accidental+12)%12===pc;});
         if(!spelled){var flat=scale.reduce(function(n,s){return n+s.accidental;},0)<0;
-            var letters=flat?['C','D','D','E','E','F','G','G','A','A','B','B']:['C','C','D','D','E','F','F','G','G','A','A','B'];
-            var step=letters[pc];spelled={letter:step,accidental:pc-pcs[step]};
+            var namesByPitch=flat?['C','D','D','E','E','F','G','G','A','A','B','B']:['C','C','D','D','E','F','F','G','G','A','A','B'];
+            var step=namesByPitch[pc];spelled={letter:step,accidental:pc-pcs[step]};
         }
         return {step:spelled.letter,alter:spelled.accidental,octave:(midi-pcs[spelled.letter]-spelled.accidental)/12-1};
     }
-    function pianoToken(pitch,project,short){
-        var scale=pianoScale(project),degree=scale.findIndex(function(n){return n.letter===pitch.step;}),alter=pitch.alter-scale[degree].accidental;
-        var octave=(CS().model.schema2.pitchMidi(pitch)-CS().model.schema2.pitchMidi(project.solfege.tonic)-[0,2,4,5,7,9,11][degree]-alter)/12;
-        return ['ド','レ','ミ','ファ','ソ','ラ','シ'][degree]+(alter>0?'♯'.repeat(alter):'♭'.repeat(-alter))+(short?'':octave>0?'↑'.repeat(octave):'↓'.repeat(-octave));
+    const syllables=['ド','レ','ミ','ファ','ソ','ラ','シ'];
+    const letters='CDEFGAB';
+    const intervals=[0,2,4,5,7,9,11];
+    function accidentalText(alter){
+        return alter>0?'♯'.repeat(alter):'♭'.repeat(-alter);
+    }
+    function pitchLetters(pitch){
+        return pitch.step+accidentalText(pitch.alter);
+    }
+    // Both alphabets name the same seven steps. Only the concert switch
+    // changes their reference from the song tonic to C.
+    function melodyToken(pitch,project,short){
+        let degree=letters.indexOf(pitch.step),alter=pitch.alter,octave=pitch.octave;
+        if(piano.relative){
+            const scale=pianoScale(project);
+            degree=scale.findIndex(n=>n.letter===pitch.step);
+            alter-=scale[degree].accidental;
+            const midi=CS().model.schema2.pitchMidi;
+            octave=project.solfege.tonic.octave+(midi(pitch)-midi(project.solfege.tonic)-intervals[degree]-alter)/12;
+        }
+        const label=(piano.letters?letters:syllables)[degree]+accidentalText(alter);
+        if(short)return label;
+        if(!piano.relative)return label+octave;
+        const delta=octave-project.solfege.tonic.octave;
+        return label+(delta>0?'↑'.repeat(delta):'↓'.repeat(-delta));
+    }
+    function parseMelodyText(text,owner,fromKeyboard=false){
+        const source=text.normalize('NFKC').replace(/([A-Gドレミァソラシ])b/g,'$1♭');
+        const base=fromKeyboard?owner.draft.solfege.tonic.octave:typingOctave(owner);
+        const notes=[];
+        // Uppercase Bb is B-flat. Lowercase "abc" is three notes. Preserve
+        // the original text during composition and allow mixed alphabets.
+        const token=/(ファ|[ドレミソラシA-Ga-g])([#♯♭↑↓0-9]*)([〜~ーｰ−-]*)/y;
+        for(let i=0;i<source.length;){
+            if(/[\s、。・,\/|]/.test(source[i])){i++;continue;}
+            token.lastIndex=i;
+            const match=token.exec(source);
+            if(!match)return {notes:[],warnings:['invalid-note']};
+            const [,name,marks,holds]=match;
+            const step=syllables.includes(name)?syllables.indexOf(name):letters.indexOf(name.toUpperCase());
+            let alter=0,octave=base,number=false;
+            for(const mark of marks){
+                if(mark==='↑')octave++;
+                else if(mark==='↓')octave--;
+                else if(mark==='♯'||mark==='#')alter++;
+                else if(mark==='♭')alter--;
+                else if(number)return {notes:[],warnings:['invalid-octave']};
+                else {octave=Number(mark);number=true;}
+            }
+            notes.push({step,alter,octave,extensions:holds.length});
+            i=token.lastIndex;
+        }
+        return {notes,warnings:[]};
+    }
+    function inputPitch(note,project,scale){
+        if(!piano.relative)return {step:letters[note.step],alter:note.alter,octave:note.octave};
+        const basis={...project.solfege.tonic,octave:note.octave};
+        const spelled=scale[note.step],alter=spelled.accidental+note.alter;
+        const midi=CS().model.schema2.pitchMidi(basis)+intervals[note.step]+note.alter;
+        return {step:spelled.letter,alter,octave:(midi-naturalKeys.indexOf(spelled.letter)-alter)/12-1};
     }
     function pianoContext(){
         var owner=state.session,bar=getSelectedBar();if(!owner||!bar||owner.draft.schemaVersion!==2)return null;
         var canonical=owner.draft.bars[bar.barNumber-1],ranges=editorCellRanges(bar,getStrumGridResolution(bar),'doremi');
         if(piano.owner!==owner||piano.barId!==canonical.id){piano.owner=owner;piano.barId=canonical.id;piano.tick=0;piano.eventId=null;piano.adding=false;piano.message='';}
-        var range=ranges.filter(function(r){return r.tick<=piano.tick;}).pop()||ranges[0];piano.tick=range.tick;piano.span=range.span;
+        var range=ranges.filter(function(r){return r.tick<=piano.tick;}).pop()||ranges[0];
+        // While typing several notes the field still spans the old grid until redraw.
+        // Include every visible token so clicking the second note cannot edit the first.
+        const field=editorRoot()?.querySelector('.editor-measure[data-bar-number="'+bar.barNumber+'"] [data-overlay-field="doremi"][data-slot-tick="'+piano.tick+'"]');
+        if (field) range={...range,tick:piano.tick,span:Number(field.dataset.slotTicks)};
+        piano.tick=range.tick;piano.span=range.span;
         var events=canonical.melody.filter(function(e){return e.onsetTick>=range.tick&&e.onsetTick<range.tick+range.span;});
         var selected=events.find(function(e){return e.id===piano.eventId;});if(!selected&&!piano.adding)selected=events[0];
         piano.eventId=selected?selected.id:null;
@@ -3387,8 +3502,18 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
     }
     function finishPianoChange(c){
         if(c.owner!==state.session||state.session.draft.bars[state.selectedBarNumber-1]?.id!==c.bar.id)return;
+        const selectedId=piano.eventId;
         renderPreview(true);renderSlotOverlayContent();
-        queueEditorFrame(function(){if(collapsedEditorRows.has('doremi'))return;var field=editorRoot().querySelector('[data-overlay-field="doremi"][data-slot-tick="'+c.range.tick+'"]');if(field){field.parentElement.classList.add('piano-color-mode');field.focus({preventScroll:true});field.setSelectionRange(field.value.length,field.value.length);}});
+        queueEditorFrame(function(){
+            if(collapsedEditorRows.has('doremi')||c.owner!==state.session||c.owner.draft.bars[state.selectedBarNumber-1]?.id!==c.bar.id)return;
+            const token=Array.from(editorRoot().querySelectorAll('[data-piano-event]')).find(el=>el.dataset.pianoEvent===selectedId);
+            const field=token?.closest('.solfege-cell')?.querySelector('input') ||
+                editorRoot().querySelector('[data-overlay-field="doremi"][data-slot-tick="'+c.range.tick+'"]');
+            if(!field)return;
+            field.parentElement.classList.add('piano-color-mode');
+            field.focus({preventScroll:true});
+            field.setSelectionRange(field.value.length,field.value.length);
+        });
     }
     function pianoMessage(message){piano.message=message;setSaveStatus(message,true);refreshPiano();}
     function pianoAppendRange(c){
@@ -3426,6 +3551,41 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         }
         if(within)chooseTarget();else requestAnimationFrame(chooseTarget);
     }
+    // Accidental buttons modify the written degree, even when the key signature
+    // already alters that letter. Never respell it as an adjacent degree.
+    function accidentalChoice(c, sign) {
+        if (!c || c.event?.kind !== 'note' || piano.adding || els.slotOverlay.hasAttribute('data-cell-cleared')) return null;
+        if (!piano.open && (!cellEditStart?.key.startsWith('doremi:') || c.events.length !== 1)) return null;
+        const project = c.owner.draft, event = c.event;
+        if (noteAtPreviousBarEnd(project,state.selectedBarNumber-1,event.onsetTick)?.tieToNext === event.id) return null;
+        const pitch = event.pitch;
+        const base = !piano.relative ? 0 : pianoScale(project).find(n => n.letter === pitch.step).accidental;
+        const pressed = pitch.alter === base + sign;
+        const adjusted = {...pitch, alter:pressed ? base : base + sign};
+        const midi = CS().model.schema2.pitchMidi(adjusted);
+        return midi >= 21 && midi <= 108 ? {pitch:adjusted, midi, pressed} : null;
+    }
+    function applyAccidental(c, sign) {
+        const choice = accidentalChoice(c, sign);
+        if (!choice || pianoBlocked(c)) return;
+        c.owner.finishTextGroup();
+        const result = c.owner.runOperation('メロディの臨時記号', project => {
+            let index = state.selectedBarNumber - 1;
+            let note = project.bars[index].melody.find(e => e.id === c.event.id);
+            if (!note || !currentFrame(c.frame)) throw Error('対象の音が変わりました');
+            // A tie across a barline uses separate note events with the same pitch.
+            while (note) {
+                const next = note.tieToNext && CS().model.schema2.melodyTieTarget(project,index,note);
+                note.pitch = {...choice.pitch};
+                note = next;
+                index++;
+            }
+        });
+        if (!result.ok) return pianoMessage(result.error || '臨時記号を変更できませんでした');
+        piano.message = '';
+        finishPianoChange(c);
+        if (piano.open) playPianoAudition(choice.midi);
+    }
     function pianoWrite(c,action,midi){
         if(pianoBlocked(c)){pianoMessage('入力・保存・競合の状態を確認してください。元の内容を保持しています。');return;}
         if(action==='pitch'&&(!Number.isInteger(midi)||midi<21||midi>108))return;
@@ -3435,7 +3595,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         if(action==='pitch'&&!selected&&!insertRange){
             var field=editorRoot().querySelector('[data-overlay-field="doremi"][data-slot-tick="'+range.tick+'"]');
             if(!field||!field._applyBeatValue||field.readOnly||c.events.length&&!autoCellGroup(c.events,range.tick,range.span)){setSaveStatus('既存の音価を保持するため、このマスへの音の追加は適用できません。',true);return;}
-            var token=pianoToken(pianoPitch(midi,owner.draft),owner.draft),previous=field.value;
+            var token=melodyToken(pianoPitch(midi,owner.draft),owner.draft),previous=field.value;
             var result=field._applyBeatValue((piano.adding?previous:'')+token);
             if(!result.ok){field._applyBeatValue(previous);refreshPiano();pianoMessage(result.error||'隣の音と重なるため適用できません。');return;}
             owner.finishTextGroup();var updated=owner.draft.bars.find(function(b){return b.id===c.bar.id;}).melody.filter(function(e){return e.onsetTick>=range.tick&&e.onsetTick<range.tick+range.span;});
@@ -3500,7 +3660,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         if (root && !root.hidden) populateChordPicker(root);
     }
     function prepareChordPicker(){
-        if(!chordPickerModule)chordPickerModule=import('./chord-picker.mjs?v=1.11.8')
+        if(!chordPickerModule)chordPickerModule=import('./chord-picker.mjs?v=1.14.0')
             .then(function(module){return module.createChordPicker(CS(),window.ChordCruise);})
             .catch(function(error){chordPickerModule=null;throw error;});
         return chordPickerModule;
@@ -3589,13 +3749,55 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         els.slotOverlay.classList.toggle('piano-open',piano.open);
         var heading=document.createElement('div');heading.className='piano-heading';
         function changeTypingOctave(value){if(pianoBlocked(c))return;c.owner.finishTextGroup();typingOctaves.set(c.owner,value);refreshPiano();}
-        var octave=typingOctave(c.owner),tonic=c.owner.draft.solfege.tonic,name=tonic.step+window.ChordCruise.theory.formatAccidental(tonic.alter);
+        var octave=typingOctave(c.owner),tonic=c.owner.draft.solfege.tonic,name=piano.relative?pitchLetters(tonic):'C';
         var octaveControls=document.createElement('div');octaveControls.className='piano-octave-controls';octaveControls.setAttribute('role','group');octaveControls.setAttribute('aria-label','入力オクターブ');
         [-1,1].forEach(function(dir){if(dir===1){var readout=document.createElement('output');readout.dataset.typingOctave='';readout.dataset.octave=octave;readout.textContent=name+octave;readout.title='直接入力する音のオクターブ。入力済みの音は変更しません';readout.setAttribute('aria-label','入力オクターブ '+name+octave);octaveControls.appendChild(readout);}var step=button(dir<0?'↓':'↑',function(){changeTypingOctave(Math.max(0,Math.min(8,octave+dir)));},{'data-typing-step':dir,'aria-label':dir<0?'入力と鍵盤を1オクターブ下げる':'入力と鍵盤を1オクターブ上げる'});step.disabled=pianoBlocked(c)||(dir<0?octave===0:octave===8);octaveControls.appendChild(step);});heading.appendChild(octaveControls);
+        var accidentals=document.createElement('div');
+        accidentals.className='piano-accidentals';
+        accidentals.setAttribute('role','group');
+        accidentals.setAttribute('aria-label','選択音の臨時記号');
+        for (const sign of [1,-1]) {
+            const choice=accidentalChoice(c,sign);
+            const label=sign===1?'シャープ':'フラット';
+            const b=button(sign===1?'♯':'♭',()=>applyAccidental(c,sign),{
+                'data-piano-accidental':sign,'aria-label':label,'aria-pressed':String(!!choice?.pressed)
+            });
+            b.title=choice?(choice.pressed?label+'を外す':label+'を付ける'):'メロディの音の先頭を選択してください';
+            b.disabled=!choice||pianoBlocked(c);
+            accidentals.appendChild(b);
+        }
+        heading.appendChild(accidentals);
         var left=document.createElement('div');left.className='piano-heading-left';while(heading.firstChild)left.appendChild(heading.firstChild);heading.appendChild(left);if(piano.open){var melody=buildBarPlayButton(true);melody.classList.add('piano-melody-center');heading.appendChild(melody);}if(piano.open)heading.appendChild(button('閉じる',function(){if(pianoBlocked(pianoContext()))return;piano.open=false;stopPianoAudition();els.slotOverlay.querySelectorAll('.piano-color-mode').forEach(function(e){e.classList.remove('piano-color-mode');});refreshPiano();},{'data-piano-close':'','aria-label':'メロディのカードを閉じる'}));else heading.appendChild(document.createElement('span'));
         root.appendChild(heading);
         if(!piano.open){if(piano.message){var notice=document.createElement('p');notice.className='piano-help';notice.setAttribute('role','status');notice.textContent=piano.message;root.appendChild(notice);}return;}
         var toolbar=document.createElement('div');toolbar.className='piano-controls';
+        function changeInputMode(relative,showLetters){
+            if((piano.relative===relative&&piano.letters===showLetters)||pianoBlocked(c))return;
+            c.owner.finishTextGroup();
+            piano.relative=relative;
+            piano.letters=showLetters;
+            // Refresh presentation and the original input buffers together,
+            // without editing the stored notes or moving the selection.
+            els.slotOverlay.querySelectorAll('[data-overlay-field="doremi"]').forEach(field=>field._refreshNotation?.());
+            refreshPiano();
+        }
+        const switches=document.createElement('div');
+        switches.className='piano-switches';
+        const notation=document.createElement('div');
+        notation.className='piano-mode';
+        notation.setAttribute('role','group');
+        notation.setAttribute('aria-label','メロディの表記');
+        for(const showLetters of [false,true]){
+            const b=button(showLetters?'CDE':'ドレミ',()=>changeInputMode(piano.relative,showLetters),
+                {'data-piano-notation':showLetters?'letters':'solfege','aria-pressed':String(piano.letters===showLetters)});
+            b.title='表記を切り替えます。どちらでも「ど」「ド」「C」「c」で入力できます';
+            notation.appendChild(b);
+        }
+        const concert=button('実音で入力',()=>changeInputMode(!piano.relative,piano.letters),
+            {'data-piano-concert':'',role:'checkbox','aria-checked':String(!piano.relative)});
+        concert.className='piano-concert';
+        concert.title='オンで通常のピアノと同じ音。オフでド・Cを曲のキー（'+pitchLetters(tonic)+'）に合わせます';
+        switches.append(notation,concert);
         var add=button('＋',function(){if(!autoCellGroup(c.events,c.range.tick,c.range.span)&&!pianoAppendRange(c)){pianoMessage('このマスの末尾に空き時間がないため追加できません。既存の音価を保持しています。空のマスを選んでください');return;}piano.adding=true;piano.eventId=null;refreshPiano();focusPianoCell(c);},{'data-piano-add':'','aria-label':'同じマスに音を追加','aria-pressed':String(piano.adding)});
         add.disabled=pianoBlocked(c);add.title='同じマスに音を追加。手動の音価がある場合は空き時間だけを使います';toolbar.appendChild(add);
         [-1,1].forEach(function(direction){var nav=button(direction<0?'←':'→',function(){movePianoCell(direction);},{'data-piano-cell-nav':direction,'aria-label':direction<0?'前のマス':'次のマス'});nav.disabled=pianoBlocked(c);toolbar.appendChild(nav);});
@@ -3623,19 +3825,44 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
             palette.appendChild(button('初期色',function(){CS().sheetRenderer.setOctaveColors(null);savePianoColors();repaintPianoColors();},{'data-piano-colors-reset':''}));root.appendChild(palette);
         }
         var scroll=document.createElement('div');scroll.className='piano-key-scroll';var keyboard=document.createElement('div');keyboard.className='piano-keys';keyboard.setAttribute('aria-label','3オクターブのメロディ鍵盤');
-        var windowOctave=Math.max(0,Math.min(6,octave-1)),first=Math.max(21,12*(windowOctave+1)),last=Math.min(108,12*(windowOctave+4)-1),whites=[],blacks=[];
-        for(var midi=first;midi<=last;midi++){if([0,2,4,5,7,9,11].includes(midi%12))whites.push(midi);else blacks.push(midi);}
+        // Change only the geometry. The keys, highlight, audition and saved pitches
+        // all refer to the same concert MIDI numbers in both modes.
+        const tonicOffset=CS().model.schema2.pitchMidi({...tonic,octave:0})-12;
+        const offset=piano.relative ? tonicOffset : 0;
+        const start=12*(Math.max(0,Math.min(6,octave-1))+1)+offset;
+        const isWhite=midi=>naturalKeys[(midi-offset)%12]!==' ';
+        let first=octave===0?21:Math.max(21,start),last=Math.min(108,start+35);
+        if (!isWhite(first)) first--;
+        if (!isWhite(last)) last++;
+        const whites=[],blacks=[];
+        for(let midi=first;midi<=last;midi++)(isWhite(midi)?whites:blacks).push(midi);
         keyboard.style.gridTemplateColumns='repeat('+whites.length+',minmax(0,1fr))';
         var selected=c.event&&c.event.kind==='note'?CS().model.schema2.pitchMidi(c.event.pitch):null;
         function key(midi,black){
-            var pitch=pianoPitch(midi,c.owner.draft),label=pianoToken(pitch,c.owner.draft,true),absolute=pitch.step+(pitch.alter>0?'♯'.repeat(pitch.alter):'♭'.repeat(-pitch.alter))+pitch.octave;
-            var b=button('',function(){if(pianoWrite(c,'pitch',midi))playPianoAudition(midi);},{'data-piano-midi':midi,'aria-label':label+' / '+absolute,'aria-pressed':String(midi===selected)});b.className=black?'piano-black':'piano-white';b.title=label+' / '+absolute;b.disabled=pianoBlocked(c);
-            if(!black){var name=document.createElement('span');name.textContent=label;var value=document.createElement('small');value.textContent=midi%12===0?absolute:' ';b.append(name,value);b.style.color=CS().sheetRenderer.octaveColor(pitch.octave);}return b;
+            var pitch=pianoPitch(midi,c.owner.draft),label=melodyToken(pitch,c.owner.draft,true);
+            const pitchName=pitchLetters(pitch);
+            const absolute=pitchName+pitch.octave;
+            var b=button('',function(){if(pianoWrite(c,'pitch',midi))playPianoAudition(midi);},{'data-piano-midi':midi,'aria-label':label+' / '+absolute,'aria-pressed':String(midi===selected)});b.className=black?'piano-black':'piano-white';b.title=label+' / '+absolute;b.disabled=pianoBlocked(c)||midi<21||midi>108;
+            // The concert layout changes key geometry, not which pitches belong to the song.
+            const inScale=naturalKeys[(midi-tonicOffset)%12]!==' ';
+            b.dataset.inScale=String(inScale);
+            const name=document.createElement('span');
+            name.textContent=label;
+            // Keep every main label on the same baseline, including the tonic.
+            if(label===(piano.letters?'C':'ド')){
+                const hint=document.createElement('small');
+                hint.textContent=absolute;
+                b.appendChild(hint);
+            }
+            b.appendChild(name);
+            for(const part of b.children)if(part.textContent.length>2)part.classList.add('long-label');
+            if(!black&&inScale)b.style.color=CS().sheetRenderer.octaveColor(pitch.octave);
+            return b;
         }
         whites.forEach(function(midi){keyboard.appendChild(key(midi,false));});
         blacks.forEach(function(midi){var lower=whites.filter(function(n){return n<midi;}).length,k=key(midi,true),width=62/whites.length;k.style.width=width+'%';k.style.left=(lower*100/whites.length-width/2)+'%';keyboard.appendChild(k);});scroll.appendChild(keyboard);root.appendChild(scroll);
         var edges=document.createElement('div');edges.className='piano-range-edges';
-        [-1,1].forEach(function(dir){var edge=button(dir<0?'←':'→',function(){changeTypingOctave(Math.max(0,Math.min(8,octave+dir)));},{'data-piano-range-step':dir,'aria-label':dir<0?'入力と鍵盤を1オクターブ下げる':'入力と鍵盤を1オクターブ上げる'});edge.disabled=pianoBlocked(c)||(dir<0?octave===0:octave===8);edges.appendChild(edge);});root.appendChild(edges);
+        [-1,1].forEach(function(dir){var edge=button(dir<0?'←':'→',function(){changeTypingOctave(Math.max(0,Math.min(8,octave+dir)));},{'data-piano-range-step':dir,'aria-label':dir<0?'入力と鍵盤を1オクターブ下げる':'入力と鍵盤を1オクターブ上げる'});edge.disabled=pianoBlocked(c)||(dir<0?octave===0:octave===8);if(dir===1)edges.appendChild(switches);edges.appendChild(edge);});root.appendChild(edges);
         if(piano.message){var message=document.createElement('p');message.className='piano-help';message.setAttribute('role','status');message.textContent=piano.message;root.appendChild(message);}
         var credit=document.createElement('small');credit.className='piano-credit';credit.textContent='Piano: Alexander Holm / Guitar: Iowa · N. P. Brosowsky · CC BY 3.0';root.appendChild(credit);
     }
@@ -3663,6 +3890,12 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         const owner=state.session, key=cell.dataset.rangeRow+':'+cell.dataset.rangeStart;
         els.slotOverlay.removeAttribute('data-cell-cleared');
         if(cellEditStart?.owner===owner&&cellEditStart.key===key)return;
+        if (!piano.open && cell.dataset.rangeRow!=='doremi') {
+            els.slotOverlay.querySelectorAll('[data-piano-accidental]').forEach(button=>{
+                button.disabled=true;
+                button.setAttribute('aria-pressed','false');
+            });
+        }
         owner.finishTextGroup();
         const h=owner.getHistory();
         cellEditStart={owner,key,epoch:h.epoch,cursor:h.cursor,evicted:h.evictedCount,revision:owner.baseRevision};
@@ -3672,7 +3905,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         els.slotOverlay.querySelector('.editor-score-scroll')?._selectRangeCell(null);
         els.slotOverlay.setAttribute('data-cell-cleared','');
         els.slotOverlay.focus({preventScroll:true});
-        syncPianoSelection(pianoContext());syncEditorDisclosures();
+        refreshPiano();
     }
     function cancelEditorCell(event){
         const overlay=els.slotOverlay, active=document.activeElement;
@@ -4155,6 +4388,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
             function apply(composition,absoluteTokens,formMaterial,formMode,cycle){
                 input.setCustomValidity('');
                 if(input.readOnly||!input.isConnected||state.session!==owner||owner.draft.bars[bar.barNumber-1]?.id!==source.id||composing)return {ok:false};
+                if(kind==='doremi')normalizeMelodyKana(input);
                 if(!cycle&&input.value===initial&&!replacingAll&&!formMaterial&&formMode!=='auto'){input.setAttribute('aria-invalid','false');input.classList.remove('is-invalid');var prior=textDiagnostics.get(owner);if(prior)prior.delete(input);return {ok:true};}
                 if(!operationEligible()&&!composition)return {ok:false};
                 var raw=input.value.trim();
@@ -4220,23 +4454,21 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
                                 list.sort((a,b)=>a.onsetTick-b.onsetTick);return;
                             }
                         }
-                        var parsed=CS().theory.parseDoremiString(raw);
-                        if(parsed.warnings.length||!parsed.notes.length)throw Error('メロディの表記を確認してください');
+                        var parsed=parseMelodyText(raw,owner,absoluteTokens);
+                        if(parsed.warnings.length||!parsed.notes.length)throw Error('メロディの表記を確認してください（例：ど、ド、C、F#、Bb）');
                         var units=parsed.notes.reduce(function(n,e){return n+1+e.extensions;},0);
                         if(units>span)throw Error('1マスに入力する音数が多すぎます。元の音を保持しました');
                         var cellEvents=list.filter(function(e){return e.onsetTick>=tick&&e.onsetTick<tick+span;});
-                        var previous=CS().theory.parseDoremiString(initial).notes,keepTiming=parsed.notes.length===cellEvents.length&&parsed.notes.length===previous.length&&parsed.notes.every(function(n,i){return n.extensions===previous[i].extensions;});
+                        var previous=parseMelodyText(initial,owner).notes,keepTiming=parsed.notes.length===cellEvents.length&&parsed.notes.length===previous.length&&parsed.notes.every(function(n,i){return n.extensions===previous[i].extensions;});
                         if(cellEvents.length>1&&!autoCellGroup(cellEvents,tick,span)&&!keepTiming)throw Error('既存の細かな時間情報を保持しています');
                         if(units>1&&old&&!autoCellGroup(cellEvents,tick,span)&&!keepTiming)throw Error('既存の音価を変更するまとめ入力は適用できません。1音ずつ編集してください');
-                        var tonic=p.solfege.tonic,key=tonic.step+window.ChordCruise.theory.formatAccidental(tonic.alter),scale=window.ChordCruise.theory.spellScaleNotes({tonicPc:CS().theory.keyToSemitone(key),tonicName:key,scaleId:'major'});
+                        var scale=piano.relative?pianoScale(p):null;
                         var matches=replacingAll?parsed.notes.map(function(){return -1;}):matchTypedNotes(previous,parsed.notes),reserved=new Set(matches.filter(function(n){return n>=0;})),used=new Set();
                         var cursor=tick,usedUnits=0;
                         var generated=parsed.notes.map(function(note,i){
                             var matched=matches[i]>=0?cellEvents[matches[i]]:null,index=matched?matches[i]:cellEvents.findIndex(function(e,j){return !reserved.has(j)&&!used.has(j);}),existing=index>=0?cellEvents[index]:null;used.add(index);
                             var duration=keepTiming?cellEvents[i].durationTicks:Math.floor(span*(usedUnits+1+note.extensions)/units)-Math.floor(span*usedUnits/units);usedUnits+=1+note.extensions;
-                            var basis=absoluteTokens?tonic:Object.assign({},tonic,{octave:typingOctave(owner)});
-                            var spelled=scale[note.step],midi=api.pitchMidi(basis)+[0,2,4,5,7,9,11][note.step]+note.alter+12*note.octave,alter=spelled.accidental+note.alter;
-                            var pitch={step:spelled.letter,alter:alter,octave:(midi-({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[spelled.letter])-alter)/12-1};
+                            var pitch=inputPitch(note,p,scale);
                             var value=existing?JSON.parse(JSON.stringify(existing)):{id:api.newId(),provenance:api.timing('auto-assigned',false)};
                             value.kind='note';value.onsetTick=keepTiming?cellEvents[i].onsetTick:cursor;value.durationTicks=duration;value.pitch=matched&&matched.kind==='note'?JSON.parse(JSON.stringify(matched.pitch)):pitch;if(!keepTiming)value.provenance=api.timing('auto-assigned',false);cursor+=duration;return value;
                         });
@@ -4263,6 +4495,10 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
                     var row=input.closest('.editor-measure')?.querySelector('.dock-strum-grid');
                     if(row)row.replaceWith(buildStrumGridRow(updated,getStrumGridResolution(updated)));
                 }
+                // Show the chosen alphabet even while the raw keyboard sequence
+                // is still needed for the next character (e.g. Bb versus abc).
+                if(kind==='doremi')host.classList.toggle('melody-alias',result.ok&&
+                    (piano.letters?/[ドレミファソラシ]/:/[A-Ga-g]/).test(raw.normalize('NFKC')));
                 if(result.ok){initial=input.value;replacingAll=false;if(kind==='doremi')wrap.querySelectorAll('input').forEach(field=>field._refreshColors?.());renderPreview(true);}else{setSaveStatus(input.title,true);refreshPiano();if(kind==='doremi'){input.setCustomValidity(input.title+'　Escで選択前に戻ります。余白を押すと無効な入力を取り消します。');input.reportValidity();}}
                 return result;
             }
@@ -4321,7 +4557,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
                 if((key==='ArrowLeft'||(key==='Tab'&&shiftKey))&&index===0){moveSelectedBar(-1,{focusRowId:kind,focusLast:true,settledTab});return;}
                 var direction=key==='ArrowLeft'||(key==='Tab'&&shiftKey)?-1:1;
                 var nextTick=ranges[Math.max(0,Math.min(ranges.length-1,index+direction))].tick;
-                if(kind==='doremi'&&CS().theory.parseDoremiString(input.value).notes.length>1){renderSlotOverlayContent();queueEditorFrame(function(){var next=editorRoot().querySelector('[data-overlay-field="'+kind+'"][data-slot-tick="'+nextTick+'"]');if(next)next.focus();});}
+                if(kind==='doremi'&&parseMelodyText(input.value,owner).notes.length>1){renderSlotOverlayContent();queueEditorFrame(function(){var next=editorRoot().querySelector('[data-overlay-field="'+kind+'"][data-slot-tick="'+nextTick+'"]');if(next)next.focus();});}
                 else{var next=wrap.querySelector('[data-slot-tick="'+nextTick+'"]');if(next)next.focus();}
             }
             if(kind==='doremi'){
@@ -4329,7 +4565,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
                 function refreshColors(){colors.replaceChildren();var events=owner.draft.bars.find(function(b){return b.id===source.id;})?.melody.filter(function(e){return e.onsetTick>=tick&&e.onsetTick<tick+span;})||[];
                             input.style.color=events.length&&events.every(function(e){return e.kind==='note'&&e.pitch.octave===events[0].pitch?.octave;})?CS().sheetRenderer.octaveColor(events[0].pitch.octave):'var(--paper-doremi)';
                     var unit=events.length===1?events[0].durationTicks:span;function gcd(a,b){while(b){var r=a%b;a=b;b=r;}return a;}events.forEach(function(e){unit=gcd(unit,e.durationTicks);});
-                    events.forEach(function(e){var token=document.createElement('span');if(e.kind==='rest'){token.appendChild(CS().sheetRenderer.createStrumRestSymbol(e.durationTicks));token.style.color='#746e65';}else token.textContent=noteAtPreviousBarEnd(owner.draft,bar.barNumber-1,e.onsetTick)?.tieToNext===e.id?'〜':pianoToken(e.pitch,owner.draft,true)+(events.length>1&&e.onsetTick+e.durationTicks<=tick+span?'〜'.repeat(Math.min(16,Math.max(e.provenance.timing.onset.origin==='auto-assigned'&&e.provenance.timing.duration.origin==='user-set'?1:0,e.durationTicks/unit-1))):'');if(e.kind==='note'){token.style.color=CS().sheetRenderer.octaveColor(e.pitch.octave);token.dataset.noteOctave=e.pitch.octave;}token.dataset.pianoEvent=e.id;token.setAttribute('role','button');token.setAttribute('aria-label',(e.kind==='rest'?'休符':pianoToken(e.pitch,owner.draft,true)+' オクターブ'+e.pitch.octave)+'を編集');
+                    events.forEach(function(e){var token=document.createElement('span');if(e.kind==='rest'){token.appendChild(CS().sheetRenderer.createStrumRestSymbol(e.durationTicks));token.style.color='#746e65';}else token.textContent=noteAtPreviousBarEnd(owner.draft,bar.barNumber-1,e.onsetTick)?.tieToNext===e.id?'〜':melodyToken(e.pitch,owner.draft,true)+(events.length>1&&e.onsetTick+e.durationTicks<=tick+span?'〜'.repeat(Math.min(16,Math.max(e.provenance.timing.onset.origin==='auto-assigned'&&e.provenance.timing.duration.origin==='user-set'?1:0,e.durationTicks/unit-1))):'');if(e.kind==='note'){token.style.color=CS().sheetRenderer.octaveColor(e.pitch.octave);token.dataset.noteOctave=e.pitch.octave;}token.dataset.pianoEvent=e.id;token.setAttribute('role','button');token.setAttribute('aria-label',(e.kind==='rest'?'休符':melodyToken(e.pitch,owner.draft,true)+' オクターブ'+e.pitch.octave)+'を編集');
                         token.addEventListener('pointerdown',function(event){if(piano.open){event.preventDefault();event.stopPropagation();}});
                         function choose(event){if(!piano.open||!token.isConnected||state.session!==owner||state.session.draft.bars[state.selectedBarNumber-1]?.id!==source.id)return;event.preventDefault();event.stopPropagation();bindPianoCell(owner,source.id,tick,span);piano.eventId=e.id;piano.adding=false;refreshPiano();focusPianoCell(pianoContext());}token.addEventListener('click',choose);token.addEventListener('keydown',function(event){if(event.key==='Enter'||event.key===' ')choose(event);else if(piano.open&&['Delete','Backspace'].includes(event.key)&&!event.isComposing&&event.keyCode!==229){choose(event);pianoWrite(pianoContext(),'delete');}});colors.appendChild(token);});
                     if(!events.length){var held=owner.draft.bars.find(function(b){return b.id===source.id;})?.melody.find(function(e){return e.kind==='note'&&e.onsetTick<tick&&e.onsetTick+e.durationTicks>tick;});if(held){var wave=document.createElement('span');wave.textContent='〜';wave.dataset.pianoSustain='';wave.style.color=CS().sheetRenderer.octaveColor(held.pitch.octave);wave.title='前の音を伸ばしています';colors.appendChild(wave);}}
@@ -4351,16 +4587,30 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
                         var starts=list.filter(e=>e.onsetTick>=tick&&e.onsetTick<tick+span);
                         if(starts.length>1){input.select();return;}
                         var note=starts[0],prior=list.find(e=>e.kind==='note'&&e.onsetTick<tick&&e.onsetTick+e.durationTicks>=tick);
-                        var sequence=['〜','休符','ド','レ','ミ','ファ','ソ','ラ','シ'];
+                        var sequence=['〜','休符',...(piano.letters?letters:syllables)];
                         var across=noteAtPreviousBarEnd(owner.draft,bar.barNumber-1,tick);
-                        var current=note&&across?.tieToNext===note.id?'〜':note?(note.kind==='rest'?'休符':pianoToken(note.pitch,owner.draft,true)):prior&&prior.onsetTick+prior.durationTicks>tick?'〜':'';
+                        var current=note&&across?.tieToNext===note.id?'〜':note?(note.kind==='rest'?'休符':melodyToken(note.pitch,owner.draft,true)):prior&&prior.onsetTick+prior.durationTicks>tick?'〜':'';
                         var next=sequence[(sequence.indexOf(current)+1)%sequence.length];
                         if(next==='〜'&&!prior&&!across)next='休符';
                         input._writeMelodySymbol(next);
                     };
                 }
+                input._refreshNotation=function(){
+                    host.classList.remove('melody-alias');
+                    if(!input.readOnly){
+                        const draft=owner.draft;
+                        const current=draft.bars[bar.barNumber-1].melody.filter(e=>e.onsetTick>=tick&&e.onsetTick<tick+span);
+                        initial=input.value=cellDoremiText(current,span,draft);
+                        replacingAll=false;
+                        if(document.activeElement===input)input.select();
+                    }
+                    refreshColors();
+                };
                 input._applyBeatValue=function(value){input.value=value;return apply(false,true);};input._refreshColors=refreshColors;
-                ['beforeinput','input','compositionstart'].forEach(function(type){input.addEventListener(type,function(){host.classList.remove('piano-color-mode');});});
+                ['beforeinput','compositionstart'].forEach(function(type){
+                    input.addEventListener(type,function(){host.classList.remove('piano-color-mode','melody-alias');});
+                });
+                input.addEventListener('input',function(){host.classList.remove('piano-color-mode');});
                 input.addEventListener('focus',function(){bindPianoCell(owner,source.id,tick,span);if(piano.open)host.classList.add('piano-color-mode');});host.append(input,colors);refreshColors();wireEditorCell(kind,host,input,bar,range,events.length>0);groups[range.beat].appendChild(host);
             }else {input._applyBeatValue=function(value,formMaterial,formMode){input.value=value;return apply(false,false,formMaterial,formMode);};input.addEventListener('focus',function(){bindChordCell(owner,source.id,tick);});
                 var cell=document.createElement('div');cell.className='chord-cell';cell.appendChild(input);wireEditorCell(kind,cell,input,bar,range,!!exact);groups[range.beat].appendChild(cell);}
@@ -6650,7 +6900,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         var ids=args.barIds.slice(),res=runStructureOperation('moveBars',args);if(!res.ok)return;
         var index=state.session.draft.bars.findIndex(function(b){return ids.includes(b.id);});selectSheetBar(index+1);selectedBarIds=ids;syncSheetSelection();setSaveStatus((index+1)+'小節目から'+ids.length+'小節を移動（未保存）');
     }
-    function prepareSheetActions(){if(!sheetActionsPending)sheetActionsPending=import('./sheet-actions.mjs?v=1.11.8').then(function(m){sheetActions=m.createSheetActions({document:document,host:els.root,closed:refreshToolbarActions});return {module:m,ui:sheetActions};}).catch(function(){sheetActionsPending=null;return null;});return sheetActionsPending;}
+    function prepareSheetActions(){if(!sheetActionsPending)sheetActionsPending=import('./sheet-actions.mjs?v=1.14.0').then(function(m){sheetActions=m.createSheetActions({document:document,host:els.root,closed:refreshToolbarActions});return {module:m,ui:sheetActions};}).catch(function(){sheetActionsPending=null;return null;});return sheetActionsPending;}
     function openSheetAction(kind,trigger){
         if(!editorCanMove())return;finishTextInputs();if(!editorCanMove())return;stopPianoAudition();var owner=state.session,version=owner.snapshotVersion;
         prepareSheetActions().then(function(ready){if(!ready||state.session!==owner||owner.snapshotVersion!==version||!editorCanMove())return;
@@ -6685,13 +6935,13 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
     }
     function openPlaybackSettings(trigger){
         if(!editorCanMove())return;var owner=state.session;
-        if(!playbackSettingsPending)playbackSettingsPending=import('./playback-settings.mjs?v=1.11.8').then(function(module){playbackSettings=module.createPlaybackSettings({document:document,host:els.root,openScroll:openEditorScroll,partChecks:()=>buildPartChecks('settings'),syncPartChecks:syncPartChecks,resetTempo:resetPracticeTempo,read:function(){return {mix:playbackMix,scoreCountIn:countInEnabled,scoreMetronome:metronomeEnabled,visualDelayMs:playbackVisualDelay,metronomeSound:metronomeSound,phase:barPreviewPhase};},toggle:function(){startPreview('song',true);},change:function(key,value,notice){
+        if(!playbackSettingsPending)playbackSettingsPending=import('./playback-settings.mjs?v=1.14.0').then(function(module){playbackSettings=module.createPlaybackSettings({document:document,host:els.root,openScroll:openEditorScroll,partChecks:()=>buildPartChecks('settings'),syncPartChecks:syncPartChecks,resetTempo:resetPracticeTempo,read:function(){return {mix:playbackMix,scoreCountIn:countInEnabled,scoreMetronome:metronomeEnabled,visualDelayMs:playbackVisualDelay,metronomeSound:metronomeSound,phase:barPreviewPhase};},toggle:function(){startPreview('song',true);},change:function(key,value,notice){
             if(key==='scorePlaybackMix'){playbackMix=module.normalizeMix(value);value=playbackMix;}else if(key==='scoreCountIn')countInEnabled=value;else if(key==='scoreMetronomeSound'){metronomeSound=['click','wood','beep','hihat'].includes(value)?value:'click';value=metronomeSound;}else if(key==='scoreVisualDelayMs'){playbackVisualDelay=Math.max(-1000,Math.min(1000,Number(value)||0));value=playbackVisualDelay;}else metronomeEnabled=value;pianoAudition?.setMix(audibleMix());refreshPracticeTransport();
             try{var raw=localStorage.getItem('cruiseStudio.appSettings'),settings=raw===null?{}:JSON.parse(raw);if(!settings||typeof settings!=='object'||Array.isArray(settings))throw Error('invalid-settings');var result=CS().storage.setAppSetting(key,value);if(!result.ok)throw Error(result.error);notice.textContent='';}catch(_){notice.textContent='設定を保存できませんでした。この画面にのみ適用しています';}
         },closed:refreshToolbarActions});return playbackSettings;}).catch(function(){playbackSettingsPending=null;setSaveStatus('音設定を読み込めませんでした',true);});
         playbackSettingsPending.then(function(settings){if(settings&&state.session===owner&&editorCanMove())settings.open(trigger);});
     }
-    function prepareFormPopup(){if(!formPopupPending)formPopupPending=import('./form-popup.mjs?v=1.11.8').then(function(m){formPopupModule=m;return m;}).catch(function(){formPopupPending=null;return null;});return formPopupPending;}
+    function prepareFormPopup(){if(!formPopupPending)formPopupPending=import('./form-popup.mjs?v=1.14.0').then(function(m){formPopupModule=m;return m;}).catch(function(){formPopupPending=null;return null;});return formPopupPending;}
     function closePaperForm(){CS().localPaperForms?.closeZoom?.();formPopupEpoch++;if(formDialog){var dialog=formDialog;formDialog=null;dialog.noRestore=true;dialog.close();dialog.remove();}}
     async function openCatalogueFormEditor(owner,ids,fingers){
         if(owner!==state.session||!editorCanMove()||historyPreview)return;
@@ -6702,7 +6952,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         }
         if(positions.length!==selected.size||selected.size<2)return;
         let editor,picker;
-        try{[editor,picker]=await Promise.all([import('./catalogue-form-editor.mjs?v=1.11.8'),prepareChordPicker()]);}catch(_){setSaveStatus('一括編集画面を開けませんでした',true);return;}
+        try{[editor,picker]=await Promise.all([import('./catalogue-form-editor.mjs?v=1.14.0'),prepareChordPicker()]);}catch(_){setSaveStatus('一括編集画面を開けませんでした',true);return;}
         if(!C.structureOperations.isCurrent(ticket,state.session)||!editorCanMove())return;
         const entry=C.localPaperForms.catalogue(project).find(item=>item.eventId===ids[0]);
         if(!entry)return;
@@ -6962,7 +7212,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
             if(presentation.layout?.autoBarsPerLine){
                 presentation.layout={...presentation.layout,autoBarsPerLine:false,barsPerLine:CS().localPaperLayout.automaticColumns(els.root)};
             }
-            var module=await import('./viewer-contract.mjs?v=1.11.8'),contract=module.createStudioViewerContract({schema:CS().model.schema2});
+            var module=await import('./viewer-contract.mjs?v=1.14.0'),contract=module.createStudioViewerContract({schema:CS().model.schema2});
             var hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(project.projectId));
             var documentId='score-'+Array.from(new Uint8Array(hash),function(n){return n.toString(16).padStart(2,'0');}).join('');
             var result=await contract.codec.encode(project,{documentId:documentId,revisionId:crypto.randomUUID(),exportedAt:new Date().toISOString(),studioVersion:CS().releaseFeatures?.scoreVersion||'0.204.0-dev.1',defaultPresentation:presentation});
@@ -7170,7 +7420,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
     function bindBrowsingCard(dialog,options){
         // The file menu is available even before the playback UI has finished loading.
         if(scoreUI)scoreUI.bindOutsideDismiss(dialog,options);
-        else import('../score-ui.mjs?v=1.11.8').then(ui=>{
+        else import('../score-ui.mjs?v=1.14.0').then(ui=>{
             if(dialog.open)ui.bindOutsideDismiss(dialog,options);
         });
     }
@@ -7765,7 +8015,7 @@ dialog.sc-cell-value-dialog{width:min(30rem,calc(100vw - 16px));}
         function trackCell(event){
             const cell=event.target.closest?.('[data-range-row]');
             if(cell&&els.slotOverlay.contains(cell))rememberCellEdit(cell);
-            else if(cellEditStart?.owner===state.session&&event.target.closest?.('[data-piano-midi],[data-piano-action]'))return;
+            else if(cellEditStart?.owner===state.session&&event.target.closest?.('[data-piano-midi],[data-piano-action],[data-piano-accidental],[data-piano-concert],[data-piano-notation],[data-piano-toggle]'))return;
             else if(event.type==='pointerdown'||event.target!==els.slotOverlay)cellEditStart=null;
         }
         document.addEventListener('pointerdown',trackCell,true);

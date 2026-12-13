@@ -1,4 +1,4 @@
-import {rangeForForm} from './form-range.mjs?v=1.11.8';
+import {rangeForForm} from './form-range.mjs?v=1.14.0';
 import {resolveCruiseAppHref} from '../../../../cruise-port/cruise-app-links.js';
 
 export const bookDraftKey='cruiseStudio.pendingChordBookForm';

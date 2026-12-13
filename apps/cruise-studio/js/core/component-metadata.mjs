@@ -21,7 +21,7 @@ const components = Object.freeze([
     mirror('rhythm-cruise', 'Rhythm Cruise', 'apps/rhythm-cruise/pro_r4m8k7n2q9x/index.html',
         'data-app-version', '1.25.4'),
     mirror('cruise-studio', 'Cruise Studio', 'apps/cruise-studio/js/core/song-model.js',
-        'APP_VERSION', '1.11.8')
+        'APP_VERSION', '1.14.0')
 ]);
 
 // The index is private; callers only receive deeply frozen descriptors.
