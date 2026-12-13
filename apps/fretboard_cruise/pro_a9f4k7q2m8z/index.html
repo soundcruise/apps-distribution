@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-app-edition="Pro" data-app-version="2.29.4" data-sync-app-id="fretboard">
+<html lang="ja" data-app-edition="Pro" data-app-version="2.30.0" data-sync-app-id="fretboard">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -196,7 +196,7 @@ body #in-game-refresh-bar,
     <!-- Update Bar -->
     <div id="in-game-refresh-bar" class="in-game-refresh-bar hidden">
         <span class="cruise-footer-actions">
-            <a class="cruise-report-link" href="./report-2.29.4.html" target="_blank" rel="noopener">不具合を報告</a>
+            <a class="cruise-report-link" href="./report-2.30.0.html" target="_blank" rel="noopener">不具合を報告</a>
             <span class="cruise-version-refresh">
                 <span id="app-version-display" class="app-version-display"></span>
                 <button type="button" class="btn-secondary btn-in-game-refresh js-reload-app">ページを更新</button>
@@ -204,7 +204,7 @@ body #in-game-refresh-bar,
         </span>
     </div>
     <script src="../../shared/storage-retry.js?v=1"></script>
-    <script src="../script.js?v=2.29.4"></script>
+    <script src="../script.js?v=2.30.0"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -214,5 +214,7 @@ body #in-game-refresh-bar,
             });
         }
     </script>
+<script src="../../shared/report-diagnostics-v2.js?v=2"></script>
+<script data-app="fretboard" src="../../shared/series-adapter.js?v=1"></script>
 </body>
 </html>

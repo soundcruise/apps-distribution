@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html data-app-version="2.29.0" lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -132,7 +132,7 @@
     <!-- Update Bar -->
     <div id="in-game-refresh-bar" class="in-game-refresh-bar hidden">
         <span class="cruise-footer-actions">
-            <a class="cruise-report-link" href="./report-2.28.3.html" target="_blank" rel="noopener">不具合を報告</a>
+            <a class="cruise-report-link" href="./report-2.29.0.html" target="_blank" rel="noopener">不具合を報告</a>
             <span class="cruise-version-refresh">
                 <span id="app-version-display" class="app-version-display"></span>
                 <button type="button" class="btn-secondary btn-in-game-refresh js-reload-app">ページを更新</button>
@@ -141,7 +141,7 @@
     </div>
 
     <script src="../../shared/storage-retry.js?v=1"></script>
-    <script src="../script.js?v=2.28.3"></script>
+    <script src="../script.js?v=2.29.0"></script>
     <script>
         (function () {
             var app = document.getElementById('app');
@@ -204,5 +204,7 @@
             });
         }
     </script>
+<script src="../../shared/report-diagnostics-v2.js?v=2"></script>
+<script data-app="fretboard" src="../../shared/series-adapter.js?v=1"></script>
 </body>
 </html>
