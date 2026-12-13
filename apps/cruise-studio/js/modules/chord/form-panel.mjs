@@ -1,6 +1,6 @@
-import { createChordFormAdapter } from './form-adapter.mjs?v=1.14.1';
-import { createFormAdoptionService } from './form-adoption.mjs?v=1.14.1';
-import { CHORD_FORM_OWNER_VERSION } from '../../core/component-metadata.mjs?v=1.14.1';
+import { createChordFormAdapter } from './form-adapter.mjs?v=1.15.0';
+import { createFormAdoptionService } from './form-adoption.mjs?v=1.15.0';
+import { CHORD_FORM_OWNER_VERSION } from '../../core/component-metadata.mjs?v=1.15.0';
 
 const STANDARD = Object.freeze([64,59,55,50,45,40]);
 // Missing/destroyed documents and selections are normal lifecycle states, never booleans.

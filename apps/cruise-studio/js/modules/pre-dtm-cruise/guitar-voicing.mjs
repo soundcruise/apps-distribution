@@ -1,5 +1,5 @@
-import { evaluateBinding } from '../chord/form-snapshot.mjs?v=1.14.1';
-import { createHarmonyTimeline } from '../sheet-cruise/score-harmony.mjs?v=1.14.1';
+import { evaluateBinding } from '../chord/form-snapshot.mjs?v=1.15.0';
+import { createHarmonyTimeline } from '../sheet-cruise/score-harmony.mjs?v=1.15.0';
 // Pure output projection: canonical form qualification is never written or repaired here.
 export function enrichGuitarVoicing(project, arrangement, dependencies) {
     const out = JSON.parse(JSON.stringify(arrangement));

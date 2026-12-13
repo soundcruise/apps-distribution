@@ -1,4 +1,4 @@
-import { isProAccessReady } from './cruise-port-capabilities.js?v=2.1.15';
+import { isProAccessReady } from './cruise-port-capabilities.js?v=2.2.0';
 
 // Do not initialize tools, storage controllers or routes underneath a locked
 // Pro gate. Shared authentication/legacy/offline rules remain unchanged.
@@ -8,7 +8,7 @@ async function startWhenReady() {
     if (started || !isProAccessReady()) return;
     started = true;
     observer.disconnect();
-    try { await import('./practice-menu-app.js?v=2.1.15'); }
+    try { await import('./practice-menu-app.js?v=2.2.0'); }
     catch (_) {
         const notice = document.createElement('p');
         notice.setAttribute('role', 'alert');

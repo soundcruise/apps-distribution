@@ -1,5 +1,5 @@
-import { createSecureId } from './my-apps-store.js?v=2.1.15';
-import { getCapabilities } from './cruise-port-capabilities.js?v=2.1.15';
+import { createSecureId } from './my-apps-store.js?v=2.2.0';
+import { getCapabilities } from './cruise-port-capabilities.js?v=2.2.0';
 
 export const MY_APPS_ICON_DB_NAME = 'cruisePortMyApps';
 export const MY_APPS_ICON_DB_VERSION = 1;

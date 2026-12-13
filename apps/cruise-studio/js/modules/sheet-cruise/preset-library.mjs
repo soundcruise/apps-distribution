@@ -1,6 +1,6 @@
 import {icon} from '../../../../score-viewer/ui/icons.mjs';
-import {guardDraft} from './draft-history.mjs?v=1.14.1';
-import {bindOutsideDismiss} from '../score-ui.mjs?v=1.14.1';
+import {guardDraft} from './draft-history.mjs?v=1.15.0';
+import {bindOutsideDismiss} from '../score-ui.mjs?v=1.15.0';
 
 // Keep one ordered catalogue per instrument part on this device. Initially seed it
 // from the shipped patterns, the previous custom list and Rhythm Cruise's presets.

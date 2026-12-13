@@ -1,4 +1,4 @@
-import { getCapabilities } from './cruise-port-capabilities.js?v=2.1.15';
+import { getCapabilities } from './cruise-port-capabilities.js?v=2.2.0';
 
 async function deleteReferences(photoStore, references) {
     const ids = [references?.photoId, references?.photoSourceId].filter(Boolean);

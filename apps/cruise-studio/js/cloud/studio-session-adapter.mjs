@@ -1,4 +1,4 @@
-import {createStudioTransport,isStudioTransport} from './studio-transport.mjs?v=1.14.1';
+import {createStudioTransport,isStudioTransport} from './studio-transport.mjs?v=1.15.0';
 /* Explicit isolated host adapter. Native Account/Pro remain the only authentication owners. */
 const fail=code=>{throw Object.assign(Error(code),{code});};
 const clone=x=>JSON.parse(JSON.stringify(x));

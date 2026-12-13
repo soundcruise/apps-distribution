@@ -1,6 +1,6 @@
-import { usesPortRepository, readPortStore, writePortStore } from './port-dataset-storage.js?v=2.1.15';
+import { usesPortRepository, readPortStore, writePortStore } from './port-dataset-storage.js?v=2.2.0';
 import { readStorageValue, assertStorageUnchanged, acceptStorageValues } from './storage-conflict.js?v=0.59.3';
-import { isValidGearCategoryId } from './gear-list-store.js?v=2.1.15';
+import { isValidGearCategoryId } from './gear-list-store.js?v=2.2.0';
 
 export const GEAR_CATEGORY_STORAGE_KEY = 'cruisePort.gearCategories';
 export const GEAR_CATEGORY_SCHEMA_VERSION = 1;

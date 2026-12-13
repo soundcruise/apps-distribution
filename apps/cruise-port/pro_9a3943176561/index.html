@@ -58,7 +58,7 @@
     <script defer src="../../shared/sync-account/sync-ui-components.js?v=16"></script>
     <script>window.__SOUND_CRUISE_ACCOUNT_TURNSTILE_SITE_KEY__ = '0x4AAAAAAEyUW3_hNe2DPgWr';</script>
     <script defer src="../../shared/sync-account/sync-account-turnstile.js?v=8"></script>
-    <script type="module" src="../pro-app-boot.js?v=2.1.15"></script>
+    <script type="module" src="../pro-app-boot.js?v=2.2.0"></script>
     <link rel="stylesheet" href="../news-article.css?v=1.38.5">
     <link rel="stylesheet" href="../news-members-video.css?v=1.36.0">
     <link rel="stylesheet" href="../pro-access.css?v=1.19.2">
@@ -357,7 +357,7 @@
                 <h2 id="sync-center-support-title">クラウド同期で困ったときは</h2>
                 <div id="sync-center-ai-support" class="sync-center-ai-support" hidden></div>
                 <p id="sync-center-support-intro">同期の不具合は報告フォームからお知らせください。</p>
-                <a class="cruise-report-link sync-center-support-link" href="./report-2.1.15.html">不具合を報告</a>
+                <a class="cruise-report-link sync-center-support-link" href="./report-2.2.0.html">不具合を報告</a>
                 <p class="sync-center-support-note">4桁の番号や復旧コードは書かないでください。</p>
             </section>
             <dialog id="sync-center-setup" class="sync-center-help-dialog" aria-labelledby="sync-center-setup-title" data-sync-phase="introduction">
@@ -1472,7 +1472,7 @@
         </div>
         <div class="port-global-refresh-bar" aria-label="バージョン・ページの更新・不具合報告">
             <span class="cruise-footer-actions">
-                <a class="cruise-report-link port-report-link" href="./report-2.1.15.html" target="_blank" rel="noopener noreferrer">不具合を報告</a>
+                <a class="cruise-report-link port-report-link" href="./report-2.2.0.html" target="_blank" rel="noopener noreferrer">不具合を報告</a>
                 <span class="cruise-version-refresh">
                     <span class="port-app-version-display"></span>
                     <button type="button" class="port-refresh-btn port-refresh-app">ページを更新</button>
@@ -1490,5 +1490,7 @@
             <button type="button" class="action-button secondary-action" data-feature-help-close>閉じる</button>
         </dialog>
     </div>
+<script src="/apps/shared/workspace-diagnostics.js?v=1"></script>
+<script data-report-app="port" src="/apps/shared/workspace-adapter.js?v=1"></script>
 </body>
 </html>

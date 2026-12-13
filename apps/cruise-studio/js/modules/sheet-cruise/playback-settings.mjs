@@ -1,6 +1,6 @@
-import {addPageHelp} from './page-help.mjs?v=1.14.1';
-import {METRONOME_SOUNDS} from '../score-audio.mjs?v=1.14.1';
-import {addCountInSupportOption,bindOutsideDismiss,bindPlaybackButton,syncPlaybackButton} from '../score-ui.mjs?v=1.14.1';
+import {addPageHelp} from './page-help.mjs?v=1.15.0';
+import {METRONOME_SOUNDS} from '../score-audio.mjs?v=1.15.0';
+import {addCountInSupportOption,bindOutsideDismiss,bindPlaybackButton,syncPlaybackButton} from '../score-ui.mjs?v=1.15.0';
 // Browser preferences only. Never write playback controls into a Project.
 export function normalizeMix(value){return Object.fromEntries(['chords','melody','metronome'].map(key=>[key,typeof value?.[key]==='number'&&Number.isFinite(value[key])&&value[key]>=0&&value[key]<=100?value[key]:100]));}
 export function createPlaybackSettings({document:doc,host,read,change,toggle,closed,resetTempo,openScroll,partChecks,syncPartChecks}){

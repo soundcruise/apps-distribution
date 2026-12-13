@@ -1,5 +1,5 @@
-import { usesPortRepository, portRepository } from './port-dataset-storage.js?v=2.1.15';
-import { getCapabilities } from './cruise-port-capabilities.js?v=2.1.15';
+import { usesPortRepository, portRepository } from './port-dataset-storage.js?v=2.2.0';
+import { getCapabilities } from './cruise-port-capabilities.js?v=2.2.0';
 const METADATA_KEY = 'cruisePort.syncAssetMetadata';
 const GEAR_KEY = 'cruisePort.gearList';
 const MY_APPS_KEY = 'cruisePort.myApps';

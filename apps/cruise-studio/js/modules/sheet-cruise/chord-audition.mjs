@@ -1,5 +1,5 @@
-import {extendedQuality} from '../chord/form-snapshot.mjs?v=1.14.1';
-import {automaticVoicingSnapshot} from '../chord/form-voicing.mjs?v=1.14.1';
+import {extendedQuality} from '../chord/form-snapshot.mjs?v=1.15.0';
+import {automaticVoicingSnapshot} from '../chord/form-voicing.mjs?v=1.15.0';
 // Read-only acoustic projection. String identity is ephemeral, never Project data.
 export function chordVoicing(project, chord, deps, explicitForm) {
     if (!chord || chord.unresolved) throw Error('コードを確認してください');

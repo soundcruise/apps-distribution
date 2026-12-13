@@ -1,7 +1,7 @@
-import { getCapabilities } from './cruise-port-capabilities.js?v=2.1.15';
+import { getCapabilities } from './cruise-port-capabilities.js?v=2.2.0';
 import { resolveCruiseAppHref } from './cruise-app-links.js?v=2.1.0';
 import { SYNC_CENTER_APPS } from './sync-center-controller.js?v=2.1.14';
-import { createPortAccountJoin } from './port-account-join.js?v=2.1.15';
+import { createPortAccountJoin } from './port-account-join.js?v=2.2.0';
 import { normalizeUserLabel } from './sync-target-name.js?v=0.66.0';
 
 export function createSyncCenterOrchestrator({

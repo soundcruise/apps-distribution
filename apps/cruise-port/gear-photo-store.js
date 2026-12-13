@@ -1,4 +1,4 @@
-import { getCapabilities } from './cruise-port-capabilities.js?v=2.1.15';
+import { getCapabilities } from './cruise-port-capabilities.js?v=2.2.0';
 
 export const GEAR_PHOTO_DB_NAME = 'cruisePortGear';
 export const GEAR_PHOTO_DB_VERSION = 1;

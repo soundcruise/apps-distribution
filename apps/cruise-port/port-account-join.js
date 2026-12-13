@@ -1,5 +1,5 @@
 import { normalizeUserLabel } from './sync-target-name.js?v=0.66.0';
-import { getCapabilities } from './cruise-port-capabilities.js?v=2.1.15';
+import { getCapabilities } from './cruise-port-capabilities.js?v=2.2.0';
 
 export function createPortAccountJoin({
     client,
