@@ -1,7 +1,7 @@
-import {addPageHelp} from './page-help.mjs?v=1.15.0';
-import {draftHistory,guardDraft} from './draft-history.mjs?v=1.15.0';
-import {mountScorePresets} from './score-presets.mjs?v=1.15.0';
-import {bindOutsideDismiss,bindScoreZoom} from '../score-ui.mjs?v=1.15.0';
+import {addPageHelp} from './page-help.mjs?v=1.15.1';
+import {draftHistory,guardDraft} from './draft-history.mjs?v=1.15.1';
+import {mountScorePresets} from './score-presets.mjs?v=1.15.1';
+import {bindOutsideDismiss,bindScoreZoom} from '../score-ui.mjs?v=1.15.1';
 // Transient editors for the active Project. No storage or account access.
 export function createScoreSettings({C,document:doc,getSession,canEdit,execute,changed,createPreviewAudio,loadChordPicker,previewPaperOptions,closed=()=>{}}){
  function zoomablePreview(paper){

@@ -1,4 +1,4 @@
-import {automaticVoicingSnapshot} from '../chord/form-voicing.mjs?v=1.15.0';
+import {automaticVoicingSnapshot} from '../chord/form-voicing.mjs?v=1.15.1';
 // Same cycle as the Chord owner's stored-note editor, scoped to a single diagram.
 export function cycleFormNote(note){
  if(note.fret===0)return {finger:null,fingeringWarning:false,deleted:true};
