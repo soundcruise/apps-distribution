@@ -111,7 +111,7 @@ form.addEventListener('submit', async event => {
   button.disabled = description.readOnly = email.readOnly = true;
   statusText.textContent = '受付中…';
   try {
-    const response = await fetch('https://script.google.com/macros/s/AKfycbz0GqsqNrzbgihqsqmbL9ubHsYbeb6u_RINPw0lUfbvvYCL9ULORrh-HxmeS8OESgbt_A/exec?form=rhythm-standard-1-25-0', {
+    const response = await fetch('https://script.google.com/macros/s/AKfycbzh4VujHRHt3ClDYXoqngVDiw0PfmvihWqc9phDfaRTyBKiUDRHnuEkrcd-_R3YRyk3Yg/exec?form=rhythm-standard-1-25-1', {
       method:'POST', credentials:'omit', referrerPolicy:'no-referrer', body:JSON.stringify(draft)
     });
     const receipt = await response.json();
