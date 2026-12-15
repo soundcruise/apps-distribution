@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-app-version="1.25.1" lang="ja">
+<html data-app-version="1.25.2" lang="ja">
 
 <head>
     <meta charset="UTF-8">
@@ -108,6 +108,12 @@ body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
 
     <!-- 右上の設定ボタン。設定画面以外で表示 -->
     <button type="button" id="settings-btn" class="settings-corner-btn"><span class="gear">⚙️</span> 設定</button>
+    <script>
+        // Remember a tap even while the main script or catalog is still loading.
+        document.getElementById('settings-btn').onclick = function () {
+            this.dataset.openAfterInit = 'true';
+        };
+    </script>
 
     <div class="app-container">
 
@@ -1431,7 +1437,7 @@ body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
         <!-- バージョン表示＋ページ更新（クルーズアプリシリーズ共通UI） -->
         <div id="in-game-refresh-bar" class="in-game-refresh-bar" aria-label="バージョンとページの再読み込み">
             <span class="cruise-footer-actions">
-                <a class="cruise-report-link report-link" href="./report-1.25.1.html" target="_blank" rel="noopener">不具合を報告</a>
+                <a class="cruise-report-link report-link" href="./report-1.25.2.html" target="_blank" rel="noopener">不具合を報告</a>
                 <span class="cruise-version-refresh">
                     <span id="app-version-display" class="app-version-display"></span>
                     <button type="button" class="btn-refresh js-reload-app">ページを更新</button>
@@ -1666,7 +1672,7 @@ body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
     </div>
 
     <script src="../../shared/storage-retry.js?v=1"></script>
-    <script src="../script.js?v=1.25.1"></script>
+    <script src="../script-standard.js?v=1.25.2"></script>
 <script src="../../shared/report-diagnostics-v2.js?v=2"></script>
 <script data-app="rhythm" src="../../shared/series-adapter.js?v=1"></script>
 </body>
